@@ -4,6 +4,7 @@ import type { CurrentSnapshot } from "../src/lib/current";
 import type { CoverageSnapshot } from "../src/lib/coverage";
 import type { MediaCollection } from "../src/lib/media";
 import { siteOrigin, indexableSite } from "../src/lib/site";
+import robots from "../src/app/robots";
 import { telemetryUrl } from "../src/lib/telemetry";
 import { editionHealth } from "../src/lib/edition-health";
 
@@ -42,6 +43,27 @@ test("search indexing is allowed only for a configured production edition", () =
   expect(indexableSite({ ...env, VERCEL_ENV: "preview" })).toBe(false);
   expect(indexableSite({ ...env, VERCEL_ENV: "development" })).toBe(false);
   expect(indexableSite({ NODE_ENV: "production", VERCEL_ENV: "production" })).toBe(false);
+});
+
+test("archive crawl limits apply only to the named bots on production", () => {
+  const original = process.env;
+  try {
+    process.env = { ...original, NEXT_PUBLIC_SITE_URL: "https://example.com", VERCEL_ENV: "production" };
+    const policy = robots();
+    expect(policy.sitemap).toBe("https://example.com/sitemap.xml");
+    expect(policy.rules).toEqual([
+      { userAgent: "*", allow: "/", disallow: "/api/" },
+      {
+        userAgent: ["ClaudeBot", "meta-externalagent", "Amazonbot", "AhrefsBot"],
+        disallow: ["/api/", "/plays/*/", "/replay/", "/plays?", "/replay?", "/find?"],
+      },
+    ]);
+
+    process.env.VERCEL_ENV = "preview";
+    expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+  } finally {
+    process.env = original;
+  }
 });
 
 test("telemetry omits search text, filter state, ticket fragments and URL credentials", () => {
