@@ -188,3 +188,25 @@ test('rejects stale ready scheduler timestamps including the shorter active-game
     'analysisScheduler: last completion is 25 minutes old or older',
   ]);
 });
+
+test('applies the quiet scheduler limits and restores the active limits at pregame', async () => {
+  const health = healthyEdition();
+  health.footballScheduler = { ...scheduler, active: false, refreshIntervalMinutes: 10, overdueAfterMinutes: 15,
+    updatedAt: '2026-11-24T17:31:00Z' };
+  health.analysisScheduler = { ...scheduler, refreshIntervalMinutes: 60, overdueAfterMinutes: 75,
+    updatedAt: '2026-11-24T16:31:00Z' };
+  const issues = async () => (await fixture({ health }).result).at(-1).issues;
+  assert.deepEqual(await issues(), []);
+  health.footballScheduler.updatedAt = '2026-11-24T17:30:00Z';
+  health.analysisScheduler.updatedAt = '2026-11-24T16:30:00Z';
+  assert.deepEqual(await issues(), [
+    'footballScheduler: last completion is 15 minutes old or older',
+    'analysisScheduler: last completion is 75 minutes old or older',
+  ]);
+  health.footballScheduler.active = true;
+  health.analysisScheduler.refreshIntervalMinutes = 10;
+  assert.deepEqual(await issues(), [
+    'footballScheduler: last completion is 3 minutes old or older',
+    'analysisScheduler: last completion is 25 minutes old or older',
+  ]);
+});

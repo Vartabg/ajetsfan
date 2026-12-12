@@ -2,13 +2,13 @@
 
 Production is `https://ajetsfan.com`. Scores, team coverage and analysis publish directly to the project's existing private Vercel Blob store; neither GitHub queues nor a new deployment sit between a successful provider check and readers.
 
-| Timer | Cadence | Published data |
-| --- | --- | --- |
-| `/api/cron/football` | Every minute; healthy sources have independent reuse intervals | ESPN game status, score/clock, game box scores, NFLverse schedule/results, Jets RSS news, roster, confirmed season player totals |
-| `/api/cron/analysis` | Every ten minutes | Processed PBP analysis, immutable probability curves, drive charts, quarterback history, league comparisons, Next Gen measurements |
-| `/api/cron/media` | Every five minutes; healthy refresh about ten minutes | Publisher videos, audio and reporting with validated inline playback/artwork |
+| Timer | Wake interval | Refresh interval when healthy | Published data |
+| --- | --- | --- | --- |
+| `/api/cron/football` | 1 minute | 1 minute during the active window, about 10 minutes otherwise | ESPN game status, score/clock, game box scores, NFLverse schedule/results, Jets RSS news, roster, confirmed season player totals |
+| `/api/cron/analysis` | 10 minutes | 10 minutes during the active window and through 24 hours from kickoff, about 60 minutes otherwise | Processed PBP analysis, immutable probability curves, drive charts, quarterback history, league comparisons, Next Gen measurements |
+| `/api/cron/media` | 15 minutes | 15 minutes | Publisher videos, audio and reporting with validated inline playback/artwork |
 
-The football active window follows the current kickoff, from sixty minutes before through six hours after kickoff, and remains active for ongoing games. Outside it, scores/news/player stats check about every five minutes and rosters every fifteen minutes. All timers authenticate against the existing encrypted `CRON_SECRET`; no API credentials reach the browser. ESPN and NFLverse sources need no user-managed key.
+The football active window follows the current kickoff from sixty minutes before through six hours after kickoff and remains active for ongoing games. Every minute the football timer checks the saved window for a transition. Outside it, the timer skips the lease until the last healthy publication is about ten minutes old, with one minute of jitter allowance. Individual providers retain their reuse intervals. A missing or unverified schedule keeps both jobs on their faster cadence. All timers authenticate against the existing encrypted `CRON_SECRET`. ESPN and NFLverse sources need no user-managed key.
 
 Football and analysis have separate conditional leases and versioned edition namespaces, so a slow analysis download cannot hold the live-score worker. Body and strong ETag are read together from Blob using identity encoding; conditional writes reject expired/stale publishers. Last-known editions remain readable during failures, with honest retained/unavailable health and the original successful timestamps.
 
@@ -16,13 +16,13 @@ ESPN games must match season, week, teams, venue and known kickoff. Explicitly c
 
 Pages and public `/data` JSON URLs read the same validated runtime editions. Compiled reads are explicit during static route enumeration. Valid new games and roster profiles render at request time, while unknown IDs still return 404. The browser's serialized, visible-only revision check applies changes when idle, preserving the current URL and reading position and deferring around playback, dialogs and forms.
 
-Current-season drive charts and quarterback history have a thirty-minute publication target after their provider data becomes available. The analysis worker shares one schedule CSV response and one PBP download across its datasets. It independently publishes history and drive source checks, reuses unchanged verified PBP assets, and retries retained datasets at the next ten-minute tick. The thirty-second reader cache and content revision also apply to `/data/league-history.json` and `/data/drives/:season.json`; a deployment is unnecessary for each postgame update.
+Current-season drive charts and quarterback history have a thirty-minute source freshness target on the faster analysis cadence and an eighty-minute target in quiet periods. The analysis worker shares one schedule CSV response and one PBP download across its datasets. It independently publishes history and drive source checks, reuses unchanged verified PBP assets, and retries retained datasets at the next ten-minute tick. The thirty-second reader cache and content revision also apply to `/data/league-history.json` and `/data/drives/:season.json`; a deployment is unnecessary for each postgame update.
 
 A drive chart requires terminal-game PBP evidence matching the confirmed score and date. Missing charts remain pending, and score/date corrections withhold old charts until verified again. A truncated source can add an independently verified new chart while keeping still-valid prior rows, with a retained status and the previous successful check time. Scheduled games never supply projected starting quarterbacks. Historical drive seasons remain compiled recovery data.
 
 Game Day links to newly verified charts even when win-probability analysis is still unavailable. Those game pages publish the confirmed score and chart with an analysis-pending caption; page metadata and share images use the same result. Legacy current-season backups need matching compiled analysis evidence and a compatible source clock before their rows can become runtime witnesses.
 
-`/api/health` reports timer mode, last completion, duration and source ages, including separate thirty-minute history and drive freshness checks. The runtime logs emit `hosted-football-refresh` and `hosted-analysis-refresh` with publication status and failed source IDs. Verification must observe consecutive native timer publications at the same deployed Git SHA and successful advancing provider clocks; a successful initial call or a fresh compiled fallback is insufficient proof. Never replace source timestamps with timer completion dates to conceal an outage.
+`/api/health` reports wake and refresh intervals, last publication, duration and source ages. Active football publications and score checks become overdue at three minutes. Quiet football publications and score checks become overdue at fifteen minutes. Analysis publications become overdue at twenty-five minutes on the faster cadence and seventy-five minutes in quiet periods. The runtime logs emit `hosted-football-refresh` and `hosted-analysis-refresh` with publication status and failed source IDs. Only a healthy edition can skip a quiet refresh. Skipped wakes return `status: skipped` without advancing any clocks. Verification uses consecutive native publications at the same deployed Git SHA and advancing successful provider clocks.
 
 Daily GitHub refresh remains an independently validated recovery archive. Normal operation requires no manual scores, articles, roster edits, statistics uploads or workflow dispatches.
 

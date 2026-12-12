@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import { season } from "./public/data/current.json";
 import { buildSecurityHeaders } from "./src/lib/security-headers.mjs";
 // Editorial and roster images retain their fixed publisher paths. Media pictures use the local,
 // versioned catalog route, so a feed can add any number of exact recorded pictures.
@@ -12,7 +13,15 @@ const publisherPatterns = [
   { protocol: "https" as const, hostname: "a.espncdn.com", port: "", pathname: "/i/headshots/nfl/players/**", search: "" },
 ];
 
+// Only bare historical records have one answer per path. Filters, clocks and
+// provider IDs stay on the regular query-aware readers.
+const edition = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || "local";
+const past = Array.from({ length: season - 1999 }, (_, index) => 1999 + index).join("|");
+const game = `:game((?:${past})_[0-9]{2}_(?:NYJ_[A-Z]{2,3}|[A-Z]{2,3}_NYJ))`;
+const missing = (...keys: string[]) => keys.map(key => ({ type: "query" as const, key }));
+
 const nextConfig: NextConfig = {
+  env: { ARCHIVE_EDITION: edition, ARCHIVE_SEASON: String(season) },
   poweredByHeader: false,
   async headers() {
     return buildSecurityHeaders({
@@ -22,6 +31,11 @@ const nextConfig: NextConfig = {
   },
   // The public snapshot URL must use the same runtime edition as pages and health.
   rewrites: () => ({ beforeFiles: [
+    { source: `/plays/${game}/:play([1-9][0-9]{0,8})`,
+      missing: missing("view", "compare", "window", "margin", "possession", "down", "distance", "outcome", "p", "quarter", "time"),
+      destination: `/plays/:game/:play/recorded/${edition}` },
+    { source: `/replay/${game}`, missing: missing("play", "pace", "view"),
+      destination: `/replay/:game/recorded/${edition}` },
     { source: "/data/media.json", destination: "/api/media" },
     ...["current", "coverage", "live", "games", "analytics", "season-rankings", "nextgen-stats", "league-history"].map((dataset) => ({ source: `/data/${dataset}.json`, destination: `/api/football/${dataset}` })),
     { source: "/data/curves/:id.json", destination: "/api/football/curve/:id" },
@@ -38,7 +52,7 @@ const nextConfig: NextConfig = {
     "/players/*": ["./public/data/players/*.json"],
     // Match the directory itself. The two Film Room stories also contain a /replay segment.
     "/replay!(/**)": ["./public/data/snaps/*.json.gz"],
-    "/replay/\\[game\\]{,/frames,/read}": ["./public/data/snaps/*.json.gz", "./public/data/participation/*.json.gz"],
+    "/replay/\\[game\\]{,/frames,/read,/recorded/*}": ["./public/data/snaps/*.json.gz", "./public/data/participation/*.json.gz"],
     "/team/stats": ["./public/data/snaps/*.json.gz"],
     "/replay/studies/\\[study\\]": ["./public/data/snaps/*.json.gz", "./public/data/participation/*.json.gz"],
     "/replay/studies/fourth-down": ["./public/data/snaps/*.json.gz"],

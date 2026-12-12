@@ -112,7 +112,7 @@ export default function FootballRefresh({ initialRevision }: { initialRevision?:
       const controller = new AbortController();
       request = controller;
       try {
-        const response = await fetch("/api/football/status", { cache: "no-store", redirect: "error", credentials: "omit",
+        const response = await fetch("/api/football/status", { redirect: "error", credentials: "omit",
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]), headers: { Accept: "application/json" } });
         if (!response.ok || Number(response.headers.get("content-length")) > 16_384) return;
         const text = await response.text();

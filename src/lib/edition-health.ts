@@ -2,6 +2,7 @@ import type { CurrentSnapshot } from "./current";
 import type { CoverageSnapshot, FeedState } from "./coverage";
 import type { SeasonAnalytics } from "./analytics";
 import type { FootballEdition } from "./load-football";
+import { ANALYSIS_WAKE_MINUTES, MINUTE_MS, analysisOverdueMinutes, footballOverdueMinutes } from "./publishing-cadence.mjs";
 
 export type HealthFeed = { status: "ready" | "retained" | "unavailable" | "overdue" | "unknown"; checkedAt: string | null; ageMinutes: number | null };
 type SourceCheck = Pick<FeedState, "status" | "checkedAt">;
@@ -25,10 +26,11 @@ function sourceHealth(feed: Pick<FeedState, "status" | "checkedAt"> | undefined,
 }
 
 /** Operational age is based on successful checks, not source content timestamps. */
-export function editionHealth(current: CurrentSnapshot | null, coverage: CoverageSnapshot | null, analytics: SeasonAnalytics | null, now: number, automation: AutomationHealthSources = {}, football?: { edition: FootballEdition; active: boolean }) {
+export function editionHealth(current: CurrentSnapshot | null, coverage: CoverageSnapshot | null, analytics: SeasonAnalytics | null, now: number, automation: AutomationHealthSources = {}, football?: { edition: FootballEdition; active: boolean; analysisRefreshMinutes?: number }) {
   const sameSeason = !!current && coverage?.season === current.season;
   const resultSource = football ? football.edition.live ?? football.edition.scheduleCheck : current ? { checkedAt: current.checkedAt, status: "ready" as const } : undefined;
-  const results = sourceHealth(resultSource, now, football ? (football.active ? 3 : 10) * 60_000 : DAY);
+  const results = sourceHealth(resultSource, now, football ? footballOverdueMinutes(football.active) * MINUTE_MS : DAY);
+  const postgameSourceOverdue = football ? (analysisOverdueMinutes(football.analysisRefreshMinutes ?? ANALYSIS_WAKE_MINUTES) + 5) * MINUTE_MS : DAY;
   const mediaSources = Object.fromEntries((automation.media ?? []).map((source) => [source.id, sourceHealth(source, now, 30 * 60_000)]));
   const mediaChecks = Object.values(mediaSources);
   const media: HealthFeed = !mediaChecks.length ? sourceHealth(undefined, now) : {
@@ -47,8 +49,8 @@ export function editionHealth(current: CurrentSnapshot | null, coverage: Coverag
     nextgen: sourceHealth(automation.nextgen, now),
     trades: sourceHealth(automation.trades, now, DAILY_JOB),
     ...(Object.hasOwn(automation, "history") || Object.hasOwn(automation, "drives") ? {
-      history: sourceHealth(automation.history, now, football ? 30 * 60_000 : DAY),
-      drives: sourceHealth(automation.drives, now, football ? 30 * 60_000 : DAY),
+      history: sourceHealth(automation.history, now, postgameSourceOverdue),
+      drives: sourceHealth(automation.drives, now, postgameSourceOverdue),
     } : {}),
   };
   const status = results.status === "unavailable" || results.status === "unknown" ? "unavailable" :

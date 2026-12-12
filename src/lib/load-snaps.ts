@@ -4,6 +4,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import { cache } from "react";
+import { historicalGame } from "./archive";
 import { loadPublishedGames } from "./load-published-pages";
 import { parseSnapSeason, snapMatchesFixture } from "./snap-data";
 import { withClevelandDriveLineups } from "./cleveland-drive-lineups";
@@ -14,7 +15,7 @@ const decompress = promisify(gunzip);
 // Cache verified bytes across requests. An atomic file replacement invalidates only that season.
 function cachedPack<T>(filename: (year: number) => string, parse: (json: string, year: number) => T, empty: () => T) {
   const seasons = new Map<number, { version: string; result: Promise<T> }>();
-  return cache(async (year: number): Promise<T> => {
+  return cache(async (year: number, required = false): Promise<T> => {
     const file = filename(year);
     try {
       const info = await stat(file, { bigint: true });
@@ -26,6 +27,7 @@ function cachedPack<T>(filename: (year: number) => string, parse: (json: string,
       return await result;
     } catch (error) {
       seasons.delete(year);
+      if (required) throw error; // A broken pack must never populate the shared archive cache.
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") console.warn(`Football data unavailable for ${file}`, error);
       return empty();
     }
@@ -36,10 +38,23 @@ const loadSeason = cachedPack((year) => path.join(process.cwd(), "public", "data
 const loadParticipation = cachedPack((year) => path.join(process.cwd(), "public", "data", "participation", `${year}.json.gz`),
   parseParticipationSeason, () => new Map());
 
+async function checkedFixtures() {
+  const games = await loadPublishedGames({ live: false });
+  if (!games.length) throw new Error("Missing archive fixtures");
+  return new Map(games.map(game => [game.id, game]));
+}
+
+let fixtures: ReturnType<typeof checkedFixtures> | undefined;
+function historicalFixtures() {
+  return fixtures ??= checkedFixtures().catch(error => { fixtures = undefined; throw error; });
+}
+
 export const loadSnapGame = cache(async (id: string): Promise<SnapGame | null> => {
-  const fixture = (await loadPublishedGames()).find((entry) => entry.id === id);
+  const historical = historicalGame(id);
+  const fixture = historical ? (await historicalFixtures()).get(id)
+    : (await loadPublishedGames()).find(entry => entry.id === id);
   if (!fixture) return null;
-  const game = (await loadSeason(fixture.season)).find((entry) => entry.id === id);
+  const game = (await loadSeason(fixture.season, historical)).find((entry) => entry.id === id);
   return game && snapMatchesFixture(game, fixture) ? game : null;
 });
 
@@ -48,7 +63,7 @@ export const loadChartedSnapGame = cache(async (id: string): Promise<SnapGame | 
   const game = await loadSnapGame(id);
   if (!game) return null;
   const year = Number(id.split("_")[0]);
-  return year < 2016 ? game : withClevelandDriveLineups(withParticipation(game, await loadParticipation(year)));
+  return year < 2016 ? game : withClevelandDriveLineups(withParticipation(game, await loadParticipation(year, historicalGame(id))));
 });
 
 /** A study can request one verified season, optionally with the participation chart for its plays. */
@@ -65,7 +80,7 @@ export const loadSnapArchive = cache(async (): Promise<SnapGame[]> => {
   const fixtures = await loadPublishedGames();
   const byId = new Map(fixtures.map((game) => [game.id, game]));
   const years = [...new Set(fixtures.map((game) => game.season))].sort((a, b) => a - b);
-  const files = await Promise.all(years.map(loadSeason));
+  const files = await Promise.all(years.map(year => loadSeason(year)));
   return files.flat().filter((game) => snapMatchesFixture(game, byId.get(game.id)));
 });
 

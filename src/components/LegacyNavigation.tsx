@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 /** Keep previously shared section links working after their content moves to a page. */
-export default function LegacyNavigation({ latestReport }: { latestReport: string }) {
+export default function LegacyNavigation({ latestReport = "" }: { latestReport?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   useEffect(() => {

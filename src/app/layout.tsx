@@ -2,12 +2,6 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Telemetry from "@/components/Telemetry";
 import { indexableSite, siteOrigin } from "@/lib/site";
-import { loadGames, loadCurrent } from "@/lib/load-games";
-import { selectLead } from "@/lib/current";
-import LegacyNavigation from "@/components/LegacyNavigation";
-import FootballRefresh from "@/components/football-refresh";
-import { loadFootballViewerStatus } from "@/lib/football-viewer-status";
-import { publishedGames } from "@/lib/published-pages";
 import { focusFonts } from "./focus-fonts";
 import "./globals.css";
 
@@ -33,12 +27,7 @@ export const viewport: Viewport = {
   ],
 };
 
-export const dynamic = "force-dynamic";
-
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [games, snapshot, football] = await Promise.all([loadGames(), loadCurrent(), loadFootballViewerStatus()]);
-  const result = selectLead(games, snapshot).result;
-  const latestReport = result && publishedGames(games, snapshot).some((game) => game.id === result.id) ? `/games/${encodeURIComponent(result.id)}` : `/seasons/${snapshot?.season ?? result?.season ?? 2026}`;
+export default function RootLayout({ children }: { children: ReactNode }) {
   const websiteJsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -56,10 +45,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteJsonLd }} />
         <a className="skip-link" href="#main">Skip to content</a>
-        <LegacyNavigation latestReport={latestReport} />
         {children}
         <Telemetry />
-        <FootballRefresh initialRevision={football.revision} />
       </body>
     </html>
   );

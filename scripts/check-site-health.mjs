@@ -1,10 +1,10 @@
 import { appendFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as pause } from 'node:timers/promises';
+import { FOOTBALL_QUIET_REFRESH_MINUTES, MINUTE_MS as minute, analysisOverdueMinutes, footballOverdueMinutes } from '../src/lib/publishing-cadence.mjs';
 
 const origin = 'https://ajetsfan.com';
 const feeds = ['results', 'news', 'roster', 'stats', 'analysis', 'media', 'rankings', 'nextgen', 'trades', 'history', 'drives'];
-const minute = 60_000;
 const tradeOverdueMinutes = 36 * 60; // Matches editionHealth's daily archive threshold.
 const schedulerLimits = { footballScheduler: 10, mediaScheduler: 30, analysisScheduler: 25 };
 const feedStatuses = new Set(['ready', 'retained', 'unavailable', 'overdue', 'unknown']);
@@ -94,7 +94,10 @@ async function checkHealth(request, now) {
   for (const [name, minutes] of Object.entries(schedulerLimits)) {
     const scheduler = health[name];
     const football = name === 'footballScheduler';
-    const limit = football && scheduler?.active === true ? 3 : minutes;
+    let limit = minutes;
+    if (football && (scheduler?.active === true || scheduler?.refreshIntervalMinutes === FOOTBALL_QUIET_REFRESH_MINUTES
+      || scheduler?.overdueAfterMinutes === footballOverdueMinutes(false))) limit = footballOverdueMinutes(scheduler.active === true);
+    if (name === 'analysisScheduler') limit = analysisOverdueMinutes(scheduler?.refreshIntervalMinutes);
     if (scheduler?.mode !== 'runtime' || scheduler?.status !== 'ready') {
       issues.push(`${name}: mode ${label(scheduler?.mode)}, status ${label(scheduler?.status)}`);
     } else {
