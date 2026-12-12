@@ -1,0 +1,5 @@
+# Independent review of archive efficiency
+
+A fresh native Codex reviewer (archive_efficiency_review, no inherited conversation) returned two completed read-only reviews on December 11. Baseline 513a12b. The first reviewed revision 1, AGENTS.md, Next config, root layout, play and replay pages, load-snaps, both football and analysis cron handlers and vercel.json. The targeted follow-up read revision 2.
+
+The reviewer accepted reuse of the existing renderers and blocked caching partial records. Revision 2 requires strict pack failures, validated historical eligibility, nested bundle tracing, an inventory of live consumers and explicit cold, warm, fault and browser checks. It names the timing clocks, degraded retries and risk of learning a moved kickoff late. The follow-up found the material archive blockers resolved. We adopted a window measured from kickoff, since the schedule has no reliable game-end timestamp. The review assessed design only. Deployment traces, hit rates, actual provider clocks and billing require separate verification.

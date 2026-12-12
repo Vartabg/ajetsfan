@@ -27,14 +27,14 @@ import { loadPublishedGames } from "@/lib/load-published-pages";
 import { loadSnapArchive, loadChartedSnapGame } from "@/lib/load-snaps";
 import { CLEVELAND, clockCandidates, clockText, periodName, situationMatches, situationRules, snapPath, snapTime, type SearchValues } from "@/lib/snap-explorer";
 import type { SnapGame } from "@/lib/snap-types";
-import { pageMetadata } from "@/lib/site";
+import { pageMetadata, siteOrigin } from "@/lib/site";
 import { teamIdentity } from "@/lib/teams";
 
 type Props = { params: Promise<{ game: string; play: string }>; searchParams: Promise<SearchValues> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { game, play } = await params;
   const meta = pageMetadata({ path: snapPath(game, play), title: "Follow a Jets play · ajetsfan", description: "Follow the recorded score and drive through your selected play." });
-  const images = [{ url: "/plays/opengraph-image", width: 1200, height: 630, alt: "A recorded Jets play on ajetsfan" }];
+  const images = [{ url: new URL("/plays/opengraph-image", siteOrigin() ?? "https://ajetsfan.com"), width: 1200, height: 630, alt: "A recorded Jets play on ajetsfan" }];
   return { ...meta, openGraph: { ...meta.openGraph, images }, twitter: { ...meta.twitter, images } };
 }
 

@@ -1,6 +1,6 @@
 {
   "crons": [
-    { "path": "/api/cron/media", "schedule": "*/5 * * * *" },
+    { "path": "/api/cron/media", "schedule": "*/15 * * * *" },
     { "path": "/api/cron/football", "schedule": "* * * * *" },
     { "path": "/api/cron/analysis", "schedule": "*/10 * * * *" }
   ]

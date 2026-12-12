@@ -1,4 +1,7 @@
 import { cache } from "react";
+import LiveLayout from "@/components/LiveLayout";
+import LegacyNavigation from "@/components/LegacyNavigation";
+import { publishedGames } from "@/lib/published-pages";
 import FocusHome from "@/components/FocusHome";
 import HomeWeekDetail from "@/components/HomeWeekDetail";
 import FocusMoment from "@/components/FocusMoment";
@@ -113,6 +116,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     content: <TeamNewsMoment news={team.news} first={firstId === "headlines"} />,
   } : undefined;
 
-  return <FocusHome data={data} renderedAt={requestMinute()} firstId={firstId} showNext={showNext} livePlacement={livePlacement}
-    seasonWeek={seasonWeek} liveMoment={liveMoment} leadersMoment={leadersMoment} newsMoment={newsMoment} className={focusFonts} />;
+  const result = lead.result;
+  const latestReport = result && publishedGames(games, snapshot).some((game) => game.id === result.id) ? `/games/${encodeURIComponent(result.id)}` : `/seasons/${snapshot?.season ?? result?.season ?? 2026}`;
+  return <LiveLayout>
+    <LegacyNavigation latestReport={latestReport} />
+    <FocusHome data={data} renderedAt={requestMinute()} firstId={firstId} showNext={showNext} livePlacement={livePlacement}
+      seasonWeek={seasonWeek} liveMoment={liveMoment} leadersMoment={leadersMoment} newsMoment={newsMoment} className={focusFonts} />
+  </LiveLayout>;
 }

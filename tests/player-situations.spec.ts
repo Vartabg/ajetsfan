@@ -71,7 +71,13 @@ test.describe("the finder without JavaScript", () => {
     await page.getByRole("link", { name: /Study Braelon’s third-and-short carries/ }).click();
     await expect(page).toHaveURL(url => url.pathname === finder && url.searchParams.get("player") === allen);
     await expect(page.locator("#finder")).toContainText("Braelon Allen");
-    await expect(page.locator("#finder")).toContainText("2 stopped short");
+    // The profile follows the whole season as new games publish. Week 11 is pinned above.
+    const archive = JSON.parse(gunzipSync(readFileSync("public/data/snaps/2026.json.gz")).toString()) as { games: SnapGame[] };
+    const regular = archive.games.filter(game => Number(game.id.split("_")[1]) <= 18);
+    const stopped = regular.flatMap(game => game.plays).filter(play => play.possession === "jets" && play.down === 3
+      && (play.distance === 1 || play.distance === 2) && play.facts?.kind === "rush"
+      && play.facts.rusherId === allen && play.facts.thirdDownResult === "failed").length;
+    await expect(page.locator("#finder")).toContainText(`${stopped} stopped short`);
     await page.locator('#snaps a[href="/replay/2026_01_NYJ_TEN/read?play=1398&phase=action"]').click();
     await expect(page.locator("#drive-reader")).toContainText("B. Allen runs for no gain.");
   });

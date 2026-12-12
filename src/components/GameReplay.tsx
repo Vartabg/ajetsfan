@@ -28,7 +28,7 @@ function followsNormally(event: MouseEvent<HTMLAnchorElement>) {
   return event.button === 0 && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
-function useReplay(initial: ReplayView, initialChalk: boolean) {
+function useReplay(initial: ReplayView, initialChalk: boolean, framesVersion?: string) {
   const [view, show] = useState(initial);
   const [chalk, setChalk] = useState(initialChalk);
   const currentChalk = useRef(initialChalk);
@@ -64,7 +64,8 @@ function useReplay(initial: ReplayView, initialChalk: boolean) {
     setLoading(true);
     const timeout = window.setTimeout(() => request.controller.abort(), 8000);
     const id = current.current.game.id;
-    void fetch(replayHref(id) + "/frames", { signal: request.controller.signal })
+    const url = replayHref(id) + "/frames" + (framesVersion ? "?v=" + framesVersion : "");
+    void fetch(url, { signal: request.controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error("Replay unavailable");
         const game: SnapGame = await response.json();
@@ -82,7 +83,7 @@ function useReplay(initial: ReplayView, initialChalk: boolean) {
         window.clearTimeout(timeout);
         if (pending.current === request) { pending.current = null; setLoading(false); }
       });
-  }, [display]);
+  }, [display, framesVersion]);
 
   useEffect(() => {
     const cancel = () => {
@@ -139,8 +140,8 @@ function useReplay(initial: ReplayView, initialChalk: boolean) {
   return { view, click, loading, chalk, chooseDiagram };
 }
 
-export default function GameReplay({ initial, initialChalk }: { initial: ReplayView; initialChalk: boolean }) {
-  const { view, click, loading, chalk, chooseDiagram } = useReplay(initial, initialChalk);
+export default function GameReplay({ initial, initialChalk, framesVersion }: { initial: ReplayView; initialChalk: boolean; framesVersion?: string }) {
+  const { view, click, loading, chalk, chooseDiagram } = useReplay(initial, initialChalk, framesVersion);
   const { game, play } = view;
   const identity = teamIdentity(game.opponent);
   const opponent = identity?.nickname ?? identity?.city ?? game.opponent;

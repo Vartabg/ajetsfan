@@ -360,11 +360,11 @@ test("the Elliott touchdown opens its own 22-player teaching board", async ({ pa
 test("a failed game download preserves the diagram chosen while Next was loading", async ({ page }) => {
   let release!: () => void;
   const delayed = new Promise<void>(resolve => { release = resolve; });
-  await page.route("**/frames", async route => { await delayed; await route.abort(); });
+  await page.route("**/frames?*", async route => { await delayed; await route.abort(); });
   await page.goto(replay(cleveland, "4199"), { waitUntil: "networkidle" });
   const controls = page.locator("#replay-viewer");
   try {
-    await Promise.all([page.waitForRequest("**/frames"), controls.getByRole("link", { name: "Next", exact: true }).click()]);
+    await Promise.all([page.waitForRequest("**/frames?*"), controls.getByRole("link", { name: "Next", exact: true }).click()]);
     await controls.getByRole("link", { name: "Xs & Os", exact: true }).click();
   } finally { release(); }
   await expectReplaySelection(page, cleveland, "4224");

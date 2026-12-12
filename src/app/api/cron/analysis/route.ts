@@ -1,7 +1,10 @@
 import { cronAuthorized } from "@/lib/cron-authorized.mjs";
 import { cronFailure, cronOutcome } from "@/lib/cron-diagnostics.mjs";
 import { refreshHostedAnalysis } from "@/lib/hosted-analysis-refresh";
-import { clearAnalysisReadCache } from "@/lib/load-analysis";
+import { analysisMatchesCurrent, clearAnalysisReadCache, loadAnalysisState } from "@/lib/load-analysis";
+import { footballPublishingCadence, loadFootballState } from "@/lib/load-football";
+import { analysisSourceChecks } from "@/lib/analysis-refresh-coordinator.mjs";
+import { ANALYSIS_QUIET_REFRESH_MINUTES, analysisRefreshNotDue } from "@/lib/publishing-cadence.mjs";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 600;
@@ -10,6 +13,17 @@ export async function GET(request: Request) {
   if (!cronAuthorized(process.env.CRON_SECRET, request.headers.get("authorization")))
     return Response.json({ status: "unauthorized" }, { status: 401, headers });
   try {
+    const football = await loadFootballState();
+    const now = new Date();
+    const { analysisRefreshMinutes } = footballPublishingCadence(football, now);
+    if (analysisRefreshMinutes === ANALYSIS_QUIET_REFRESH_MINUTES) {
+      const state = await loadAnalysisState();
+      const { current } = football.edition;
+      if (state.edition && analysisRefreshNotDue(state, current.season, now.getTime(), analysisSourceChecks(state.edition))
+        && analysisMatchesCurrent(state.edition, current)) {
+        return Response.json({ status: "skipped", refreshIntervalMinutes: analysisRefreshMinutes }, { headers });
+      }
+    }
     const result = await refreshHostedAnalysis();
     clearAnalysisReadCache();
     const outcome = cronOutcome("hosted-analysis-refresh", result);

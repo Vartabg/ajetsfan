@@ -1,18 +1,18 @@
 import { isNextGenCollection } from '../src/lib/nextgen-stats.ts';
 import { isDeepStrictEqual } from 'node:util';
+import { MINUTE_MS, analysisOverdueMinutes } from '../src/lib/publishing-cadence.mjs';
 
 const MAX_SNAPSHOT_BYTES = 2_000_000;
-const ANALYSIS_OVERDUE_MS = 25 * 60_000;
 const timestamp = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value) &&
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString().replace('.000Z', 'Z') === value.replace('.000Z', 'Z');
 const atLeast = (actual, minimum) => timestamp(actual) && timestamp(minimum) && Date.parse(actual) >= Date.parse(minimum);
 const atMost = (actual, maximum) => atLeast(maximum, actual);
 
-/** The health route marks an analysis publication overdue after 25 minutes. */
+/** Legacy health responses without an effective cadence keep the ten-minute policy. */
 export function freshAnalysisScheduler(scheduler, now) {
   const age = now - Date.parse(scheduler?.updatedAt);
   return scheduler?.mode === 'runtime' && ['ready', 'degraded'].includes(scheduler.status) && timestamp(scheduler.updatedAt)
-    && Number.isFinite(age) && age >= 0 && age < ANALYSIS_OVERDUE_MS;
+    && Number.isFinite(age) && age >= 0 && age < analysisOverdueMinutes(scheduler.refreshIntervalMinutes) * MINUTE_MS;
 }
 
 async function snapshot(response) {

@@ -2,7 +2,7 @@ name: Refresh Jets media
 
 on:
   workflow_dispatch:
-  # Vercel owns the five-minute runtime timer. Keep manual dispatch as a validated
+  # Vercel owns the runtime timer in vercel.json. Keep manual dispatch as a validated
   # repository snapshot/recovery tool, not the freshness-critical publication path.
 
 permissions:
