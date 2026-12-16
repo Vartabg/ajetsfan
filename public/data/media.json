@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-16T03:46:55.340Z",
+  "checkedAt": "2026-12-16T04:06:45.363Z",
   "curatedCheckedAt": "2026-10-08T02:01:00.000Z",
   "items": [
     {
@@ -1858,7 +1858,7 @@
         "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/36/4e/5f/364e5f7b-284f-da1f-6556-a04fafa377d9/mza_2084945017036074099.jpeg/600x600bb.jpg",
         "width": 600,
         "height": 600,
-        "fingerprint": "a3499a6a460ae16a"
+        "fingerprint": "4b1a61753a530bf8"
       },
       "summary": "Published by WFAN Daily.",
       "topics": [
@@ -1900,7 +1900,7 @@
         "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/36/4e/5f/364e5f7b-284f-da1f-6556-a04fafa377d9/mza_2084945017036074099.jpeg/600x600bb.jpg",
         "width": 600,
         "height": 600,
-        "fingerprint": "a3499a6a460ae16a"
+        "fingerprint": "4b1a61753a530bf8"
       },
       "summary": "Published by WFAN Daily.",
       "topics": [
@@ -2470,7 +2470,7 @@
       "url": "https://jetsxfactor.com/feed/",
       "status": "retained",
       "checkedAt": "2026-12-13T23:56:44.852Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     },
     {
@@ -2478,8 +2478,8 @@
       "name": "New York Post Jets",
       "url": "https://nypost.com/tag/new-york-jets/feed/",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2487,8 +2487,8 @@
       "name": "The Jake Asman Show",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCt8ZeGlv3VM8jLYO_EoDMPw",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2496,8 +2496,8 @@
       "name": "BT Unleashed",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCLJ2gpZBFl2ytuVlbNo9xAA",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     },
     {
@@ -2505,8 +2505,8 @@
       "name": "Jets Central",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCPrLo3MozRhkbV-XCPsQxDg",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     },
     {
@@ -2514,8 +2514,8 @@
       "name": "Matt O’Leary",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCLS0BYK5W7eT_SxW6pQA19w",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2523,8 +2523,8 @@
       "name": "GreenBean Jetsfan",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC3gaW1ds7Q0fy51vA0J5y2g",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     },
     {
@@ -2532,8 +2532,8 @@
       "name": "Jets Media",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCNfqKk4bSwaBNPnPSo6eZ4w",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2541,8 +2541,8 @@
       "name": "Jets Talk 24/7",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJ_CFZh_SqFLp6-71wdakVw",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     },
     {
@@ -2550,8 +2550,8 @@
       "name": "Talkin Jets",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCT6QwygPvX84-Y_fQryCtvA",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     },
     {
@@ -2559,8 +2559,8 @@
       "name": "ESPN New York videos",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCZDpKRXDSFSc6IXPMQ3GHpA",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2568,8 +2568,8 @@
       "name": "DiPietro & Rothenberg",
       "url": "https://itunes.apple.com/lookup?id=928624712&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2577,8 +2577,8 @@
       "name": "Don, Hahn & Rosenberg",
       "url": "https://itunes.apple.com/lookup?id=1788585041&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2586,8 +2586,8 @@
       "name": "SNY videos",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCL_OEjsHTwsHK6WKWs7s7Uw",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2595,8 +2595,8 @@
       "name": "WFAN videos",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCSZ8QL2xzTHzW4ucCy1cjog",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2604,8 +2604,8 @@
       "name": "Boomer & Gio",
       "url": "https://itunes.apple.com/lookup?id=386001601&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2613,8 +2613,8 @@
       "name": "Evan & Tiki",
       "url": "https://itunes.apple.com/lookup?id=386002649&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2622,8 +2622,8 @@
       "name": "The Carton Show with Craig Carton & Chris McMonigle",
       "url": "https://itunes.apple.com/lookup?id=942553546&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 3
     },
     {
@@ -2631,8 +2631,8 @@
       "name": "WFAN Daily",
       "url": "https://itunes.apple.com/lookup?id=386002669&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     },
     {
@@ -2640,8 +2640,8 @@
       "name": "Mike Francesa Podcast videos",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCiL06Dv6Eygpj27Yx6MM8TA",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     },
     {
@@ -2649,8 +2649,8 @@
       "name": "The Mike Francesa Podcast",
       "url": "https://itunes.apple.com/lookup?id=1615588712&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 4
     },
     {
@@ -2658,8 +2658,8 @@
       "name": "Oh the Pain Podcast",
       "url": "https://itunes.apple.com/lookup?id=1586455556&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     },
     {
@@ -2667,8 +2667,8 @@
       "name": "Let’s Talk Jets Radio",
       "url": "https://itunes.apple.com/lookup?id=863176413&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     },
     {
@@ -2676,8 +2676,8 @@
       "name": "Jets Collective",
       "url": "https://itunes.apple.com/lookup?id=1887763130&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-16T03:46:55.340Z",
-      "attemptedAt": "2026-12-16T03:46:55.340Z",
+      "checkedAt": "2026-12-16T04:06:45.363Z",
+      "attemptedAt": "2026-12-16T04:06:45.363Z",
       "itemCount": 2
     }
   ]
