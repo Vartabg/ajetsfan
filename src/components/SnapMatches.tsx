@@ -8,9 +8,7 @@ import styles from "./SnapReader.module.css";
 
 const pageSize = 8;
 
-export default function SnapMatches({ result, path, params, filters, unavailable = 0, retrospective = false }: {
-  result: Matches; path: string; params: SearchValues; filters: Record<string, string>; unavailable?: number; retrospective?: boolean;
-}) {
+export function matchPage(result: Matches, params: SearchValues) {
   const wins = result.matches.filter(match => match.won === true).length;
   const losses = result.matches.filter(match => match.won === false).length;
   const ties = result.matches.length - wins - losses;
@@ -20,18 +18,30 @@ export default function SnapMatches({ result, path, params, filters, unavailable
     .sort((a, b) => Number(b.won) - Number(a.won) || b.game.date.localeCompare(a.game.date) || a.game.id.localeCompare(b.game.id));
   const pages = Math.max(1, Math.ceil(shown.length / pageSize));
   const page = typeof params.p === "string" && /^[1-9]\d{0,5}$/.test(params.p) ? Math.min(Number(params.p), pages) : 1;
-  const href = (outcome: string, number = 1) => {
+  return { result, wins, losses, ties, modes, mode, shown, pages, page };
+}
+
+export default function SnapMatches({ selection, path, filters, unavailable = 0, retrospective = false }: {
+  selection: ReturnType<typeof matchPage>; path: string; filters: Record<string, string>; unavailable?: number; retrospective?: boolean;
+}) {
+  const { result, wins, losses, ties, modes, mode, shown, pages, page } = selection;
+  function choice(label: string, outcome: string, number = 1, current = false) {
     const query = new URLSearchParams(filters);
     if (outcome !== "all") query.set("outcome", outcome);
     if (number > 1) query.set("p", String(number));
-    return path + "?" + query + "#matches";
-  };
+    if (retrospective) return <Link key={label} prefetch={false} href={path + "?" + query + "#matches"}
+      aria-current={current || undefined}>{label}</Link>;
+    return <form key={label} action={path + "#matches"} method="get">
+      {Array.from(query, ([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+      <button type="submit" aria-current={current || undefined}>{label}</button>
+    </form>;
+  }
   return <div id="matches" className={styles.results}>
     <h3>{wins} {wins === 1 ? "win" : "wins"} and {losses} {losses === 1 ? "loss" : "losses"}{ties > 0 && (", " + ties + (ties === 1 ? " tie" : " ties"))}.</h3>
     <p className={shared.caption}>{result.matches.length} matching {result.matches.length === 1 ? "game" : "games"} among {result.eligible} with the required play data in this window. Each game counts once.</p>
     {unavailable > 0 && <p className={shared.note}>Play files are unavailable for {unavailable} additional published {unavailable === 1 ? "game" : "games"}. The counts cover the available files.</p>}
     {result.matches.length > 0 && <nav className={styles.choices} aria-label="Filter matching outcomes">
-      {modes.map((item, i) => <Link prefetch={false} key={item} href={href(item)} aria-current={item === mode ? "true" : undefined}>{["All games", "Wins", "Losses", "Ties"][i]}</Link>)}
+      {modes.map((item, i) => choice(["All games", "Wins", "Losses", "Ties"][i], item, 1, item === mode))}
     </nav>}
     {shown.length > 0 ? <>
       <ol className={styles.resultList} start={(page - 1) * pageSize + 1} aria-label="Matching game evidence">
@@ -43,9 +53,9 @@ export default function SnapMatches({ result, path, params, filters, unavailable
         </li>)}
       </ol>
       {pages > 1 && <nav className={styles.choices} aria-label="Matching game pages">
-        {page > 1 && <Link prefetch={false} href={href(mode, page - 1)}>Previous results</Link>}
+        {page > 1 && choice("Previous results", mode, page - 1)}
         <span>Page {page} of {pages}</span>
-        {page < pages && <Link prefetch={false} href={href(mode, page + 1)}>Next results</Link>}
+        {page < pages && choice("Next results", mode, page + 1)}
       </nav>}
     </> : <p>{result.eligible ? "No games meet these selections." : "No earlier games have the required recorded evidence in this window."}</p>}
   </div>;

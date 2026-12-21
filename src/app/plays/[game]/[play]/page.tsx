@@ -6,14 +6,14 @@ import FocusMoment from "@/components/FocusMoment";
 import FocusShell from "@/components/FocusShell";
 import CopySnap from "@/components/CopySnap";
 import { ClockPicker, DriveSoFar, ProbabilityTrace } from "@/components/SnapEvidence";
-import { DiagramLinks } from "@/components/DiagramLinks";
+import { ComparisonDiagram, DiagramLinks } from "@/components/DiagramLinks";
 import { SnapChalkboard } from "@/components/SnapChalkboard";
 import { replayHref } from "@/lib/game-replay";
 import { defenseCriteria, defenseMatchHref } from "@/lib/defense-match";
 import { davisCasePlay, davisGame, davisPlay } from "@/app/film-room/replay/davis-cleveland/record";
 import { GameScoreboard, PlayAnalysis, SnapField } from "@/components/SnapGameState";
 import { snapAccount, snapHeadline } from "@/lib/snap-context";
-import SnapMatches, { SituationForm } from "@/components/SnapMatches";
+import SnapMatches, { matchPage, SituationForm } from "@/components/SnapMatches";
 import shared from "@/components/Focus.module.css";
 import styles from "@/components/SnapReader.module.css";
 import { ANALYSIS as WILSON_STUDY } from "@/lib/wilson-analysis.mjs";
@@ -113,11 +113,6 @@ export default async function SnapPage({ params, searchParams }: Props) {
   }
   const path = snapPath(id, key);
   const chalk = query.view === "chalk";
-  const diagramQuery = new URLSearchParams();
-  for (const [name, value] of Object.entries(query)) if (name !== "view" && typeof value === "string") diagramQuery.set(name, value);
-  const fieldHref = path + (diagramQuery.size ? "?" + diagramQuery : "") + "#evidence";
-  diagramQuery.set("view", "chalk");
-  const chalkHref = path + "?" + diagramQuery + "#evidence";
   const modeSuffix = chalk ? "?view=chalk" : "";
   const prefix = game.plays.slice(0, index + 1);
   const opponent = teamIdentity(game.opponent);
@@ -127,6 +122,7 @@ export default async function SnapPage({ params, searchParams }: Props) {
   const showComparisons = query.compare === "1";
   const rules = situationRules(query, play);
   const comparison = showComparisons ? await loadComparisonGames(game) : null;
+  const selection = comparison && matchPage(situationMatches(comparison.earlier, game, play, rules), query);
   const sourceUrl = isLiveSource ? "https://www.espn.com/nfl/playbyplay/_/gameId/" + game.eventId : "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_" + id.slice(0, 4) + ".parquet";
   return <FocusShell page="play-reader" name="Play by play" section="/game-day" checkedAt={null} entries={[
     { id: "snap", title: "Your play", answer: snapTime(play) },
@@ -149,7 +145,9 @@ export default async function SnapPage({ params, searchParams }: Props) {
       </div>
     </FocusMoment>
     <FocusMoment id="evidence" label="Through this play" heading="Inside the play.">
-      <DiagramLinks chalk={chalk} fieldHref={fieldHref} chalkHref={chalkHref} />
+      {showComparisons
+        ? <ComparisonDiagram path={path} chalk={chalk} rules={rules} outcome={selection?.mode} page={selection?.page} />
+        : <DiagramLinks chalk={chalk} fieldHref={path + "#evidence"} chalkHref={path + "?view=chalk#evidence"} />}
       {chalk ? <SnapChalkboard game={game} play={play} /> : <SnapField game={game} play={play} />}
       <PlayAnalysis plays={prefix} game={game} />
       {!isLiveSource && defenseCriteria(play) && <Link prefetch={false} className={shared.go} href={defenseMatchHref(id, key)}>Find this defense again</Link>}
@@ -163,14 +161,15 @@ export default async function SnapPage({ params, searchParams }: Props) {
     </FocusMoment>
     <FocusMoment id="compare" label="Jets history" heading="Have the Jets been here before?">
       <p className={shared.caption}>Compare the situation before this snap with earlier Jets games. The archive includes regular-season and playoff games beginning in 1999.</p>
-      {comparison ? <>
+      {comparison && selection ? <>
         <p className={styles.context}>Through the day before {formatDate(game.date)} · {periodName(play.quarter)}{play.clock !== null ? " " + clockText(play.clock) : ""}{play.before && " · Jets " + play.before[0] + ", " + nickname + " " + play.before[1] + " before the play"}</p>
         <SituationForm selected={play} path={path} rules={rules} />
-        <SnapMatches result={situationMatches(comparison.earlier, game, play, rules)} path={path}
-          params={query} filters={{ compare: "1", ...rules }} unavailable={comparison.unavailable} />
+        <SnapMatches selection={selection} path={path} filters={{ compare: "1", ...rules }} unavailable={comparison.unavailable} />
         <p className={shared.note}>Each game links to its matching run or pass nearest this clock. A tied distance uses the first matching source play.</p>
       </> : showComparisons ? <p className={shared.note}>The historical play files are currently unavailable.</p>
-        : <Link prefetch={false} href={path + "?compare=1#compare"} className={shared.go}>Find games like this</Link>}
+        : <form action={path + "#compare"} method="get">
+          <button type="submit" name="compare" value="1" className={shared.go}>Find games like this</button>
+        </form>}
     </FocusMoment>
   </FocusShell>;
 }

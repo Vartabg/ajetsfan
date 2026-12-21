@@ -1,7 +1,7 @@
 .choices, .transport, .clockForm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.choices a, .transport a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 15px; border: 1px solid var(--faint); border-radius: var(--round); text-decoration: none; font-size: 15px; }
-.choices a[aria-current="true"], .transport .advance { background: var(--green); border-color: var(--green); color: var(--bg); }
-.choices a:hover, .transport a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.choices :is(a, button), .transport a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 15px; border: 1px solid var(--faint); border-radius: var(--round); text-decoration: none; font-size: 15px; }
+.choices :is(a, button)[aria-current="true"], .transport .advance { background: var(--green); border-color: var(--green); color: var(--bg); }
+.choices :is(a, button):hover, .transport a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%),1fr)); align-items: end; gap: 12px; max-width: 760px; }
 .rules > div, .clockForm > div { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
 .rules select, .clockForm select, .clockForm input, .share input { min-width: 0; min-height: 44px; padding: 6px 10px; background: var(--bg); color: var(--ink); border: 1px solid var(--quiet); border-radius: 12px; font: inherit; }
