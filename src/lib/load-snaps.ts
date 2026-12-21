@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { gunzip } from "node:zlib";
 import { cache } from "react";
 import { historicalGame } from "./archive";
+import type { Game } from "./games";
 import { loadPublishedGames } from "./load-published-pages";
 import { parseSnapSeason, snapMatchesFixture } from "./snap-data";
 import { withClevelandDriveLineups } from "./cleveland-drive-lineups";
@@ -76,13 +77,26 @@ export const loadStudySeason = cache(async (year: number, charted = false, regul
   return participation ? verified.map(game => withClevelandDriveLineups(withParticipation(game, participation))) : verified;
 });
 
-export const loadSnapArchive = cache(async (): Promise<SnapGame[]> => {
-  const fixtures = await loadPublishedGames();
+async function verifiedGames(fixtures: Game[]): Promise<SnapGame[]> {
   const byId = new Map(fixtures.map((game) => [game.id, game]));
   const years = [...new Set(fixtures.map((game) => game.season))].sort((a, b) => a - b);
   const files = await Promise.all(years.map(year => loadSeason(year)));
   return files.flat().filter((game) => snapMatchesFixture(game, byId.get(game.id)));
-});
+}
+
+export const loadSnapArchive = cache(async () => verifiedGames(await loadPublishedGames()));
+
+/** A verified past game and all its predecessors belong to the same compiled edition. */
+export async function loadComparisonGames(origin: SnapGame) {
+  const historical = origin.source === "nflverse" && historicalGame(origin.id);
+  const fixtures = historical ? [...(await historicalFixtures()).values()] : await loadPublishedGames();
+  const prior = fixtures.filter(game => game.date < origin.date);
+  // Keep the full live archive as an availability check for provider-backed plays.
+  const records = await verifiedGames(historical ? prior : fixtures);
+  const earlier = historical ? records : records.filter(game => game.date < origin.date);
+  if (!earlier.length && (prior.length || (!historical && !records.length))) return null;
+  return { earlier, unavailable: prior.length - earlier.length };
+}
 
 /** The selector needs only fixture identities. Open one season to verify which games can be replayed. */
 export const loadReplayDirectory = cache(async (requestedSeason: number | null) => {
