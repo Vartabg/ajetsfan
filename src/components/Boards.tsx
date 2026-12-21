@@ -35,9 +35,17 @@ export default function Boards({ heartbreak, miracle, caseIds = [] }: { heartbre
   const copyState = sharing?.query === params.toString() ? sharing.message : "";
 
   useEffect(() => {
+    // The browser can try the fragment before the streamed archive is visible.
+    // Recover only on arrival, while the reader is still at the top and unfocused.
+    const heading = caseHeading.current;
+    if (heading && window.location.hash === `#${heading.id}` && window.scrollY === 0 && document.activeElement === document.body) {
+      moveTo(heading);
+    }
+  }, []);
+
+  useEffect(() => {
     if (selected?.id === focusGameId.current && caseHeading.current) {
-      caseHeading.current.focus({ preventScroll: true });
-      caseHeading.current.scrollIntoView({ block: "start", behavior: "instant" });
+      moveTo(caseHeading.current);
       focusGameId.current = null;
     }
   }, [selected?.id]);
@@ -87,8 +95,7 @@ export default function Boards({ heartbreak, miracle, caseIds = [] }: { heartbre
   function selectGame(game: Game) {
     if (selected?.id === game.id && caseHeading.current) {
       if (params.get("game") !== game.id) update({ game: game.id });
-      caseHeading.current.focus({ preventScroll: true });
-      caseHeading.current.scrollIntoView({ block: "start", behavior: "instant" });
+      moveTo(caseHeading.current);
       return;
     }
     focusGameId.current = game.id;
