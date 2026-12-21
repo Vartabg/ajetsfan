@@ -23,8 +23,7 @@ import { confirmedSnapForEspn } from "@/lib/espn-snaps";
 import { loadEspnSnapGame } from "@/lib/load-espn-snaps";
 import { loadFootballState } from "@/lib/load-football";
 import { loadLeagueHistory } from "@/lib/load-league-history";
-import { loadPublishedGames } from "@/lib/load-published-pages";
-import { loadSnapArchive, loadChartedSnapGame } from "@/lib/load-snaps";
+import { loadComparisonGames, loadChartedSnapGame } from "@/lib/load-snaps";
 import { CLEVELAND, clockCandidates, clockText, periodName, situationMatches, situationRules, snapPath, snapTime, type SearchValues } from "@/lib/snap-explorer";
 import type { SnapGame } from "@/lib/snap-types";
 import { pageMetadata, siteOrigin } from "@/lib/site";
@@ -127,11 +126,7 @@ export default async function SnapPage({ params, searchParams }: Props) {
   const isWilson = id === CLEVELAND && key === "4199" && /G\.Wilson for 15 yards, TOUCHDOWN/i.test(play.description);
   const showComparisons = query.compare === "1";
   const rules = situationRules(query, play);
-  const [archive, published] = showComparisons ? await Promise.all([loadSnapArchive(), loadPublishedGames()]) : [[], []];
-  const earlier = archive.filter(item => item.date < game.date);
-  const expected = published.filter(item => item.date < game.date).length;
-  const comparisons = showComparisons && (earlier.length > 0 || expected === 0 && archive.length > 0)
-    ? situationMatches(earlier, game, play, rules) : null;
+  const comparison = showComparisons ? await loadComparisonGames(game) : null;
   const sourceUrl = isLiveSource ? "https://www.espn.com/nfl/playbyplay/_/gameId/" + game.eventId : "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_" + id.slice(0, 4) + ".parquet";
   return <FocusShell page="play-reader" name="Play by play" section="/game-day" checkedAt={null} entries={[
     { id: "snap", title: "Your play", answer: snapTime(play) },
@@ -168,10 +163,11 @@ export default async function SnapPage({ params, searchParams }: Props) {
     </FocusMoment>
     <FocusMoment id="compare" label="Jets history" heading="Have the Jets been here before?">
       <p className={shared.caption}>Compare the situation before this snap with earlier Jets games. The archive includes regular-season and playoff games beginning in 1999.</p>
-      {comparisons ? <>
+      {comparison ? <>
         <p className={styles.context}>Through the day before {formatDate(game.date)} · {periodName(play.quarter)}{play.clock !== null ? " " + clockText(play.clock) : ""}{play.before && " · Jets " + play.before[0] + ", " + nickname + " " + play.before[1] + " before the play"}</p>
         <SituationForm selected={play} path={path} rules={rules} />
-        <SnapMatches result={comparisons} path={path} params={query} filters={{ compare: "1", ...rules }} unavailable={expected - earlier.length} />
+        <SnapMatches result={situationMatches(comparison.earlier, game, play, rules)} path={path}
+          params={query} filters={{ compare: "1", ...rules }} unavailable={comparison.unavailable} />
         <p className={shared.note}>Each game links to its matching run or pass nearest this clock. A tied distance uses the first matching source play.</p>
       </> : showComparisons ? <p className={shared.note}>The historical play files are currently unavailable.</p>
         : <Link prefetch={false} href={path + "?compare=1#compare"} className={shared.go}>Find games like this</Link>}
