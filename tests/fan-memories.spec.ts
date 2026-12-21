@@ -133,11 +133,25 @@ test.describe("memory ledger entry points", () => {
     await expect(entry).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL((url) => url.searchParams.get("game") === selected.game.id && url.searchParams.get("board") === selected.board && url.hash === "#game-case-heading");
-    await expect(page.locator("#game-case-heading")).toBeInViewport();
+    await expect(page.locator("#game-case-heading")).toBeFocused();
+    await expect(page.locator("#game-case-heading")).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("figure", { name: `Game analysis: ${selected.game.date} ${selected.game.opponentDisplay}`, exact: true })).toContainText(gameEvidenceSummary(selected.game));
-    await page.getByRole("button", { name: "Back to results", exact: true }).click();
+    await page.getByRole("button", { name: "Back to results", exact: true }).press("Enter");
     await expect(page.locator(`#archive-game-${selected.game.id}`)).toBeFocused();
+    await expect(page.locator(`#archive-game-${selected.game.id}`)).toBeInViewport();
     await expect(page.locator(`#archive-game-${selected.game.id}`)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("a case link still lands on its heading when the archive appears after page load", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    // Hold frames through fragment navigation. Leave time for a busy runner to pause the clock.
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
+    await page.goto(`${cases[0].href}#game-case-heading`);
+    await page.clock.resume();
+    const heading = page.locator("#game-case-heading");
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport({ ratio: 1 });
   });
 
   test("home clippings offer each valid case and a keyboard route to the full memory ledger", async ({ page }) => {
