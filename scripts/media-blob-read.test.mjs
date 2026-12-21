@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { brotliCompressSync } from 'node:zlib';
 import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
 import { MockAgent, getGlobalDispatcher, setGlobalDispatcher } from 'undici';
-import { readMediaBlobRecord } from '../src/lib/media-blob-read.mjs';
+import { readEditionBlobRecord, readMediaBlobRecord } from '../src/lib/media-blob-read.mjs';
 
 // Explicit fake OIDC options avoid reading credentials. No test may reach a real service.
 const auth = { oidcToken: 'test-only-identity', storeId: 'testfixture' };
@@ -48,6 +48,41 @@ function conditionalUpload(agent, expectedETag) {
 
 const upload = (ifMatch) => put(pathname, body, { ...auth, access: 'private', addRandomSuffix: false,
   allowOverwrite: true, contentType: 'application/json', ifMatch, abortSignal: AbortSignal.timeout(1_000) });
+
+test('reader sends a private uncached identity condition through the installed SDK and validates changed data', async (t) => {
+  const agent = isolatedNetwork(t);
+  const conditional = () => agent.get(origin).intercept({ path: readPath, method: 'GET',
+    headers: { 'accept-encoding': 'identity', 'if-none-match': etag } });
+  for (const headers of [{ etag }, {}]) {
+    conditional().reply(304, '', { headers });
+    assert.equal(await readEditionBlobRecord(pathname, sdkGet, etag), 'unchanged');
+  }
+  const changed = '"updated"';
+  conditional().reply(200, body, { headers: { etag: changed } });
+  assert.deepEqual(await readEditionBlobRecord(pathname, sdkGet, etag), { value, etag: changed });
+  for (const [text, tag] of [['{bad', changed], [body, 'W/' + changed], ['x'.repeat(2_000_001), changed]]) {
+    conditional().reply(200, text, { headers: { etag: tag } });
+    await assert.rejects(readEditionBlobRecord(pathname, sdkGet, etag), /Invalid media storage response/);
+  }
+  agent.assertNoPendingInterceptors();
+});
+
+test('unexpected 304 retries once without a condition, and a second 304 fails closed', async () => {
+  for (const previous of [undefined, 'W/' + etag, etag]) {
+    const sent = [];
+    const read = async (_, options) => {
+      sent.push(options.ifNoneMatch);
+      if (sent.length === 1) return { statusCode: 304, blob: { etag: '"different"' } };
+      return { statusCode: 200, blob: { etag }, stream: body };
+    };
+    assert.deepEqual(await readEditionBlobRecord(pathname, read, previous), { value, etag });
+    assert.deepEqual(sent, [previous === etag ? etag : undefined, undefined]);
+  }
+  let calls = 0;
+  await assert.rejects(readEditionBlobRecord(pathname, async () => { calls++; return { statusCode: 304 }; }),
+    /Invalid media storage response/);
+  assert.equal(calls, 2);
+});
 
 test('the actual SDK exposes a weak compressed ETag that cannot overwrite the object despite an identical body', async (t) => {
   const agent = isolatedNetwork(t);
