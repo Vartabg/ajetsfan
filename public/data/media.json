@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-20T14:42:14.454Z",
+  "checkedAt": "2026-12-21T18:48:31.514Z",
   "curatedCheckedAt": "2026-10-08T02:01:00.000Z",
   "items": [
     {
@@ -963,38 +963,104 @@
       }
     },
     {
-      "id": "auto-new-york-post-d7db536fcb37e652c819ab19",
-      "title": "Jets coach’s wife offers behind-the-scenes look at game day for her family",
-      "kind": "article",
-      "outletId": "new-york-post",
-      "author": "Jenna Lemoncelli",
-      "publishedAt": "2026-12-20T13:00:00.000Z",
-      "url": "https://nypost.com/2026/12/20/sports/jets-coachs-wife-offers-behind-the-scenes-look-at-game-day-for-her-family/",
+      "id": "auto-jake-asman-1ff19b4beb9ad2f7ea02aad1",
+      "title": "Jets Analysts Debate What ACTUALLY Matters From The Jets’ Dominant Win Over The Cardinals!",
+      "kind": "video",
+      "outletId": "jake-asman-show",
+      "author": "Jake Asman",
+      "publishedAt": "2026-12-21T18:41:25.000Z",
+      "url": "https://www.youtube.com/watch?v=Enxmm5bOw7k",
+      "youtubeId": "Enxmm5bOw7k",
+      "embedAllowed": true,
+      "summary": "Published by The Jake Asman Show.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
       "image": {
-        "url": "https://nypost.com/wp-content%2Fuploads%2Fsites%2F2%2F2026%2F12%2Fnewspress-collage-nujh3unah-1797627212663.jpg?quality%3D90%26strip%3Dall%261797609277",
+        "url": "https://i.ytimg.com/vi/Enxmm5bOw7k/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "92622ad4a1c0735e"
+      }
+    },
+    {
+      "id": "auto-bt-unleashed-b7d4e9d6a548a7b259862da6",
+      "title": "Jets Fans NEED to Hear This About Aaron Glenn!!!",
+      "kind": "video",
+      "outletId": "bt-unleashed",
+      "author": "Brandon Tierney",
+      "publishedAt": "2026-12-21T18:31:32.000Z",
+      "url": "https://www.youtube.com/watch?v=XH2Tp7QNJzc",
+      "youtubeId": "XH2Tp7QNJzc",
+      "embedAllowed": true,
+      "summary": "Published by BT Unleashed.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/XH2Tp7QNJzc/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "c009968b9c175a31"
+      }
+    },
+    {
+      "id": "auto-wfan-videos-5087f2f9fb803aef38b7dc60",
+      "title": "Joe Benigno Goes NUCLEAR on His Own Fanbase",
+      "kind": "video",
+      "outletId": "wfan",
+      "author": "WFAN",
+      "publishedAt": "2026-12-21T18:30:24.000Z",
+      "url": "https://www.youtube.com/watch?v=l_Q585OPaCk",
+      "youtubeId": "l_Q585OPaCk",
+      "embedAllowed": true,
+      "summary": "Published by WFAN videos.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/l_Q585OPaCk/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "2aa617ea09784294"
+      }
+    },
+    {
+      "id": "auto-new-york-post-ffb6dc59788ba807df23ba3b",
+      "title": "Did Aaron Glenn buy more time with win over Cardinals? | Gang’s All Here",
+      "kind": "video",
+      "outletId": "new-york-post",
+      "author": "NY Post Video",
+      "publishedAt": "2026-12-21T18:30:00.000Z",
+      "url": "https://nypost.com/video/did-aaron-glenn-buy-more-time-with-win-over-cardinals-gangs-all-here/",
+      "image": {
+        "url": "https://nypost.com/wp-content%2Fuploads%2Fsites%2F2%2F2026%2F12%2FGANGS-WP-THUMB-5.png",
         "width": 2000,
         "height": 1333,
-        "fingerprint": "3ca0b4ccb2b5b924"
+        "fingerprint": "cacbb49a6422f2e1"
       },
-      "summary": "Published by New York Post Jets. Open the original for the publisher’s full coverage.",
+      "summary": "Published by New York Post Jets.",
       "topics": [
         "Beat reporting"
       ],
       "context": "current"
     },
     {
-      "id": "auto-new-york-post-e745292f60882e6e6e28ae0e",
-      "title": "Jets vs. Cardinals: Preview, prediction, what to watch for in Week 15",
+      "id": "auto-new-york-post-5f152e3879f9a8b6836be278",
+      "title": "Four things we learned from Jets’ Week 15 win: The running back plan is about to get very complicated",
       "kind": "article",
       "outletId": "new-york-post",
       "author": "Brian Costello",
-      "publishedAt": "2026-12-20T13:00:00.000Z",
-      "url": "https://nypost.com/2026/12/20/sports/jets-vs-cardinals-preview-prediction-what-to-watch-for-in-week-15/",
+      "publishedAt": "2026-12-21T18:26:27.000Z",
+      "url": "https://nypost.com/2026/12/21/sports/four-things-we-learned-from-the-jets-week-15-win/",
       "image": {
-        "url": "https://nypost.com/wp-content%2Fuploads%2Fsites%2F2%2F2026%2F12%2Fjets-safety-minkah-fitzpatrick-29-152491376.jpg?w%3D1024",
-        "width": 3240,
-        "height": 2160,
-        "fingerprint": "e538eef173e98ff0"
+        "url": "https://nypost.com/wp-content%2Fuploads%2Fsites%2F2%2F2026%2F12%2Fnewspress-collage-o3y99g0dk-1797876267948.jpg?quality%3D90%26strip%3Dall%261797858344",
+        "width": 2000,
+        "height": 1333,
+        "fingerprint": "6624899fb5f80178"
       },
       "summary": "Published by New York Post Jets. Open the original for the publisher’s full coverage.",
       "topics": [
@@ -1003,18 +1069,446 @@
       "context": "current"
     },
     {
-      "id": "auto-jets-x-factor-977164a1075aa86cc224a52e",
-      "title": "NY Jets-Cardinals preview: Aaron Glenn’s last stand?",
+      "id": "auto-sny-videos-b46989a0dd2d83aef2865c55",
+      "title": "Connor Rogers breaks down how well the Jets' tight ends played in yesterday's win",
+      "kind": "video",
+      "outletId": "sny",
+      "author": "SNY",
+      "publishedAt": "2026-12-21T18:10:49.000Z",
+      "url": "https://www.youtube.com/watch?v=nQ5xEsnSXrI",
+      "youtubeId": "nQ5xEsnSXrI",
+      "embedAllowed": true,
+      "summary": "Published by SNY videos.",
+      "topics": [
+        "TV analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/nQ5xEsnSXrI/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "983b9cb77df55138"
+      }
+    },
+    {
+      "id": "auto-wfan-videos-99ab7906bea9465c0bd096e3",
+      "title": "Giants STOMP Browns in second half to seize control of NFC East and Jets CRUSH Cardinals",
+      "kind": "video",
+      "outletId": "wfan",
+      "author": "WFAN",
+      "publishedAt": "2026-12-21T17:42:08.000Z",
+      "url": "https://www.youtube.com/watch?v=khz4oKemNVg",
+      "youtubeId": "khz4oKemNVg",
+      "embedAllowed": true,
+      "summary": "Published by WFAN videos.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/khz4oKemNVg/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "b4c11c4cb21d71f3"
+      }
+    },
+    {
+      "id": "auto-sny-videos-a3275b467a6dfa00897afdd1",
+      "title": "Aaron Glenn on Jets team after win vs. Cardinals: 'There's no quit in these guys'",
+      "kind": "video",
+      "outletId": "sny",
+      "author": "SNY",
+      "publishedAt": "2026-12-21T17:37:56.000Z",
+      "url": "https://www.youtube.com/watch?v=_XofmB9T94w",
+      "youtubeId": "_XofmB9T94w",
+      "embedAllowed": true,
+      "summary": "Published by SNY videos.",
+      "topics": [
+        "TV analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/_XofmB9T94w/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "617956046778c353"
+      }
+    },
+    {
+      "id": "auto-wfan-evan-tiki-17c1c67292468427812cd2b9",
+      "title": "Tiki Barber Makes the Case for Saving Aaron Glenn",
+      "kind": "audio",
+      "outletId": "wfan",
+      "author": "Audacy",
+      "publishedAt": "2026-12-21T17:15:48.000Z",
+      "url": "https://podcasts.apple.com/us/podcast/tiki-barber-makes-the-case-for-saving-aaron-glenn/id386002649?i=1000808711844",
+      "image": {
+        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/81/26/4a/81264a79-8fca-69e2-7cc3-d8c0dec0d26f/mza_9526240367289418970.jpg/600x600bb.jpg",
+        "width": 600,
+        "height": 600,
+        "fingerprint": "fa724ae4eb7ce7db"
+      },
+      "summary": "Published by Evan & Tiki.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current"
+    },
+    {
+      "id": "auto-wfan-evan-tiki-e0ec02163d143eb78ae4843d",
+      "title": "Evan and Tiki Erupt Over Aaron Glenn’s Future",
+      "kind": "audio",
+      "outletId": "wfan",
+      "author": "Audacy",
+      "publishedAt": "2026-12-21T17:14:32.000Z",
+      "url": "https://podcasts.apple.com/us/podcast/evan-and-tiki-erupt-over-aaron-glenns-future/id386002649?i=1000808711353",
+      "image": {
+        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/81/26/4a/81264a79-8fca-69e2-7cc3-d8c0dec0d26f/mza_9526240367289418970.jpg/600x600bb.jpg",
+        "width": 600,
+        "height": 600,
+        "fingerprint": "fa724ae4eb7ce7db"
+      },
+      "summary": "Published by Evan & Tiki.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current"
+    },
+    {
+      "id": "auto-bt-unleashed-86e3f9fba87ddf4c0267ca10",
+      "title": "Is Glenn SAVING His Job? Are the Giants Taking the NFC East?",
+      "kind": "video",
+      "outletId": "bt-unleashed",
+      "author": "Brandon Tierney",
+      "publishedAt": "2026-12-21T17:10:14.000Z",
+      "url": "https://www.youtube.com/watch?v=YIPgxylu07g",
+      "youtubeId": "YIPgxylu07g",
+      "embedAllowed": true,
+      "summary": "Published by BT Unleashed.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/YIPgxylu07g/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "d667a292e1d7bc6e"
+      }
+    },
+    {
+      "id": "auto-jake-asman-b732503c22226b3e0783ef51",
+      "title": "Joe Benigno Goes SCORCHED EARTH After Jets Blowout Win Over Cardinals!",
+      "kind": "video",
+      "outletId": "jake-asman-show",
+      "author": "Jake Asman",
+      "publishedAt": "2026-12-21T17:06:54.000Z",
+      "url": "https://www.youtube.com/watch?v=pbC4TRBhOWo",
+      "youtubeId": "pbC4TRBhOWo",
+      "embedAllowed": true,
+      "summary": "Published by The Jake Asman Show.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/pbC4TRBhOWo/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "68af668477ac54ba"
+      }
+    },
+    {
+      "id": "auto-greenbean-jetsfan-fcf531f93edc0dc180ac0117",
+      "title": "Aaron Glenn Was a Jets Legend—So Why the Hate? #shorts",
+      "kind": "video",
+      "outletId": "greenbean-jetsfan",
+      "author": "GREENBEAN JETSFAN",
+      "publishedAt": "2026-12-21T16:32:31.000Z",
+      "url": "https://www.youtube.com/watch?v=LIs52GhQo4c",
+      "youtubeId": "LIs52GhQo4c",
+      "embedAllowed": true,
+      "summary": "Published by GreenBean Jetsfan.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/LIs52GhQo4c/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "bb1b2dae63f2d0b9"
+      }
+    },
+    {
+      "id": "auto-new-york-post-e6060d89dbb8cffe3e10e68f",
+      "title": "One Jets position group shows why it is so ‘unique’ in dominant win",
+      "kind": "article",
+      "outletId": "new-york-post",
+      "author": "Mark Cannizzaro",
+      "publishedAt": "2026-12-21T16:27:26.000Z",
+      "url": "https://nypost.com/2026/12/21/sports/one-jets-position-group-shows-why-it-is-so-unique-in-dominant-win/",
+      "image": {
+        "url": "https://nypost.com/wp-content%2Fuploads%2Fsites%2F2%2F2026%2F12%2F85-new-york-jets-celebrates-152782874.jpg?w%3D1024",
+        "width": 3568,
+        "height": 2379,
+        "fingerprint": "e4529a9530d340d6"
+      },
+      "summary": "Published by New York Post Jets. Open the original for the publisher’s full coverage.",
+      "topics": [
+        "Beat reporting"
+      ],
+      "context": "current"
+    },
+    {
+      "id": "auto-greenbean-jetsfan-cad0a6b4ee50857b7d7cf4ee",
+      "title": "Why Jets Fans Should Enjoy the Rest of the Season",
+      "kind": "video",
+      "outletId": "greenbean-jetsfan",
+      "author": "GREENBEAN JETSFAN",
+      "publishedAt": "2026-12-21T16:26:23.000Z",
+      "url": "https://www.youtube.com/watch?v=jFyK0TGr42U",
+      "youtubeId": "jFyK0TGr42U",
+      "embedAllowed": true,
+      "summary": "Published by GreenBean Jetsfan.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/jFyK0TGr42U/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "429ea8485bba7fbb"
+      }
+    },
+    {
+      "id": "auto-jets-media-512746fbe23be1234e71ea43",
+      "title": "VICTORY MONDAY! Jets DESTROY Cardinals ... Everything You MUST Know After the WIN",
+      "kind": "video",
+      "outletId": "jets-media",
+      "author": "Jets Media",
+      "publishedAt": "2026-12-21T16:25:03.000Z",
+      "url": "https://www.youtube.com/watch?v=kPYzSMyIeJ0",
+      "youtubeId": "kPYzSMyIeJ0",
+      "embedAllowed": true,
+      "summary": "Published by Jets Media.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/kPYzSMyIeJ0/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "cb4d5e6879c9aa6b"
+      }
+    },
+    {
+      "id": "auto-greenbean-jetsfan-9e3902a4f9f000393b141d71",
+      "title": "Being a Fan Means Your Feelings Can Change Every Play #nyjets #jets #nfl #newyorkjets #aaronglenn",
+      "kind": "video",
+      "outletId": "greenbean-jetsfan",
+      "author": "GREENBEAN JETSFAN",
+      "publishedAt": "2026-12-21T16:17:45.000Z",
+      "url": "https://www.youtube.com/watch?v=4x6mTX_Y2Sg",
+      "youtubeId": "4x6mTX_Y2Sg",
+      "embedAllowed": true,
+      "summary": "Published by GreenBean Jetsfan.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/4x6mTX_Y2Sg/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "797eec848ae3e726"
+      }
+    },
+    {
+      "id": "auto-wfan-boomer-gio-eccecfa393fdc710b4d30226",
+      "title": "Full show - Giants, Jets wins, Glenn's future & Jerry with all of it",
+      "kind": "audio",
+      "outletId": "wfan",
+      "author": "Audacy",
+      "publishedAt": "2026-12-21T15:20:00.000Z",
+      "url": "https://podcasts.apple.com/us/podcast/full-show-giants-jets-wins-glenns-future-jerry-with-all-of-it/id386001601?i=1000808694106",
+      "image": {
+        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ba/3a/5c/ba3a5c10-dde8-984c-0b6a-8cd306322f07/mza_6096581381002976507.jpg/600x600bb.jpg",
+        "width": 600,
+        "height": 600,
+        "fingerprint": "e42696f3290a0c00"
+      },
+      "summary": "Published by Boomer & Gio.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current"
+    },
+    {
+      "id": "auto-wfan-boomer-gio-8050490ce0145dece619c658",
+      "title": "Hour 2 - Jets win brightens Glenn's future",
+      "kind": "audio",
+      "outletId": "wfan",
+      "author": "Audacy",
+      "publishedAt": "2026-12-21T15:17:00.000Z",
+      "url": "https://podcasts.apple.com/us/podcast/hour-2-jets-win-brightens-glenns-future/id386001601?i=1000808693210",
+      "image": {
+        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ba/3a/5c/ba3a5c10-dde8-984c-0b6a-8cd306322f07/mza_6096581381002976507.jpg/600x600bb.jpg",
+        "width": 600,
+        "height": 600,
+        "fingerprint": "e42696f3290a0c00"
+      },
+      "summary": "Published by Boomer & Gio.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current"
+    },
+    {
+      "id": "auto-wfan-boomer-gio-971c68cc55ce1cfab55f5a76",
+      "title": "Hour 3 - Christmas storms, NFL highlights & Geno's Jets future",
+      "kind": "audio",
+      "outletId": "wfan",
+      "author": "Audacy",
+      "publishedAt": "2026-12-21T15:16:00.000Z",
+      "url": "https://podcasts.apple.com/us/podcast/hour-3-christmas-storms-nfl-highlights-genos-jets-future/id386001601?i=1000808693319",
+      "image": {
+        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ba/3a/5c/ba3a5c10-dde8-984c-0b6a-8cd306322f07/mza_6096581381002976507.jpg/600x600bb.jpg",
+        "width": 600,
+        "height": 600,
+        "fingerprint": "e42696f3290a0c00"
+      },
+      "summary": "Published by Boomer & Gio.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current"
+    },
+    {
+      "id": "auto-matt-oleary-379fa77db02e3799ae7ffa60",
+      "title": "Jets draft pick update! Colts pick rises, Jets pick falls #Jets #Shorts #NFL #Football",
+      "kind": "video",
+      "outletId": "matt-oleary",
+      "author": "Matt O'Leary",
+      "publishedAt": "2026-12-21T15:08:52.000Z",
+      "url": "https://www.youtube.com/watch?v=JgpzOLsEKlM",
+      "youtubeId": "JgpzOLsEKlM",
+      "embedAllowed": true,
+      "summary": "Published by Matt O’Leary.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/JgpzOLsEKlM/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "58a0a7e85a7b1072"
+      }
+    },
+    {
+      "id": "auto-jets-central-6351233131cefbd80dd04a67",
+      "title": "UPDATED 2027 NFL Draft Order! | New York Jets Pick 4,11, & 14",
+      "kind": "video",
+      "outletId": "jets-central",
+      "author": "JetsCentral",
+      "publishedAt": "2026-12-21T15:08:34.000Z",
+      "url": "https://www.youtube.com/watch?v=emr6Zh395C4",
+      "youtubeId": "emr6Zh395C4",
+      "embedAllowed": true,
+      "summary": "Published by Jets Central.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/emr6Zh395C4/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "e9d1fda9deb5bcd0"
+      }
+    },
+    {
+      "id": "auto-espn-new-york-videos-834b5881f1719cb3e3343ccf",
+      "title": "Giants on Brink of NFC East Title, Jets Win & Rex Ryan Reacts | DiPietro & Rothenberg - 12/21/26",
+      "kind": "video",
+      "outletId": "espn-new-york",
+      "author": "ESPN New York",
+      "publishedAt": "2026-12-21T15:06:18.000Z",
+      "url": "https://www.youtube.com/watch?v=2TfNAyBr0Yg",
+      "youtubeId": "2TfNAyBr0Yg",
+      "embedAllowed": true,
+      "summary": "Published by ESPN New York videos.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/2TfNAyBr0Yg/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "0c5111711e7e1940"
+      }
+    },
+    {
+      "id": "auto-wfan-videos-458358f5c35e67ca280e44b7",
+      "title": "Gio says wins like Sunday are ones that help Aaron Glenn keep his job:",
+      "kind": "video",
+      "outletId": "wfan",
+      "author": "WFAN",
+      "publishedAt": "2026-12-21T15:00:36.000Z",
+      "url": "https://www.youtube.com/watch?v=kSLAf0uMXMY",
+      "youtubeId": "kSLAf0uMXMY",
+      "embedAllowed": true,
+      "summary": "Published by WFAN videos.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/kSLAf0uMXMY/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "84e2791d31e93200"
+      }
+    },
+    {
+      "id": "auto-jake-asman-9d27d091249f5e9a7082a7da",
+      "title": "Imagine What the Jets Could Be With the RIGHT Head Coach!",
+      "kind": "video",
+      "outletId": "jake-asman-show",
+      "author": "Jake Asman",
+      "publishedAt": "2026-12-21T15:00:28.000Z",
+      "url": "https://www.youtube.com/watch?v=KxlxFtJzQXE",
+      "youtubeId": "KxlxFtJzQXE",
+      "embedAllowed": true,
+      "summary": "Published by The Jake Asman Show.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/KxlxFtJzQXE/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "bf6f00abd72ac490"
+      }
+    },
+    {
+      "id": "auto-jets-x-factor-31afe5fd389b6294fb37abd7",
+      "title": "What needs to happen for the New York Jets to make the playoffs",
       "kind": "article",
       "outletId": "jets-x-factor",
       "author": "Michael Nania",
-      "publishedAt": "2026-12-20T12:27:22.000Z",
-      "url": "https://jetsxfactor.com/2026/12/20/ny-jets-cardinals-preview-aaron-glenn-last-stand/",
+      "publishedAt": "2026-12-21T14:49:50.000Z",
+      "url": "https://jetsxfactor.com/2026/12/21/new-york-jets-needs-happen-still-make-playoffs/",
       "image": {
-        "url": "https://jetsxfactor.com/wp-content/uploads/2026/12/new-york-jets-aaron-glenn-mike-lafleur-1200x675.jpg",
+        "url": "https://jetsxfactor.com/wp-content/uploads/2026/12/new-york-jets-braelon-allen-1200x675.jpg",
         "width": 1200,
         "height": 675,
-        "fingerprint": "8da6504509f71739"
+        "fingerprint": "34401a04b342432f"
       },
       "summary": "Published by Jets X-Factor. Open the original for the publisher’s full coverage.",
       "topics": [
@@ -1023,25 +1517,304 @@
       "context": "current"
     },
     {
-      "id": "auto-jake-asman-d268f8f6ae81421427d9f664",
-      "title": "Who Should Be the NEXT Jets Next Head Coach?",
+      "id": "auto-matt-oleary-1c414e36469d62f5303f3e11",
+      "title": "Jets Updated Draft Order! Colts Pick Continues to Climb",
       "kind": "video",
-      "outletId": "jake-asman-show",
-      "author": "Jake Asman",
-      "publishedAt": "2026-12-20T12:00:30.000Z",
-      "url": "https://www.youtube.com/watch?v=IrvC1lFEBZ4",
-      "youtubeId": "IrvC1lFEBZ4",
+      "outletId": "matt-oleary",
+      "author": "Matt O'Leary",
+      "publishedAt": "2026-12-21T14:38:27.000Z",
+      "url": "https://www.youtube.com/watch?v=vkopQFPCPxM",
+      "youtubeId": "vkopQFPCPxM",
       "embedAllowed": true,
-      "summary": "Published by The Jake Asman Show.",
+      "summary": "Published by Matt O’Leary.",
       "topics": [
         "Fan analysis"
       ],
       "context": "current",
       "image": {
-        "url": "https://i.ytimg.com/vi/IrvC1lFEBZ4/maxresdefault.jpg",
+        "url": "https://i.ytimg.com/vi/vkopQFPCPxM/maxresdefault.jpg",
         "width": 1280,
         "height": 720,
-        "fingerprint": "512e97a1a3c31513"
+        "fingerprint": "8b917f6b09dd2154"
+      }
+    },
+    {
+      "id": "auto-jets-x-factor-476a252a127efea9060ba788",
+      "title": "Colts have just opened a huge window of opportunity for Jets",
+      "kind": "article",
+      "outletId": "jets-x-factor",
+      "author": "Michael Nania",
+      "publishedAt": "2026-12-21T14:30:00.000Z",
+      "url": "https://jetsxfactor.com/2026/12/21/jets-draft-roder-update-colts-jets-pick/",
+      "image": {
+        "url": "https://jetsxfactor.com/wp-content/uploads/2026/12/anthony-richardson-colts-jets-draft-1-1200x675.jpg",
+        "width": 1200,
+        "height": 675,
+        "fingerprint": "d5769bdf8bd38d7d"
+      },
+      "summary": "Published by Jets X-Factor. Open the original for the publisher’s full coverage.",
+      "topics": [
+        "Analysis"
+      ],
+      "context": "current"
+    },
+    {
+      "id": "auto-jets-x-factor-de20f749426652091d097068",
+      "title": "What do the NY Jets’ playoff chances look like after dominant win?",
+      "kind": "article",
+      "outletId": "jets-x-factor",
+      "author": "Connor Long",
+      "publishedAt": "2026-12-21T13:58:30.000Z",
+      "url": "https://jetsxfactor.com/2026/12/21/ny-jets-playoff-chances-look-like-dominant-win/",
+      "image": {
+        "url": "https://jetsxfactor.com/wp-content/uploads/2026/12/Mike-LaFleur-Breece-Hall-New-York-Jets-Arizona-Cardinals-1200x675.jpg",
+        "width": 1200,
+        "height": 675,
+        "fingerprint": "cd214e349cc50567"
+      },
+      "summary": "Published by Jets X-Factor. Open the original for the publisher’s full coverage.",
+      "topics": [
+        "Analysis"
+      ],
+      "context": "current"
+    },
+    {
+      "id": "auto-espn-dipietro-rothenberg-bd631d3ec0165be7abc0b518",
+      "title": "Hour 2: Rex Ryan talks Giants, Jets wins",
+      "kind": "audio",
+      "outletId": "espn-new-york",
+      "author": "ESPN New York, Rick DiPietro, Dave Rothenberg",
+      "publishedAt": "2026-12-21T13:12:00.000Z",
+      "url": "https://podcasts.apple.com/us/podcast/hour-2-rex-ryan-talks-giants-jets-wins/id928624712?i=1000808678377",
+      "image": {
+        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ab/df/04/abdf04a6-1164-4e05-ed27-d1990c1aaef8/mza_15206530149840678676.jpg/600x600bb.jpg",
+        "width": 600,
+        "height": 600,
+        "fingerprint": "b3619fd60b7ec74d"
+      },
+      "summary": "Published by DiPietro & Rothenberg.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current"
+    },
+    {
+      "id": "auto-espn-new-york-videos-d661ae2139be198ff261a9f2",
+      "title": "Will the Giants Beat the Browns? Can the Jets Save Their Season? | NY GameDay - 12/20/26",
+      "kind": "video",
+      "outletId": "espn-new-york",
+      "author": "ESPN New York",
+      "publishedAt": "2026-12-21T05:51:22.000Z",
+      "url": "https://www.youtube.com/watch?v=1bKu_ysrwRk",
+      "youtubeId": "1bKu_ysrwRk",
+      "embedAllowed": true,
+      "summary": "Published by ESPN New York videos.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/1bKu_ysrwRk/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "de46f7911c607ac3"
+      }
+    },
+    {
+      "id": "auto-jets-media-54a2e239ac39ce727df0bc38",
+      "title": "Jets DOMINATE Cardinals ... My Biggest Takeaways #Jets #Shorts",
+      "kind": "video",
+      "outletId": "jets-media",
+      "author": "Jets Media",
+      "publishedAt": "2026-12-21T04:00:39.000Z",
+      "url": "https://www.youtube.com/watch?v=MFVaP8hDmpE",
+      "youtubeId": "MFVaP8hDmpE",
+      "embedAllowed": true,
+      "summary": "Published by Jets Media.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/MFVaP8hDmpE/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "5fc018dd4632f808"
+      }
+    },
+    {
+      "id": "auto-sny-videos-0ead5e0301e9420bd89f7fba",
+      "title": "Jets \"didn't play with their food\" vs. Cardinals says Bart Scott | Jets Post Game Live",
+      "kind": "video",
+      "outletId": "sny",
+      "author": "SNY",
+      "publishedAt": "2026-12-21T03:00:27.000Z",
+      "url": "https://www.youtube.com/watch?v=mO5WRvd7Uo4",
+      "youtubeId": "mO5WRvd7Uo4",
+      "embedAllowed": true,
+      "summary": "Published by SNY videos.",
+      "topics": [
+        "TV analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/mO5WRvd7Uo4/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "136a586d932f500d"
+      }
+    },
+    {
+      "id": "auto-bt-unleashed-048560b1d8449f0a80a24756",
+      "title": "BT GOES OFF on Jets Fans Ignoring Aaron Glenn’s Progress!!!",
+      "kind": "video",
+      "outletId": "bt-unleashed",
+      "author": "Brandon Tierney",
+      "publishedAt": "2026-12-21T02:08:39.000Z",
+      "url": "https://www.youtube.com/watch?v=1PQdfXgLHAc",
+      "youtubeId": "1PQdfXgLHAc",
+      "embedAllowed": true,
+      "summary": "Published by BT Unleashed.",
+      "topics": [
+        "Fan analysis",
+        "Rants"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/1PQdfXgLHAc/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "16a22ff227ef9c83"
+      }
+    },
+    {
+      "id": "auto-jets-media-8159ef34d2c79c2a98b7eca9",
+      "title": "Jets Just DOMINATED The Cardinals... My FULL Breakdown + Reaction",
+      "kind": "video",
+      "outletId": "jets-media",
+      "author": "Jets Media",
+      "publishedAt": "2026-12-21T01:45:30.000Z",
+      "url": "https://www.youtube.com/watch?v=qF19dmCtJWI",
+      "youtubeId": "qF19dmCtJWI",
+      "embedAllowed": true,
+      "summary": "Published by Jets Media.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/qF19dmCtJWI/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "745100fc371d429c"
+      }
+    },
+    {
+      "id": "auto-jets-talk-247-aad6f414050feacfab166f56",
+      "title": "Jets BLOW OUT Cardinals - Week 15 Recap",
+      "kind": "video",
+      "outletId": "jets-talk-247",
+      "author": "Jets Talk 24/7",
+      "publishedAt": "2026-12-21T01:15:43.000Z",
+      "url": "https://www.youtube.com/watch?v=k380LHz_lxM",
+      "youtubeId": "k380LHz_lxM",
+      "embedAllowed": true,
+      "summary": "Published by Jets Talk 24/7.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/k380LHz_lxM/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "081fe727cf1f003b"
+      }
+    },
+    {
+      "id": "auto-matt-oleary-03a84024b322b8849d82c222",
+      "title": "Jets blowout the Cardinals in an offensive outpouring #Jets #Shorts #NYJets",
+      "kind": "video",
+      "outletId": "matt-oleary",
+      "author": "Matt O'Leary",
+      "publishedAt": "2026-12-21T01:14:46.000Z",
+      "url": "https://www.youtube.com/watch?v=pYPdrjyZ0Lo",
+      "youtubeId": "pYPdrjyZ0Lo",
+      "embedAllowed": true,
+      "summary": "Published by Matt O’Leary.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/pYPdrjyZ0Lo/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "93310580157bb87a"
+      }
+    },
+    {
+      "id": "auto-francesa-2a999b0157ce35c402b22781",
+      "title": "Jets Destroy Cardinals 35-14 | Is Glenn Safe Now? (Mike Francesa Reacts)",
+      "kind": "audio",
+      "outletId": "mike-francesa-podcast",
+      "author": "BetRivers Network",
+      "publishedAt": "2026-12-21T01:05:00.000Z",
+      "url": "https://podcasts.apple.com/us/podcast/jets-destroy-cardinals-35-14-is-glenn-safe-now-mike/id1615588712?i=1000808591169",
+      "image": {
+        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/5d/25/3f/5d253fc2-b09c-ebbe-4d2e-f641571e6cdb/mza_11825296636168294859.png/600x600bb.jpg",
+        "width": 600,
+        "height": 600,
+        "fingerprint": "0e1debff30c73c78"
+      },
+      "summary": "Published by The Mike Francesa Podcast.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current"
+    },
+    {
+      "id": "auto-francesa-videos-56bb59dcc80cc35f6625a2b5",
+      "title": "Jets Destroy Cardinals 35-14 | Is Glenn Safe Now? (Mike Francesa Reacts)",
+      "kind": "video",
+      "outletId": "mike-francesa-podcast",
+      "author": "Mike Francesa Podcast",
+      "publishedAt": "2026-12-21T00:52:08.000Z",
+      "url": "https://www.youtube.com/watch?v=UvxepJ_m01k",
+      "youtubeId": "UvxepJ_m01k",
+      "embedAllowed": true,
+      "summary": "Published by Mike Francesa Podcast videos.",
+      "topics": [
+        "Radio analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/UvxepJ_m01k/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "24cf289f07481955"
+      }
+    },
+    {
+      "id": "auto-jets-central-a20d7a72f4fce56e2a0caab8",
+      "title": "BLOWOUT! New York Jets vs Arizona Cardinals RECAP & REACTION | Week 15 2026",
+      "kind": "video",
+      "outletId": "jets-central",
+      "author": "JetsCentral",
+      "publishedAt": "2026-12-21T00:37:45.000Z",
+      "url": "https://www.youtube.com/watch?v=W6-VOvjynxw",
+      "youtubeId": "W6-VOvjynxw",
+      "embedAllowed": true,
+      "summary": "Published by Jets Central.",
+      "topics": [
+        "Fan analysis"
+      ],
+      "context": "current",
+      "image": {
+        "url": "https://i.ytimg.com/vi/W6-VOvjynxw/maxresdefault.jpg",
+        "width": 1280,
+        "height": 720,
+        "fingerprint": "2cc0c5759b31cd0f"
       }
     },
     {
@@ -1065,196 +1838,6 @@
         "height": 720,
         "fingerprint": "ef541bae672c9841"
       }
-    },
-    {
-      "id": "auto-new-york-post-c8a3667bc78919b87c661476",
-      "title": "Cade Klubnik has ‘grown so much’ in Jets QB room with Geno Smith as mentor",
-      "kind": "article",
-      "outletId": "new-york-post",
-      "author": "Brian Costello",
-      "publishedAt": "2026-12-20T03:22:34.000Z",
-      "url": "https://nypost.com/2026/12/19/sports/cade-klubnik-has-grown-so-much-as-jets-qb-with-geno-smith-as-mentor/",
-      "image": {
-        "url": "https://nypost.com/wp-content/uploads/sites/2/2026/12/crop-42730825.jpg?quality=75&strip=all&w=1200",
-        "width": 1200,
-        "height": 799,
-        "fingerprint": "7ab48d9b04e4597d"
-      },
-      "summary": "Published by New York Post Jets. Open the original for the publisher’s full coverage.",
-      "topics": [
-        "Beat reporting"
-      ],
-      "context": "current"
-    },
-    {
-      "id": "auto-greenbean-jetsfan-51d04f7adae9a4ea198ea6ab",
-      "title": "🚨 Aaron Glenn Detractors Are ATTACKING His History As a NY JETS Player / NY JETS NEWS",
-      "kind": "video",
-      "outletId": "greenbean-jetsfan",
-      "author": "GREENBEAN JETSFAN",
-      "publishedAt": "2026-12-20T01:41:45.000Z",
-      "url": "https://www.youtube.com/watch?v=iWbZLt77LV8",
-      "youtubeId": "iWbZLt77LV8",
-      "embedAllowed": true,
-      "summary": "Published by GreenBean Jetsfan.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/iWbZLt77LV8/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "c3b28edca506d252"
-      }
-    },
-    {
-      "id": "auto-jets-x-factor-5ac0e2e034e1721a79cd26a3",
-      "title": "The NY Jets-Aaron Glenn caveat that is going overlooked",
-      "kind": "article",
-      "outletId": "jets-x-factor",
-      "author": "Connor Long",
-      "publishedAt": "2026-12-19T22:56:52.000Z",
-      "url": "https://jetsxfactor.com/2026/12/19/ny-jets-aaron-glenn-caveat-going-overlooked/",
-      "image": {
-        "url": "https://jetsxfactor.com/wp-content/uploads/2026/12/New-York-Jets-Denver-Broncos-Aaron-Glenn-1200x675.jpg",
-        "width": 1200,
-        "height": 675,
-        "fingerprint": "97fc0f7b20c1644e"
-      },
-      "summary": "Published by Jets X-Factor. Open the original for the publisher’s full coverage.",
-      "topics": [
-        "Analysis"
-      ],
-      "context": "current"
-    },
-    {
-      "id": "auto-jake-asman-424c66a6b17af08681ce2338",
-      "title": "NFL Insider Believes the Jets Are FIRING Aaron Glenn!",
-      "kind": "video",
-      "outletId": "jake-asman-show",
-      "author": "Jake Asman",
-      "publishedAt": "2026-12-19T21:05:33.000Z",
-      "url": "https://www.youtube.com/watch?v=QEP9Y6svou8",
-      "youtubeId": "QEP9Y6svou8",
-      "embedAllowed": true,
-      "summary": "Published by The Jake Asman Show.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/QEP9Y6svou8/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "6c95b46242efbf5d"
-      }
-    },
-    {
-      "id": "auto-jets-media-79307b4ce494e5e18bac8a66",
-      "title": "🚨 Frank Reich Just Admitted What Every Jets Fan Already Knew...",
-      "kind": "video",
-      "outletId": "jets-media",
-      "author": "Jets Media",
-      "publishedAt": "2026-12-19T20:05:43.000Z",
-      "url": "https://www.youtube.com/watch?v=9HnItrCbwCs",
-      "youtubeId": "9HnItrCbwCs",
-      "embedAllowed": true,
-      "summary": "Published by Jets Media.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/9HnItrCbwCs/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "2eb1b1086ea431fe"
-      }
-    },
-    {
-      "id": "auto-sny-videos-0cdfbce294ec64c469f6f6de",
-      "title": "Connor Hughes on Aaron Glenn’s future, David Bailey’s great rookie season & Jets NFL Draft scenarios",
-      "kind": "video",
-      "outletId": "sny",
-      "author": "SNY",
-      "publishedAt": "2026-12-19T19:00:24.000Z",
-      "url": "https://www.youtube.com/watch?v=XFMDggprUQk",
-      "youtubeId": "XFMDggprUQk",
-      "embedAllowed": true,
-      "summary": "Published by SNY videos.",
-      "topics": [
-        "TV analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/XFMDggprUQk/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "e64bb25fa4a93be5"
-      }
-    },
-    {
-      "id": "auto-jets-x-factor-74d5a0e70aca0a59e82c73b0",
-      "title": "New York Jets owner ‘believes in Aaron Glenn’ (Report)",
-      "kind": "article",
-      "outletId": "jets-x-factor",
-      "author": "Michael Nania",
-      "publishedAt": "2026-12-19T17:31:36.000Z",
-      "url": "https://jetsxfactor.com/2026/12/19/new-york-jets-owner-believes-aaron-glenn-report/",
-      "image": {
-        "url": "https://jetsxfactor.com/wp-content/uploads/2025/03/Woody-Johnson-NY-Jets-NFL-Owner-Explanation-Survey.jpg",
-        "width": 2000,
-        "height": 1125,
-        "fingerprint": "97f6cb7dd1d9547d"
-      },
-      "summary": "Published by Jets X-Factor. Open the original for the publisher’s full coverage.",
-      "topics": [
-        "Analysis"
-      ],
-      "context": "current"
-    },
-    {
-      "id": "auto-jake-asman-d93261b7ae7c58a6d2cfbfda",
-      "title": "Jets Star Demario Davis Goes TOO FAR Defending Aaron Glenn!",
-      "kind": "video",
-      "outletId": "jake-asman-show",
-      "author": "Jake Asman",
-      "publishedAt": "2026-12-19T17:00:20.000Z",
-      "url": "https://www.youtube.com/watch?v=nCecDQzW3E4",
-      "youtubeId": "nCecDQzW3E4",
-      "embedAllowed": true,
-      "summary": "Published by The Jake Asman Show.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/nCecDQzW3E4/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "5f204de2627b21f7"
-      }
-    },
-    {
-      "id": "auto-wfan-boomer-gio-34467ca2835b4e29b3afbb2d",
-      "title": "Best of the Jets on WFAN: Best fit for head coach",
-      "kind": "audio",
-      "outletId": "wfan",
-      "author": "Audacy",
-      "publishedAt": "2026-12-19T17:00:00.000Z",
-      "url": "https://podcasts.apple.com/us/podcast/best-of-the-jets-on-wfan-best-fit-for-head-coach/id386001601?i=1000808416532",
-      "image": {
-        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ba/3a/5c/ba3a5c10-dde8-984c-0b6a-8cd306322f07/mza_6096581381002976507.jpg/600x600bb.jpg",
-        "width": 600,
-        "height": 600,
-        "fingerprint": "e42696f3290a0c00"
-      },
-      "summary": "Published by Boomer & Gio.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current"
     },
     {
       "id": "auto-wfan-carton-8ad9f84b9ab3b71a294c23c6",
@@ -1297,28 +1880,6 @@
       "context": "current"
     },
     {
-      "id": "auto-sny-videos-ae4ba09903751e3db232b5c1",
-      "title": "CJ Carr or Austin Simmons? NFL QB breaks down Jets' NCAA QB targets | Jets Final Drive",
-      "kind": "video",
-      "outletId": "sny",
-      "author": "SNY",
-      "publishedAt": "2026-12-19T15:30:17.000Z",
-      "url": "https://www.youtube.com/watch?v=tN-uP25oMNY",
-      "youtubeId": "tN-uP25oMNY",
-      "embedAllowed": true,
-      "summary": "Published by SNY videos.",
-      "topics": [
-        "TV analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/tN-uP25oMNY/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "8bf9e984d1136df8"
-      }
-    },
-    {
       "id": "auto-wfan-daily-c9b95826235c61798472893f",
       "title": "Is Aaron Glenn Really Safe? Zack Rosenblatt Breaks Down the Jets’ Future | Pete Hoffman",
       "kind": "audio",
@@ -1359,46 +1920,6 @@
       "context": "current"
     },
     {
-      "id": "auto-wfan-boomer-gio-451aa0ab2328d009dcc9e9d5",
-      "title": "Best of Boomer & Gio on WFAN: Giants-Browns high-stakes showdown",
-      "kind": "audio",
-      "outletId": "wfan",
-      "author": "Audacy",
-      "publishedAt": "2026-12-19T09:58:00.000Z",
-      "url": "https://podcasts.apple.com/us/podcast/best-of-boomer-gio-on-wfan-giants-browns-high-stakes/id386001601?i=1000808374750",
-      "image": {
-        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ba/3a/5c/ba3a5c10-dde8-984c-0b6a-8cd306322f07/mza_6096581381002976507.jpg/600x600bb.jpg",
-        "width": 600,
-        "height": 600,
-        "fingerprint": "e42696f3290a0c00"
-      },
-      "summary": "Published by Boomer & Gio.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current"
-    },
-    {
-      "id": "auto-wfan-boomer-gio-5a2503e97729d6bceca41fae",
-      "title": "Kickoff with Boomer Esiason and Mike Valenti for Week 15 in the NFL",
-      "kind": "audio",
-      "outletId": "wfan",
-      "author": "Audacy",
-      "publishedAt": "2026-12-19T08:16:00.000Z",
-      "url": "https://podcasts.apple.com/us/podcast/kickoff-with-boomer-esiason-and-mike-valenti-for-week/id386001601?i=1000808366912",
-      "image": {
-        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/78/f5/87/78f58709-e9bc-6bf1-7b7c-3c5be1b574d8/mza_11114410539931112228.jpg/600x600bb.jpg",
-        "width": 600,
-        "height": 600,
-        "fingerprint": "147f31ff6c080cda"
-      },
-      "summary": "Published by Boomer & Gio.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current"
-    },
-    {
       "id": "auto-wfan-carton-5f5a8f6169f3e3c1e2f2a939",
       "title": "Kickoff with Boomer Esiason and Mike Valenti for Week 15 in the NFL",
       "kind": "audio",
@@ -1417,134 +1938,6 @@
         "Radio analysis"
       ],
       "context": "current"
-    },
-    {
-      "id": "auto-wfan-evan-tiki-983e114640c135177d6ca59f",
-      "title": "Kickoff with Boomer Esiason and Mike Valenti for Week 15 in the NFL",
-      "kind": "audio",
-      "outletId": "wfan",
-      "author": "Audacy",
-      "publishedAt": "2026-12-19T08:16:00.000Z",
-      "url": "https://podcasts.apple.com/us/podcast/kickoff-with-boomer-esiason-and-mike-valenti-for-week/id386002649?i=1000808366468",
-      "image": {
-        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/db/02/c9/db02c953-7a2f-f566-419b-0ec59b000246/mza_9884171668160060452.jpg/600x600bb.jpg",
-        "width": 600,
-        "height": 600,
-        "fingerprint": "c3aee06e86eeab2e"
-      },
-      "summary": "Published by Evan & Tiki.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current"
-    },
-    {
-      "id": "auto-wfan-carton-55d9447cc8e7771874550d77",
-      "title": "Hour 1: Giants-Browns Virtual Playoff Game and a One-Team Town Vibe",
-      "kind": "audio",
-      "outletId": "wfan",
-      "author": "Audacy",
-      "publishedAt": "2026-12-19T00:27:36.000Z",
-      "url": "https://podcasts.apple.com/us/podcast/hour-1-giants-browns-virtual-playoff-game-and-a/id942553546?i=1000808329943",
-      "image": {
-        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/88/2c/5d/882c5d34-84f9-3f90-c33e-f846847547eb/mza_17743110882224255799.jpg/600x600bb.jpg",
-        "width": 600,
-        "height": 600,
-        "fingerprint": "63879332cc5c0e9c"
-      },
-      "summary": "Published by The Carton Show with Craig Carton & Chris McMonigle.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current"
-    },
-    {
-      "id": "auto-sny-videos-920cbbff1c7dcd5b5219dec3",
-      "title": "Bart Scott breaks down the Jets' breakdown on the Cover 0 call against the Broncos | Jets Game Plan",
-      "kind": "video",
-      "outletId": "sny",
-      "author": "SNY",
-      "publishedAt": "2026-12-19T00:00:08.000Z",
-      "url": "https://www.youtube.com/watch?v=sH8OCpWXNrQ",
-      "youtubeId": "sH8OCpWXNrQ",
-      "embedAllowed": true,
-      "summary": "Published by SNY videos.",
-      "topics": [
-        "TV analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/sH8OCpWXNrQ/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "03ee828831628d9e"
-      }
-    },
-    {
-      "id": "auto-bt-unleashed-a24cc612d9d5f7241d04290d",
-      "title": "Woody Johnson… IN THE WINNING BUSINESS??? #nfl #nyjets #jets",
-      "kind": "video",
-      "outletId": "bt-unleashed",
-      "author": "Brandon Tierney",
-      "publishedAt": "2026-12-18T23:44:52.000Z",
-      "url": "https://www.youtube.com/watch?v=oBSWOvaDg8k",
-      "youtubeId": "oBSWOvaDg8k",
-      "embedAllowed": true,
-      "summary": "Published by BT Unleashed.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/oBSWOvaDg8k/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "14de6e252756294b"
-      }
-    },
-    {
-      "id": "auto-espn-new-york-videos-6b60c1a47200aef67a85c37a",
-      "title": "Giants Host Browns, Jets Visit Cardinals | Don, Hahn, & Rosenberg - 12/18/26",
-      "kind": "video",
-      "outletId": "espn-new-york",
-      "author": "ESPN New York",
-      "publishedAt": "2026-12-18T23:33:03.000Z",
-      "url": "https://www.youtube.com/watch?v=81sn0ls3Bx4",
-      "youtubeId": "81sn0ls3Bx4",
-      "embedAllowed": true,
-      "summary": "Published by ESPN New York videos.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/81sn0ls3Bx4/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "a3202d32ebecd6d2"
-      }
-    },
-    {
-      "id": "auto-wfan-videos-9adf645303e8b25399e08e2b",
-      "title": "Giants’ Season on the Line & NFL Playoff Chaos!",
-      "kind": "video",
-      "outletId": "wfan",
-      "author": "WFAN",
-      "publishedAt": "2026-12-18T23:00:38.000Z",
-      "url": "https://www.youtube.com/watch?v=jPpCHyBBzF8",
-      "youtubeId": "jPpCHyBBzF8",
-      "embedAllowed": true,
-      "summary": "Published by WFAN videos.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/jPpCHyBBzF8/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "85c2cec23e15ec81"
-      }
     },
     {
       "id": "auto-espn-don-hahn-rosenberg-1bf57ff8ed297ebd438ef4b5",
@@ -1587,225 +1980,6 @@
       "context": "current"
     },
     {
-      "id": "auto-espn-new-york-videos-16def9ba54a4a61a13459e5f",
-      "title": "Jets & Giants Week 15 | The Michael Kay Show - 12/18/26",
-      "kind": "video",
-      "outletId": "espn-new-york",
-      "author": "ESPN New York",
-      "publishedAt": "2026-12-18T22:05:06.000Z",
-      "url": "https://www.youtube.com/watch?v=SnxvEHDFt-0",
-      "youtubeId": "SnxvEHDFt-0",
-      "embedAllowed": true,
-      "summary": "Published by ESPN New York videos.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/SnxvEHDFt-0/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "2b6f10795c52aa61"
-      }
-    },
-    {
-      "id": "auto-bt-unleashed-4d466e787c187af1ba75e368",
-      "title": "Rich Cimini Talks Jets’ Coaching Future, Stories From The Road, Geno’s Performance and MORE!!!",
-      "kind": "video",
-      "outletId": "bt-unleashed",
-      "author": "Brandon Tierney",
-      "publishedAt": "2026-12-18T22:02:12.000Z",
-      "url": "https://www.youtube.com/watch?v=duYyA5Kj0MY",
-      "youtubeId": "duYyA5Kj0MY",
-      "embedAllowed": true,
-      "summary": "Published by BT Unleashed.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/duYyA5Kj0MY/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "7e51a6bde41745c2"
-      }
-    },
-    {
-      "id": "auto-wfan-videos-90a66b3078453737106fabe5",
-      "title": "Giants' Injuries Are The ULTIMATE Test For John Harbaugh | Jets Future At QB?! | The Carton Show",
-      "kind": "video",
-      "outletId": "wfan",
-      "author": "WFAN",
-      "publishedAt": "2026-12-18T21:05:38.000Z",
-      "url": "https://www.youtube.com/watch?v=aAIr2O6gWMA",
-      "youtubeId": "aAIr2O6gWMA",
-      "embedAllowed": true,
-      "summary": "Published by WFAN videos.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/aAIr2O6gWMA/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "490cccb4e743c684"
-      }
-    },
-    {
-      "id": "auto-jets-media-2ffd2520476e140497528fe4",
-      "title": "🚨 Breece Hall Just Did Something VERY CONTROVERSIAL Involving Garrett Wilson...",
-      "kind": "video",
-      "outletId": "jets-media",
-      "author": "Jets Media",
-      "publishedAt": "2026-12-18T20:49:23.000Z",
-      "url": "https://www.youtube.com/watch?v=b6HHpLhl0TI",
-      "youtubeId": "b6HHpLhl0TI",
-      "embedAllowed": true,
-      "summary": "Published by Jets Media.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/b6HHpLhl0TI/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "9b9a5300b942f03d"
-      }
-    },
-    {
-      "id": "auto-wfan-evan-tiki-c88704f8e14021b5d337aa22",
-      "title": "Hour 2: Evan Roberts Can’t Take Another Year of Aaron Glenn",
-      "kind": "audio",
-      "outletId": "wfan",
-      "author": "Audacy",
-      "publishedAt": "2026-12-18T19:50:00.000Z",
-      "url": "https://podcasts.apple.com/us/podcast/hour-2-evan-roberts-cant-take-another-year-of-aaron-glenn/id386002649?i=1000808298414",
-      "image": {
-        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/81/26/4a/81264a79-8fca-69e2-7cc3-d8c0dec0d26f/mza_9526240367289418970.jpg/600x600bb.jpg",
-        "width": 600,
-        "height": 600,
-        "fingerprint": "fa724ae4eb7ce7db"
-      },
-      "summary": "Published by Evan & Tiki.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current"
-    },
-    {
-      "id": "auto-bt-unleashed-7fb59e252f098756f8b6e947",
-      "title": "Will Geno Smith Be the Jets’ QB in 2027? Rich Cimini Weighs In",
-      "kind": "video",
-      "outletId": "bt-unleashed",
-      "author": "Brandon Tierney",
-      "publishedAt": "2026-12-18T19:23:43.000Z",
-      "url": "https://www.youtube.com/watch?v=4GAJAk8FXS0",
-      "youtubeId": "4GAJAk8FXS0",
-      "embedAllowed": true,
-      "summary": "Published by BT Unleashed.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/4GAJAk8FXS0/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "8eb8b89b94353b6f"
-      }
-    },
-    {
-      "id": "auto-wfan-videos-416594397047f160598e245a",
-      "title": "Evan & Tiki LIVE: GIANTS' SEASON ON THE LINE! I JETS IN CRISIS!",
-      "kind": "video",
-      "outletId": "wfan",
-      "author": "WFAN",
-      "publishedAt": "2026-12-18T19:00:03.000Z",
-      "url": "https://www.youtube.com/watch?v=c6EIm03Y_lk",
-      "youtubeId": "c6EIm03Y_lk",
-      "embedAllowed": true,
-      "summary": "Published by WFAN videos.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/c6EIm03Y_lk/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "584167d6b2da61bb"
-      }
-    },
-    {
-      "id": "auto-matt-oleary-7e9f534da1d121a01cb4796a",
-      "title": "Now's not the time to go outside the box. #Jets #Shorts #nyjets",
-      "kind": "video",
-      "outletId": "matt-oleary",
-      "author": "Matt O'Leary",
-      "publishedAt": "2026-12-18T18:56:50.000Z",
-      "url": "https://www.youtube.com/watch?v=TW1aQkeu5ws",
-      "youtubeId": "TW1aQkeu5ws",
-      "embedAllowed": true,
-      "summary": "Published by Matt O’Leary.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/TW1aQkeu5ws/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "44a20ecc973f6893"
-      }
-    },
-    {
-      "id": "auto-matt-oleary-abf769f57020d1e783b95458",
-      "title": "NFL Insider Says Jets Will Think ‘Outside of the Box’ With Next Coach",
-      "kind": "video",
-      "outletId": "matt-oleary",
-      "author": "Matt O'Leary",
-      "publishedAt": "2026-12-18T16:51:52.000Z",
-      "url": "https://www.youtube.com/watch?v=9cGY06G6phs",
-      "youtubeId": "9cGY06G6phs",
-      "embedAllowed": true,
-      "summary": "Published by Matt O’Leary.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/9cGY06G6phs/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "6add53e5abf4ee38"
-      }
-    },
-    {
-      "id": "auto-jets-media-e0484bd1ac344754c33c574a",
-      "title": "Jets Fans Are FURIOUS With Demario Davis Over Aaron Glenn!",
-      "kind": "video",
-      "outletId": "jets-media",
-      "author": "Jets Media",
-      "publishedAt": "2026-12-18T14:00:27.000Z",
-      "url": "https://www.youtube.com/watch?v=SPLC2uMciCc",
-      "youtubeId": "SPLC2uMciCc",
-      "embedAllowed": true,
-      "summary": "Published by Jets Media.",
-      "topics": [
-        "Fan analysis",
-        "Rants"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/SPLC2uMciCc/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "5bc756ee8a5bfaaa"
-      }
-    },
-    {
       "id": "auto-espn-dipietro-rothenberg-20bf3b647faf8ad8634f99d5",
       "title": "Hour 2: Giants, Jets previews",
       "kind": "audio",
@@ -1845,92 +2019,6 @@
         "width": 1280,
         "height": 720,
         "fingerprint": "6c55924c0ed2c465"
-      }
-    },
-    {
-      "id": "auto-matt-oleary-dbc17400f984bca9ddb72263",
-      "title": "Jets Insider Provides a Potential Aaron Glenn Plan For Moving on From Frank Reich",
-      "kind": "video",
-      "outletId": "matt-oleary",
-      "author": "Matt O'Leary",
-      "publishedAt": "2026-12-17T19:20:33.000Z",
-      "url": "https://www.youtube.com/watch?v=X_DM-6AqREk",
-      "youtubeId": "X_DM-6AqREk",
-      "embedAllowed": true,
-      "summary": "Published by Matt O’Leary.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/X_DM-6AqREk/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "fdf25ef9ac33aaba"
-      }
-    },
-    {
-      "id": "auto-jets-central-93c3b5c892b0d4d5dee683c4",
-      "title": "2027 NFL Mock Draft! (Ft. Gotham Breakdown)",
-      "kind": "video",
-      "outletId": "jets-central",
-      "author": "JetsCentral",
-      "publishedAt": "2026-12-17T17:16:34.000Z",
-      "url": "https://www.youtube.com/watch?v=tmWlFVWuJPg",
-      "youtubeId": "tmWlFVWuJPg",
-      "embedAllowed": true,
-      "summary": "Published by Jets Central.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/tmWlFVWuJPg/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "c5ded30187b62c4a"
-      }
-    },
-    {
-      "id": "auto-espn-dipietro-rothenberg-78d19e1e393f288c178e6c28",
-      "title": "Hour 2: Five-year plan for Aaron Glenn?",
-      "kind": "audio",
-      "outletId": "espn-new-york",
-      "author": "ESPN New York, Rick DiPietro, Dave Rothenberg",
-      "publishedAt": "2026-12-17T13:42:00.000Z",
-      "url": "https://podcasts.apple.com/us/podcast/hour-2-five-year-plan-for-aaron-glenn/id928624712?i=1000808045308",
-      "image": {
-        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/ab/df/04/abdf04a6-1164-4e05-ed27-d1990c1aaef8/mza_15206530149840678676.jpg/600x600bb.jpg",
-        "width": 600,
-        "height": 600,
-        "fingerprint": "b3619fd60b7ec74d"
-      },
-      "summary": "Published by DiPietro & Rothenberg.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current"
-    },
-    {
-      "id": "auto-jets-central-1c06c86d9429d61644b91d89",
-      "title": "Breaking Down Field Yates' Mock Draft 1.0! | 2027 NFL Draft | Jets Draft Mensah, Cole & Hampton",
-      "kind": "video",
-      "outletId": "jets-central",
-      "author": "JetsCentral",
-      "publishedAt": "2026-12-16T18:18:50.000Z",
-      "url": "https://www.youtube.com/watch?v=BWzjjYscrqM",
-      "youtubeId": "BWzjjYscrqM",
-      "embedAllowed": true,
-      "summary": "Published by Jets Central.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/BWzjjYscrqM/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "bc5580deb86f4a86"
       }
     },
     {
@@ -2016,28 +2104,6 @@
       "context": "current"
     },
     {
-      "id": "auto-greenbean-jetsfan-479c08c2e50694e5e3f13b13",
-      "title": "I Thought the Jets Had It—Then That Ball Went Up #shorts",
-      "kind": "video",
-      "outletId": "greenbean-jetsfan",
-      "author": "GREENBEAN JETSFAN",
-      "publishedAt": "2026-12-14T17:54:33.000Z",
-      "url": "https://www.youtube.com/watch?v=HPuVn5EANqQ",
-      "youtubeId": "HPuVn5EANqQ",
-      "embedAllowed": true,
-      "summary": "Published by GreenBean Jetsfan.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/HPuVn5EANqQ/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "53feeca6bffbc93a"
-      }
-    },
-    {
       "id": "auto-benigno-228e807f3be34553c3c56430",
       "title": "The Jets SNATCH DEFEAT from the Jaws of Victory!",
       "kind": "audio",
@@ -2076,28 +2142,6 @@
         "Radio analysis"
       ],
       "context": "current"
-    },
-    {
-      "id": "auto-francesa-videos-95cb0bbc3434f515ba03e46a",
-      "title": "Giants Routed by Seahawks, Jets Blow It at Home | Mike Francesa Reacts",
-      "kind": "video",
-      "outletId": "mike-francesa-podcast",
-      "author": "Mike Francesa Podcast",
-      "publishedAt": "2026-12-14T00:56:52.000Z",
-      "url": "https://www.youtube.com/watch?v=H3Gw5WGg034",
-      "youtubeId": "H3Gw5WGg034",
-      "embedAllowed": true,
-      "summary": "Published by Mike Francesa Podcast videos.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/H3Gw5WGg034/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "1a36abf36c553435"
-      }
     },
     {
       "id": "auto-jets-talk-247-c7dddb028c48b740da915a78",
@@ -2164,28 +2208,6 @@
       "context": "current"
     },
     {
-      "id": "auto-jets-talk-247-4d5a9a8320480114964c0b42",
-      "title": "3 Round Mock Draft with @JetsXFactor 's Dom C - Talkin Jets",
-      "kind": "video",
-      "outletId": "jets-talk-247",
-      "author": "Jets Talk 24/7",
-      "publishedAt": "2026-12-03T03:04:13.000Z",
-      "url": "https://www.youtube.com/watch?v=rEWnMh6aUjk",
-      "youtubeId": "rEWnMh6aUjk",
-      "embedAllowed": true,
-      "summary": "Published by Jets Talk 24/7.",
-      "topics": [
-        "Fan analysis"
-      ],
-      "context": "current",
-      "image": {
-        "url": "https://i.ytimg.com/vi/rEWnMh6aUjk/maxresdefault.jpg",
-        "width": 1280,
-        "height": 720,
-        "fingerprint": "d8351c3c6babe278"
-      }
-    },
-    {
       "id": "auto-benigno-6a26fcde3f80b73595da5913",
       "title": "Thanksgiving Football Recap!",
       "kind": "audio",
@@ -2200,26 +2222,6 @@
         "fingerprint": "d66986f18e870477"
       },
       "summary": "Published by Oh the Pain Podcast.",
-      "topics": [
-        "Radio analysis"
-      ],
-      "context": "current"
-    },
-    {
-      "id": "auto-francesa-d238a73aa356a730fa856397",
-      "title": "Giants and Jets Both Win | Mike Francesa Reacts",
-      "kind": "audio",
-      "outletId": "mike-francesa-podcast",
-      "author": "BetRivers Network",
-      "publishedAt": "2026-11-29T22:23:00.000Z",
-      "url": "https://podcasts.apple.com/us/podcast/giants-and-jets-both-win-mike-francesa-reacts/id1615588712?i=1000804736305",
-      "image": {
-        "url": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/fe/fe/91/fefe9198-eef9-c635-f0ec-f53bb49e88c9/mza_475508703759044749.jpeg/600x600bb.jpg",
-        "width": 600,
-        "height": 600,
-        "fingerprint": "1419fd0befebc053"
-      },
-      "summary": "Published by The Mike Francesa Podcast.",
       "topics": [
         "Radio analysis"
       ],
@@ -2471,8 +2473,8 @@
       "name": "Jets X-Factor",
       "url": "https://jetsxfactor.com/feed/",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2480,8 +2482,8 @@
       "name": "New York Post Jets",
       "url": "https://nypost.com/tag/new-york-jets/feed/",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2489,8 +2491,8 @@
       "name": "The Jake Asman Show",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCt8ZeGlv3VM8jLYO_EoDMPw",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2498,8 +2500,8 @@
       "name": "BT Unleashed",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCLJ2gpZBFl2ytuVlbNo9xAA",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2507,8 +2509,8 @@
       "name": "Jets Central",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCPrLo3MozRhkbV-XCPsQxDg",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 2
     },
     {
@@ -2516,8 +2518,8 @@
       "name": "Matt O’Leary",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCLS0BYK5W7eT_SxW6pQA19w",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2525,17 +2527,17 @@
       "name": "GreenBean Jetsfan",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC3gaW1ds7Q0fy51vA0J5y2g",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
-      "itemCount": 2
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
+      "itemCount": 3
     },
     {
       "id": "jets-media",
       "name": "Jets Media",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCNfqKk4bSwaBNPnPSo6eZ4w",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2543,8 +2545,8 @@
       "name": "Jets Talk 24/7",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJ_CFZh_SqFLp6-71wdakVw",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 2
     },
     {
@@ -2552,8 +2554,8 @@
       "name": "Talkin Jets",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCT6QwygPvX84-Y_fQryCtvA",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 2
     },
     {
@@ -2561,8 +2563,8 @@
       "name": "ESPN New York videos",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCZDpKRXDSFSc6IXPMQ3GHpA",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2570,8 +2572,8 @@
       "name": "DiPietro & Rothenberg",
       "url": "https://itunes.apple.com/lookup?id=928624712&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 2
     },
     {
@@ -2579,8 +2581,8 @@
       "name": "Don, Hahn & Rosenberg",
       "url": "https://itunes.apple.com/lookup?id=1788585041&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 2
     },
     {
@@ -2588,8 +2590,8 @@
       "name": "SNY videos",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCL_OEjsHTwsHK6WKWs7s7Uw",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2597,8 +2599,8 @@
       "name": "WFAN videos",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCSZ8QL2xzTHzW4ucCy1cjog",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2606,8 +2608,8 @@
       "name": "Boomer & Gio",
       "url": "https://itunes.apple.com/lookup?id=386001601&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2615,8 +2617,8 @@
       "name": "Evan & Tiki",
       "url": "https://itunes.apple.com/lookup?id=386002649&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 3
     },
     {
@@ -2624,17 +2626,17 @@
       "name": "The Carton Show with Craig Carton & Chris McMonigle",
       "url": "https://itunes.apple.com/lookup?id=942553546&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
-      "itemCount": 3
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
+      "itemCount": 2
     },
     {
       "id": "wfan-daily",
       "name": "WFAN Daily",
       "url": "https://itunes.apple.com/lookup?id=386002669&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 2
     },
     {
@@ -2642,8 +2644,8 @@
       "name": "Mike Francesa Podcast videos",
       "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCiL06Dv6Eygpj27Yx6MM8TA",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 2
     },
     {
@@ -2651,8 +2653,8 @@
       "name": "The Mike Francesa Podcast",
       "url": "https://itunes.apple.com/lookup?id=1615588712&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 4
     },
     {
@@ -2660,8 +2662,8 @@
       "name": "Oh the Pain Podcast",
       "url": "https://itunes.apple.com/lookup?id=1586455556&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 2
     },
     {
@@ -2669,8 +2671,8 @@
       "name": "Let’s Talk Jets Radio",
       "url": "https://itunes.apple.com/lookup?id=863176413&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 2
     },
     {
@@ -2678,8 +2680,8 @@
       "name": "Jets Collective",
       "url": "https://itunes.apple.com/lookup?id=1887763130&entity=podcastEpisode&limit=100",
       "status": "ready",
-      "checkedAt": "2026-12-20T14:42:14.454Z",
-      "attemptedAt": "2026-12-20T14:42:14.454Z",
+      "checkedAt": "2026-12-21T18:48:31.514Z",
+      "attemptedAt": "2026-12-21T18:48:31.514Z",
       "itemCount": 2
     }
   ]
