@@ -1,7 +1,7 @@
 import Link from "next/link";
 import FocusShell from "@/components/FocusShell";
 import FocusMoment from "@/components/FocusMoment";
-import SnapMatches from "@/components/SnapMatches";
+import SnapMatches, { matchPage } from "@/components/SnapMatches";
 import shared from "@/components/Focus.module.css";
 import styles from "@/components/SnapReader.module.css";
 import { loadPublishedGames } from "@/lib/load-published-pages";
@@ -23,7 +23,7 @@ export default async function PlaysPage({ searchParams }: { searchParams: Promis
       <nav className={styles.choices} aria-label="Jets win probability cutoff">{["1", "5", "10"].map(value =>
         <Link key={value} prefetch={false} aria-current={value === threshold ? "true" : undefined} href={"/plays?below=" + value + "#two-minutes"}>Below {value}%</Link>)}</nav>
       {games.length > 0
-        ? <SnapMatches result={result} path="/plays" params={params} filters={{ below: threshold }} unavailable={unavailable} retrospective />
+        ? <SnapMatches selection={matchPage(result, params)} path="/plays" filters={{ below: threshold }} unavailable={unavailable} retrospective />
         : <p className={shared.caption}>The historical play files are currently unavailable.</p>}
       <Link prefetch={false} href="/replay" className={shared.go}>Browse game replays</Link>
       <p className={shared.note}>Either team may have the ball. Each link opens that game’s lowest qualifying pre-play estimate. Wins are listed first, then losses. Estimates come from nflverse play-by-play.</p>

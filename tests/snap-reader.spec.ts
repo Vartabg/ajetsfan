@@ -205,12 +205,88 @@ test("retrospective controls keep distinct-game denominators, outcome filters an
   expect(new Set([...first, ...await hrefs()]).size).toBe(16);
 });
 
+for (const javaScriptEnabled of [false, true]) {
+  test("comparison controls preserve shareable GET state and avoid a web of comparison links, JS " + javaScriptEnabled,
+    async ({ browser, baseURL }) => {
+      const context = await browser.newContext({ baseURL, javaScriptEnabled, viewport: { width: 360, height: 820 } });
+      try {
+        const page = await context.newPage();
+        const controls = (name: string) => page.getByRole("button", { name, exact: true });
+        const results = page.getByRole("list", { name: "Matching game evidence" }).getByRole("link");
+        const state = () => {
+          const url = new URL(page.url());
+          const keys = [...url.searchParams.keys()];
+          expect(new Set(keys).size).toBe(keys.length);
+          return Object.fromEntries(url.searchParams);
+        };
+        await page.goto(wilsonPath);
+        await expect(page.locator('a[href*="compare="]')).toHaveCount(0);
+        await page.goto(wilsonPath + "?compare=1&outcome=losses&p=2&tracking=other#matches");
+        await expect(page.locator("#matches")).toContainText("Page 2 of 4");
+        const first = await results.first().getAttribute("href");
+        await controls("Xs & Os").press("Enter");
+        await expect(page).toHaveURL(/#evidence$/);
+        expect(state()).toEqual({ compare: "1", outcome: "losses", p: "2", view: "chalk",
+          window: "120", margin: "3", down: "same", possession: "same", distance: "3" });
+        await expect(controls("Xs & Os")).toHaveAttribute("aria-current", "true");
+        await expect(page.locator('a[href*="compare="]')).toHaveCount(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+        const shared = page.url();
+        await controls("Field position").click();
+        await expect(page).toHaveURL(/#evidence$/);
+        await expect(controls("Field position")).toHaveAttribute("aria-current", "true");
+        expect(state().view).toBeUndefined();
+        await expect(results.first()).toHaveAttribute("href", first!);
+        await page.goBack();
+        await expect(page).toHaveURL(shared);
+        await page.goForward();
+        await page.goto(shared);
+        await expect(results.first()).toHaveAttribute("href", first!);
+        await controls("Next results").click();
+        await expect(page).toHaveURL(/#matches$/);
+        expect(state()).toMatchObject({ compare: "1", outcome: "losses", p: "3" });
+        expect(state().view).toBeUndefined();
+        await expect(results.first()).not.toHaveAttribute("href", first!);
+        await controls("Previous results").click();
+        await expect(results.first()).toHaveAttribute("href", first!);
+        await controls("Wins").click();
+        await expect(controls("Wins")).toHaveAttribute("aria-current", "true");
+        expect(state().p).toBeUndefined();
+        await expect(results).toHaveCount(6);
+        await page.getByLabel("Clock in the same period").selectOption("quarter");
+        await controls("Compare games").click();
+        await expect(page).toHaveURL(/window=quarter.*#matches$/);
+        expect(state().outcome).toBeUndefined();
+        expect(state().p).toBeUndefined();
+        await expect(controls("All games")).toHaveAttribute("aria-current", "true");
+      } finally { await context.close(); }
+    });
+}
+
+test("invalid comparison options use defaults, clamp the page and never create duplicate keys", async ({ page }) => {
+  await page.goto(wilsonPath + "?compare=1&margin=0&margin=any&outcome=ties&p=999999");
+  await expect(page.locator("#matches")).toContainText("Page 5 of 5");
+  await expect(page.getByRole("button", { name: "Ties", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Xs & Os", exact: true }).click();
+  await expect(page).toHaveURL(/#evidence$/);
+  const diagram = new URL(page.url()).searchParams;
+  expect(diagram.getAll("p")).toEqual(["5"]);
+  expect(diagram.has("outcome")).toBe(false);
+  await page.getByRole("button", { name: "Previous results" }).click();
+  await expect(page.locator("#matches")).toContainText("Page 4 of 5");
+  const query = new URL(page.url()).searchParams;
+  expect(query.getAll("margin")).toEqual(["3"]);
+  expect(query.getAll("p")).toEqual(["4"]);
+  expect(query.has("outcome")).toBe(false);
+});
+
 test("the selected snap can compare and adjust earlier situations with JavaScript disabled", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 360, height: 820 } });
   try {
     const page = await context.newPage();
     await page.goto(wilsonPath);
-    await page.getByRole("link", { name: "Find games like this" }).click();
+    await page.getByRole("button", { name: "Find games like this" }).click();
+    await expect(page).toHaveURL(/\?compare=1#compare$/);
     const matches = page.locator("#matches");
     await expect(matches.getByRole("heading")).toHaveText("6 wins and 27 losses.");
     await expect(matches).toContainText("33 matching games among 375");
