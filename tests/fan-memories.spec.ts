@@ -144,9 +144,9 @@ test.describe("memory ledger entry points", () => {
 
   test("a case link still lands on its heading when the archive appears after page load", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    // Hold animation frames until after the browser's initial fragment navigation.
+    // Hold frames through fragment navigation. Leave time for a busy runner to pause the clock.
     await page.clock.install();
-    await page.clock.pauseAt(new Date());
+    await page.clock.pauseAt(Date.now() + 60_000);
     await page.goto(`${cases[0].href}#game-case-heading`);
     await page.clock.resume();
     const heading = page.locator("#game-case-heading");
