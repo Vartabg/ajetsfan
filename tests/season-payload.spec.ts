@@ -58,7 +58,8 @@ test("ranking guides retain publication gaps, qualifications and sources without
       }
     }
     expect(bytes(compact), String(season.year)).toBeLessThan(bytes(season));
-    if (season.year === 2010 || season.year === current.season) expect(bytes(compact)).toBeLessThan(bytes(season) * .5);
+    // The first archive seasons, and briefly one in progress, hold few player rows to drop.
+    if (season.year >= 2010 && season.year < current.season) expect(bytes(compact), String(season.year)).toBeLessThan(bytes(season) * .5);
   }
   expect(seasonRankingGuide(null)).toBeNull();
 });

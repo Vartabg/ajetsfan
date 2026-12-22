@@ -11,11 +11,14 @@ import type { LeagueHistory } from "./league-history";
 import type { RuntimeDrives } from "./drives";
 
 export const ANALYSIS_EDITION_PATH = "analysis/v1/collection.json";
+/** Each finished game's replay is its own immutable file, named beside the final it was verified against. */
+export type RuntimeSnaps = { checkedAt: string; attemptedAt: string; status: "ready" | "retained"; pendingGameIds: string[];
+  games: Record<string, { path: string; date: string; jetsScore: number; oppScore: number }> };
 export type AnalysisEdition = { version: 1; season: number; updatedAt: string; durationMs: number; revision: string;
   current: Pick<CurrentSnapshot, "analysisCheck" | "analysisUpdatedAt" | "latestAnalyzedGameId">;
   analytics: SeasonAnalytics | null; games: Game[]; curves: Record<string, string>;
   rankings: SeasonRankings | null; nextgen: NextGenCollection | null;
-  history?: LeagueHistory | null; drives?: RuntimeDrives | null };
+  history?: LeagueHistory | null; drives?: RuntimeDrives | null; snaps?: RuntimeSnaps | null };
 export type AnalysisState = { edition: AnalysisEdition | null; mode: "snapshot" | "runtime" | "fallback" };
 const reader = createEditionReader<AnalysisEdition, AnalysisState>({
   pathname: ANALYSIS_EDITION_PATH,

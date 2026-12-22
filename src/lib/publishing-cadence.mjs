@@ -69,7 +69,7 @@ export function footballRefreshNotDue(state, cadence, now) {
  */
 export function analysisRefreshNotDue(state, season, now, checks) {
   const { edition, mode } = state;
-  if (mode !== 'runtime' || edition?.season !== season || !edition.history || !edition.drives) return false;
+  if (mode !== 'runtime' || edition?.season !== season || !edition.history || !edition.drives || !edition.snaps) return false;
   // Start the hourly clock at the completed edition's attempt so a lengthy extraction
   // does not push the next healthy check to the following ten-minute wake.
   const age = publicationAge(edition.updatedAt, now) + edition.durationMs;

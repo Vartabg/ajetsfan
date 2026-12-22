@@ -38,6 +38,7 @@ test('analysis seeds each Next Gen season from its newest verified data while pr
     previous, football: { current, coverage }, now: new Date(at(4)), fetcher: async () => new Response('', { status: 503 }),
     extract: async () => { throw new PbpAvailabilityError('Source unavailable'); },
     readCurve: async (id) => points.get(id), writeCurve: async () => assert.fail('Existing immutable curves need no new writes'),
+    writeSnap: async () => assert.fail('No replay was extracted'),
   });
   const historical = result.nextgen.seasons.find((season) => season.year === 2020);
   assert.equal(historical.passing[0].metrics[0].value, 2.99, 'a later current-season runtime check must not mask a newer compiled historical record');

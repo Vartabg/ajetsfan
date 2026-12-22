@@ -6,8 +6,11 @@ import { gunzip } from "node:zlib";
 import { cache } from "react";
 import { historicalGame } from "./archive";
 import type { Game } from "./games";
+import { loadAnalysisState } from "./load-analysis";
 import { loadPublishedGames } from "./load-published-pages";
-import { parseSnapSeason, snapMatchesFixture } from "./snap-data";
+import { readMediaBlob } from "./media-blob-store";
+import { parseSnapSeason, snapMatchesFixture, validateSnapGames } from "./snap-data";
+import { snapGamePath } from "./snap-edition.mjs";
 import { withClevelandDriveLineups } from "./cleveland-drive-lineups";
 import { parseParticipationSeason, withParticipation } from "./snap-participation";
 import type { SnapGame } from "./snap-types";
@@ -39,6 +42,53 @@ const loadSeason = cachedPack((year) => path.join(process.cwd(), "public", "data
 const loadParticipation = cachedPack((year) => path.join(process.cwd(), "public", "data", "participation", `${year}.json.gz`),
   parseParticipationSeason, () => new Map());
 
+const paths = new WeakMap<SnapGame, string>();
+function pathOf(game: SnapGame) {
+  const path = paths.get(game) ?? snapGamePath(game);
+  paths.set(game, path);
+  return path;
+}
+
+// The address is the content's hash, so one verified copy serves every later request.
+const publishedSnaps = new Map<string, Promise<SnapGame>>();
+function loadPublishedSnap(id: string, pathname: string): Promise<SnapGame> {
+  const known = publishedSnaps.get(pathname);
+  if (known) return known;
+  const loading = readMediaBlob(pathname).then((record) => {
+    const game = record?.value as SnapGame;
+    if (snapGamePath(game) !== pathname || game.id !== id) throw new Error("Invalid replay edition");
+    return validateSnapGames([game], Number(id.slice(0, 4)))[0];
+  });
+  publishedSnaps.set(pathname, loading);
+  loading.catch(() => publishedSnaps.delete(pathname));
+  return loading;
+}
+
+/** The analysis timer publishes a finished game's replay within minutes; the committed pack follows once a day. */
+const liveSnaps = cache(async (year: number) => {
+  if (!(year >= Number(process.env.ARCHIVE_SEASON))) return {};
+  const { edition } = await loadAnalysisState();
+  return edition?.season === year ? edition.snaps?.games ?? {} : {};
+});
+
+async function newestSnap(id: string, packed: SnapGame | undefined, pathname: string | undefined): Promise<SnapGame | undefined> {
+  if (!pathname || packed && pathOf(packed) === pathname) return packed;
+  try { return await loadPublishedSnap(id, pathname); }
+  catch (error) {
+    console.warn(`Published replay unavailable for ${id}`, error);
+    return packed;
+  }
+}
+
+const loadSeasonGames = cache(async (year: number): Promise<SnapGame[]> => {
+  const [packed, live] = await Promise.all([loadSeason(year), liveSnaps(year)]);
+  if (!Object.keys(live).length) return packed;
+  const byId = new Map(packed.map(game => [game.id, game]));
+  const games = await Promise.all([...new Set([...byId.keys(), ...Object.keys(live)])]
+    .map(id => newestSnap(id, byId.get(id), live[id]?.path)));
+  return games.flatMap(game => game ?? []).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+});
+
 async function checkedFixtures() {
   const games = await loadPublishedGames({ live: false });
   if (!games.length) throw new Error("Missing archive fixtures");
@@ -55,7 +105,8 @@ export const loadSnapGame = cache(async (id: string): Promise<SnapGame | null> =
   const fixture = historical ? (await historicalFixtures()).get(id)
     : (await loadPublishedGames()).find(entry => entry.id === id);
   if (!fixture) return null;
-  const game = (await loadSeason(fixture.season, historical)).find((entry) => entry.id === id);
+  const packed = (await loadSeason(fixture.season, historical)).find((entry) => entry.id === id);
+  const game = historical ? packed : await newestSnap(id, packed, (await liveSnaps(fixture.season))[id]?.path);
   return game && snapMatchesFixture(game, fixture) ? game : null;
 });
 
@@ -72,7 +123,7 @@ export const loadStudySeason = cache(async (year: number, charted = false, regul
   const fixtures = (await loadPublishedGames()).filter(game => game.season === year && (!regularOnly || game.seasonType === "REG"));
   if (!fixtures.length) return [];
   const byId = new Map(fixtures.map(game => [game.id, game]));
-  const [records, participation] = await Promise.all([loadSeason(year), charted && year >= 2016 ? loadParticipation(year) : null]);
+  const [records, participation] = await Promise.all([loadSeasonGames(year), charted && year >= 2016 ? loadParticipation(year) : null]);
   const verified = records.filter(game => snapMatchesFixture(game, byId.get(game.id)));
   return participation ? verified.map(game => withClevelandDriveLineups(withParticipation(game, participation))) : verified;
 });
@@ -80,7 +131,7 @@ export const loadStudySeason = cache(async (year: number, charted = false, regul
 async function verifiedGames(fixtures: Game[]): Promise<SnapGame[]> {
   const byId = new Map(fixtures.map((game) => [game.id, game]));
   const years = [...new Set(fixtures.map((game) => game.season))].sort((a, b) => a - b);
-  const files = await Promise.all(years.map(year => loadSeason(year)));
+  const files = await Promise.all(years.map(year => loadSeasonGames(year)));
   return files.flat().filter((game) => snapMatchesFixture(game, byId.get(game.id)));
 }
 
@@ -105,7 +156,7 @@ export const loadReplayDirectory = cache(async (requestedSeason: number | null) 
   const opponents = [...new Set(fixtures.map(game => game.opponentDisplay))];
   const season = requestedSeason ?? years[0] ?? null;
   const scheduled = fixtures.filter(game => game.season === season);
-  const records = season !== null && scheduled.length ? await loadSeason(season) : [];
+  const records = season !== null && scheduled.length ? await loadSeasonGames(season) : [];
   const byId = new Map(records.map(game => [game.id, game]));
   const games = scheduled.flatMap(fixture => {
     const game = byId.get(fixture.id);

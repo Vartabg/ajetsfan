@@ -18,6 +18,18 @@ import type { LeagueHistory } from "./league-history";
 import { makeBakedDrivesEvidence, validateRuntimeHistory } from "./postgame-evidence.mjs";
 import { reasonCollector } from "./cron-diagnostics.mjs";
 
+/** Write once at an address derived from the content; an existing copy must be identical. */
+async function writeImmutable(prefix: string, pathname: string, value: unknown) {
+  const digest = createHash("sha256").update(JSON.stringify(value)).digest("hex");
+  if (pathname !== `${prefix}/${digest}.json`) throw new Error("Invalid immutable publication");
+  try { await writeMediaBlob(pathname, value, { createOnly: true }); }
+  catch (error) {
+    if (!isMediaBlobConflict(error)) throw error;
+    const record = await readMediaBlob(pathname);
+    if (!record || JSON.stringify(record.value) !== JSON.stringify(value)) throw new Error("Immutable publication conflict");
+  }
+}
+
 /** Native extraction is isolated to this timer; pages only read published JSON. */
 export async function refreshHostedAnalysis() {
   if (!process.env.BLOB_STORE_ID || process.env.VERCEL_ENV !== "production") throw new Error("Hosted analysis refresh is not configured");
@@ -52,16 +64,8 @@ export async function refreshHostedAnalysis() {
           }
           return JSON.parse(await readFile(path.join(process.cwd(), "public/data/curves", `${gameId}.json`), "utf8"));
         },
-        writeCurve: async (pathname: string, points: unknown) => {
-          const digest = createHash("sha256").update(JSON.stringify(points)).digest("hex");
-          if (pathname !== `analysis/v1/curves/${digest}.json`) throw new Error("Invalid immutable curve");
-          try { await writeMediaBlob(pathname, points, { createOnly: true }); }
-          catch (error) {
-            if (!isMediaBlobConflict(error)) throw error;
-            const record = await readMediaBlob(pathname);
-            if (!record || JSON.stringify(record.value) !== JSON.stringify(points)) throw new Error("Curve publication conflict");
-          }
-        },
+        writeCurve: (pathname: string, points: unknown) => writeImmutable("analysis/v1/curves", pathname, points),
+        writeSnap: (pathname: string, game: unknown) => writeImmutable("analysis/v1/snaps", pathname, game),
       });
     }),
   }));

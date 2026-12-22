@@ -36,6 +36,29 @@ test('metadata checks do not change the content revision while status, pending g
   assert.notEqual(analysisEnvelope(modified, { startedAt: start, completedAt: finish }).revision, first.revision);
 });
 
+test('replay references must be immutable, owned by this season and dated within the edition', () => {
+  const at = start.toISOString(), game = seasonGames[0];
+  const check = { status: 'ready', checkedAt: at, attemptedAt: at };
+  const snaps = { ...check, pendingGameIds: [], games: { [game.id]: { path: `analysis/v1/snaps/${'a'.repeat(64)}.json`, date: game.date, jetsScore: game.jetsScore, oppScore: game.oppScore } } };
+  const sourceCheck = (payload) => ({ status: payload.status ?? 'ready', checkedAt: payload.checkedAt, attemptedAt: payload.attemptedAt ?? payload.checkedAt });
+  const value = { ...envelope(), snaps };
+  value.sourceChecks = { analysis: sourceCheck(value.current.analysisCheck), rankings: sourceCheck(value.rankings), nextgen: sourceCheck(value.nextgen), snaps: check };
+  assert.equal(validateAnalysisEnvelope(value), value);
+  for (const change of [
+    (copy) => { copy.snaps.games[game.id].path = 'analysis/v1/snaps/latest.json'; },
+    (copy) => { copy.snaps.games[game.id].path = `analysis/v1/curves/${'a'.repeat(64)}.json`; },
+    (copy) => { copy.snaps.games[game.id.replace(String(current.season), String(current.season - 1))] = copy.snaps.games[game.id]; },
+    (copy) => { copy.snaps.games[game.id].jetsScore = null; },
+    (copy) => { copy.snaps.pendingGameIds = [game.id]; },
+    (copy) => { copy.snaps.attemptedAt = new Date(finish.getTime() + 1).toISOString(); copy.sourceChecks.snaps.attemptedAt = copy.snaps.attemptedAt; },
+    (copy) => { copy.sourceChecks.snaps.status = 'retained'; },
+    (copy) => { delete copy.sourceChecks.snaps; },
+  ]) {
+    const copy = structuredClone(value); change(copy);
+    assert.throws(() => validateAnalysisEnvelope(copy), /Invalid/, change.toString());
+  }
+});
+
 test('unknown, mutable, cross-season and inconsistent confirmed score references fail closed', () => {
   const first = envelope();
   const variants = [

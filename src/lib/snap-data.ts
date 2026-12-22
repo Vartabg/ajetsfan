@@ -149,13 +149,10 @@ function validPlay(play: Snap): boolean {
     typeof play.description === "string" && !!play.description.trim() && validFacts(play);
 }
 
-/** Compressed season files contain complete games in source play order. IDs are identities, not order keys. */
-export function parseSnapSeason(json: string, season: number): SnapGame[] {
-  const file = JSON.parse(json) as { schemaVersion: number; season: number; games: SnapGame[] };
-  if (file?.schemaVersion !== 1 || file.season !== season || !Array.isArray(file.games) || !file.games.length)
-    throw new Error(`Invalid snap season ${season}`);
+/** Games stay in source play order. IDs are identities, not order keys. */
+export function validateSnapGames(games: SnapGame[], season: number): SnapGame[] {
   const ids = new Set<string>();
-  for (const game of file.games) {
+  for (const game of games) {
     if (!game || typeof game.id !== "string" || !game.id.startsWith(`${season}_`) ||
       !/^\d{4}_\d{2}_[A-Z]{2,3}_[A-Z]{2,3}$/.test(game.id) || ids.has(game.id) ||
       game.source !== "nflverse" || !/^\d{4}-\d{2}-\d{2}$/.test(game.date) ||
@@ -168,7 +165,15 @@ export function parseSnapSeason(json: string, season: number): SnapGame[] {
       keys.add(play.key);
     }
   }
-  return file.games;
+  return games;
+}
+
+/** Compressed season files contain complete games. */
+export function parseSnapSeason(json: string, season: number): SnapGame[] {
+  const file = JSON.parse(json) as { schemaVersion: number; season: number; games: SnapGame[] };
+  if (file?.schemaVersion !== 1 || file.season !== season || !Array.isArray(file.games) || !file.games.length)
+    throw new Error(`Invalid snap season ${season}`);
+  return validateSnapGames(file.games, season);
 }
 
 /** Recheck compiled evidence against this request's published football edition, including historical fixtures. */

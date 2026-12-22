@@ -37,6 +37,8 @@ function postgameEnvelope(at = oldTime) {
   const value = envelope(at);
   value.history = { ...clone(history), checkedAt: at, attemptedAt: at, status: 'ready' };
   value.drives = { ...makeBakedDrivesEvidence(clone(drives), current, games), checkedAt: at, attemptedAt: at, status: 'ready' };
+  value.snaps = { checkedAt: at, attemptedAt: at, status: 'ready', pendingGameIds: [], games: Object.fromEntries(value.games.map((game) => [game.id,
+    { path: `analysis/v1/snaps/${createHash('sha256').update(game.id).digest('hex')}.json`, date: game.date, jetsScore: game.jetsScore, oppScore: game.oppScore }])) };
   value.sourceChecks = analysisSourceChecks(value);
   return analysisEnvelope(value, { startedAt: new Date(at), completedAt: new Date(Date.parse(at) + 1000) });
 }
@@ -82,6 +84,13 @@ test('healthy duplicate invocations reuse all checked providers until the eight-
   advance(1); assert.equal((await run({ refresh: ({ now }) => postgameEnvelope(now.toISOString()) })).status, 'published');
 });
 
+test('a recently checked edition without replays publishes them on the next tick', async () => {
+  const prior = postgameEnvelope(); delete prior.snaps; delete prior.sourceChecks.snaps;
+  const { run, storage } = setup([[ANALYSIS_COLLECTION_PATH, prior]], after(60_000));
+  assert.equal((await run({ refresh: ({ now }) => postgameEnvelope(now.toISOString()) })).status, 'published');
+  assert.ok(storage.entries.get(ANALYSIS_COLLECTION_PATH).value.snaps);
+});
+
 test('a recently checked legacy edition still bootstraps the two new postgame sources', async () => {
   const { run, storage } = setup(undefined, after(60_000));
   let calls = 0;
@@ -91,7 +100,7 @@ test('a recently checked legacy edition still bootstraps the two new postgame so
 });
 
 test('postgame failures retry independently and older publishers cannot discard their checks', async () => {
-  for (const name of ['history', 'drives']) {
+  for (const name of ['history', 'drives', 'snaps']) {
     const prior = postgameEnvelope();
     prior[name].status = 'retained'; prior.sourceChecks[name].status = 'retained';
     const { run } = setup([[ANALYSIS_COLLECTION_PATH, prior]], after(60_000));

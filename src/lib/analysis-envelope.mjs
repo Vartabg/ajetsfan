@@ -3,6 +3,7 @@ import { validateAnalytics } from '../../scripts/season-analytics.mjs';
 import { validateSeasonRankings } from '../../scripts/refresh-season-rankings.mjs';
 import { isNextGenCollection } from './nextgen-stats.ts';
 import { validateRuntimeDrives, validateRuntimeHistory } from './postgame-evidence.mjs';
+import { validateRuntimeSnaps } from './snap-edition.mjs';
 
 const record = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
 const timestamp = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value));
@@ -75,7 +76,13 @@ export function validateAnalysisEnvelope(value, footballCurrent = null) {
       (Date.parse(payload.checkedAt) > Date.parse(value.updatedAt) || Date.parse(payload.attemptedAt ?? payload.checkedAt) > Date.parse(value.updatedAt))) return fail();
     if (!record(value.sourceChecks)) return fail();
   }
-  if (value.sourceChecks !== undefined) for (const name of ['analysis', 'rankings', 'nextgen', ...(postgame ? ['history', 'drives'] : [])]) {
+  // Editions from before replays joined this timer stay readable until the next publication.
+  const replays = Object.hasOwn(value, 'snaps');
+  if (replays) {
+    if (!record(value.sourceChecks)) return fail();
+    if (value.snaps !== null && Date.parse(validateRuntimeSnaps(value.snaps, value.season).attemptedAt) > Date.parse(value.updatedAt)) return fail();
+  }
+  if (value.sourceChecks !== undefined) for (const name of ['analysis', 'rankings', 'nextgen', ...(postgame ? ['history', 'drives'] : []), ...(replays ? ['snaps'] : [])]) {
     const actual = value.sourceChecks?.[name], payload = name === 'analysis' ? value.current.analysisCheck : value[name];
     check(actual);
     if (actual.checkedAt !== (payload?.checkedAt ?? null) || actual.status !== (payload ? payload.status ?? 'ready' : 'unavailable')) return fail();
