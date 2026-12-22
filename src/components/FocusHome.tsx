@@ -161,6 +161,7 @@ export default function FocusHome({
   showNext = Boolean(data.next),
   livePlacement = null,
   liveMoment,
+  draftMoment,
   leadersMoment,
   newsMoment,
   seasonWeek,
@@ -172,6 +173,7 @@ export default function FocusHome({
   showNext?: boolean;
   livePlacement?: "lead" | "postgame" | null;
   liveMoment?: HomeMoment;
+  draftMoment?: HomeMoment;
   leadersMoment?: HomeMoment;
   newsMoment?: HomeMoment;
   seasonWeek?: OpenWeek;
@@ -187,6 +189,7 @@ export default function FocusHome({
     data.season ? { id: "season", title: `${data.season.year} season`, answer: record(data.season.wins, data.season.losses, data.season.ties) } : null,
     data.division ? { id: "division", title: data.division.name, answer: data.division.place === 1 ? "First" : `${ORDINAL[data.division.place - 1] ?? data.division.place}, ${halfGames(data.division.back)} back` } : null,
     data.playoffs ? { id: "playoffs", title: "Playoff picture", answer: playoffLine(data.playoffs).answer } : null,
+    draftMoment ? { id: "draft", title: draftMoment.title, answer: draftMoment.answer } : null,
     leadersMoment ? { id: "leaders", title: leadersMoment.title, answer: leadersMoment.answer } : null,
     newsMoment ? { id: "headlines", title: newsMoment.title, answer: newsMoment.answer } : null,
     data.media ? { id: "media", title: "Watch & read", answer: data.media.outlet } : null,
@@ -205,6 +208,7 @@ export default function FocusHome({
     {data.season ? <HomeSeason season={data.season} first={firstId === "season"} detail={seasonWeek} /> : null}
     {data.division ? <Division division={data.division} first={firstId === "division"} /> : null}
     {data.playoffs ? <Playoffs race={data.playoffs} first={firstId === "playoffs"} /> : null}
+    {draftMoment?.content}
     {leadersMoment?.content}
     {newsMoment?.content}
     {data.media ? <Media media={data.media} first={firstId === "media"} /> : null}

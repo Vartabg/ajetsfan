@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STANDINGS_SOURCE, eliminated, playoffPicture, refreshPlayoffPicture, validatePlayoffPicture } from './playoff-picture.mjs';
+import { STANDINGS_SOURCE, eliminated, playoffPicture, refreshSeeds, validatePlayoffPicture } from './playoff-picture.mjs';
 
 const AFC = { East: ['BUF', 'MIA', 'NE', 'NYJ'], North: ['BAL', 'CIN', 'CLE', 'PIT'], South: ['HOU', 'IND', 'JAX', 'TEN'], West: ['DEN', 'KC', 'LAC', 'LV'] };
 const divisions = new Map(Object.entries(AFC).flatMap(([name, teams]) => teams.map((team) => [team, `AFC ${name}`])));
@@ -70,14 +70,15 @@ test('a finished season leaves every unseeded team out', () => {
 
 test('a late or broken standings file keeps the last confirmed picture', async () => {
   const { league, csv } = season(), errors = [];
-  const previous = playoffPicture(csv, league, 2026, new Date('2026-12-21T15:00:00Z'));
-  const run = (load, games = league) => refreshPlayoffPicture({ league: games, season: 2026, previous, now, load, onError: (_, detail) => errors.push(detail.source) });
-  assert.equal((await run(async (url) => { assert.equal(url, STANDINGS_SOURCE); return csv; })).checkedAt, now.toISOString());
-  assert.equal(await run(async () => csv.replace('BUF,13,3', 'BUF,12,3')), previous);
-  assert.equal(await run(async () => { throw new Error('offline'); }), previous);
-  assert.deepEqual(errors, ['playoffs', 'playoffs']);
+  const previous = { playoffs: playoffPicture(csv, league, 2026, new Date('2026-12-21T15:00:00Z')) };
+  const run = (load, games = league) => refreshSeeds({ league: games, season: 2026, previous, now, load, onError: (_, detail) => errors.push(detail.source) });
+  assert.equal((await run(async (url) => { assert.equal(url, STANDINGS_SOURCE); return csv; })).playoffs.checkedAt, now.toISOString());
+  assert.deepEqual(await run(async () => csv.replace('BUF,13,3', 'BUF,12,3')), previous);
+  assert.deepEqual(await run(async () => { throw new Error('offline'); }), previous);
+  // This fixture has one conference, so its draft order is never confirmed.
+  assert.deepEqual(errors, ['draft', 'playoffs', 'draft', 'standings']);
   const early = league.filter((game) => game.homeTeam !== 'NYJ').concat(fill('NYJ', 4, 3, 10));
-  assert.equal(await run(async () => assert.fail('no request before midseason'), early), null);
+  assert.deepEqual(await run(async () => assert.fail('no request before midseason'), early), {});
 });
 
 test('stored pictures with impossible seeds are refused', () => {

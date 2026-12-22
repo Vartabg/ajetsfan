@@ -11,7 +11,7 @@ import { gzipSync } from "node:zlib";
 export const performanceBudgets = [
   // 2026-10-02: the front page prints the latest game's probability curve as static SVG; see docs/performance.md.
   // 2026-12-22: from midseason it also names the seven AFC playoff teams (about 0.5 KiB).
-  { route: "/", file: "index", html: 14.5, js: 203 },
+  { route: "/", file: "index", html: 15.25, js: 203 },
   // 2026-10-06: the focus view adds the frame, a list of the plays and one drawn moment per play (about 2.4 KiB).
   { route: "/film-room", file: "film-room", html: 24, js: 220 },
   { route: "/film-room/replay/davis-cleveland", file: "film-room/replay/davis-cleveland", html: 9, js: 200 },

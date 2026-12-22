@@ -12,6 +12,7 @@
 .standings tr[data-cut] > * { border-top: 2px dashed var(--quiet); }
 .standings .us { background: var(--raise); }
 .standings .us th { color: var(--green); font-weight: 700; }
+.standings th small { font: 500 12px/1.3 var(--data); color: var(--quiet); }
 @media (max-width: 440px) { .standings table { font-size: 14px; } .standings th, .standings td { padding: 10px 5px; } }
 @media (max-width: 360px) { .standings th:nth-child(4), .standings td:nth-child(4), .standings th:nth-child(5), .standings td:nth-child(5) { display: none; } }
 

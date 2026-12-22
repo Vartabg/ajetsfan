@@ -143,3 +143,14 @@ What stays costs 0.5 KiB and measures 13.9 KiB. The `/` HTML budget moves from
 14 to 14.5 KiB because data publication enforces the same limit: 0.1 KiB of room
 would let an ordinary headline or result block a data update. Initial JavaScript
 measures 201.1 KiB against the unchanged 203 KiB budget.
+
+## Draft order — December 22, 2026
+
+The same standings give the first 18 draft picks. The front page lists only the
+picks the Jets hold, rendered on the server without new JavaScript; the full
+order and the terms of each trade are on `/game-day`. The moment costs 0.8 KiB
+because server-rendered content travels as markup and again in the page data.
+Nothing already sent was unused, so the `/` HTML budget moves from 14.5 to
+15.25 KiB against a measured 14.7, the same room as before for daily headlines
+and results. Initial JavaScript is unchanged at 201.1 KiB of 203. `/game-day`
+measures 25.4 KiB of its unchanged 28.

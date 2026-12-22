@@ -45,6 +45,16 @@ export type PlayoffPicture = {
   teams: { team: string; division: string; seed: number | null; wins: number; losses: number; ties: number; left: number }[];
 };
 
+/** The picks held by teams outside the playoffs, in order. Teams level on record and schedule share a range. */
+export type DraftOrder = {
+  /** The draft year. */
+  season: number;
+  checkedAt: string;
+  /** The regular season is over, so the order no longer changes with results. */
+  final: boolean;
+  teams: { team: string; wins: number; losses: number; ties: number; /** Opponents' combined win percentage. */ schedule: number; pick: number; through: number }[];
+};
+
 export type CurrentSnapshot = {
   schemaVersion: 1;
   season: number;
@@ -63,6 +73,7 @@ export type CurrentSnapshot = {
   standings?: DivisionStandings;
   /** Published from midseason. */
   playoffs?: PlayoffPicture;
+  draft?: DraftOrder;
 };
 
 export type ResultGame = Pick<Game,

@@ -17,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { TEAM, SCHEDULE_SOURCE, pbpSource, parseLeagueSchedule, jetsSchedule, inferSeason, mergeAnalysis, currentManifest, readSnapshot, publishSnapshot, withDataLock, fetchText } from './data-refresh.mjs';
-import { refreshPlayoffPicture } from './playoff-picture.mjs';
+import { refreshSeeds } from './playoff-picture.mjs';
 import { extractAnalytics, retainAnalytics, validateAnalytics } from './season-analytics.mjs';
 import { refreshCoverage } from './coverage.mjs';
 
@@ -303,9 +303,8 @@ export async function refreshData({
         }
       }
       const current = currentManifest({ season, schedule, league: leagueSchedule, games: result.games, now, previous: previous.current, analysisChanged });
-      const playoffs = await refreshPlayoffPicture({ league: leagueSchedule, season, now, load: (url) => fetchText(url, fetcher), onError: onAnalysisError,
-        previous: previous.current?.season === season ? previous.current.playoffs : null });
-      if (playoffs) current.playoffs = playoffs;
+      Object.assign(current, await refreshSeeds({ league: leagueSchedule, season, now, load: (url) => fetchText(url, fetcher), onError: onAnalysisError,
+        previous: previous.current?.season === season ? previous.current : null }));
       let analytics = retainAnalytics(analyses.find((analysis) => analysis.analytics?.season === season)?.analytics ?? null, previous.analytics, now);
       if (analytics?.season === season && analysisCheck && analysisCheck.status !== 'ready') {
         // Coverage can advance independently of the retained rates and their cutoff.
