@@ -154,3 +154,14 @@ Nothing already sent was unused, so the `/` HTML budget moves from 14.5 to
 15.25 KiB against a measured 14.7, the same room as before for daily headlines
 and results. Initial JavaScript is unchanged at 201.1 KiB of 203. `/game-day`
 measures 25.4 KiB of its unchanged 28.
+
+## One game finder — December 22, 2026
+
+The game archive, the replay list and Deep cuts are no longer pages. The archive
+sent every ranked game to the browser and measured up to 90 KiB of HTML; the
+finder that replaces it renders 20 games at a time on the server and measures
+11.0 KiB. History carries the Deep cuts now, including two recorded paths
+that print without scripts, so it moves from a 14 KiB budget to 31 against a
+measured 28.1; the two pages allowed 38 together. The interactive win-chance
+chart sits on each game's report and loads its code and plays when the reader
+asks for them. A report's initial JavaScript measures 196.1 KiB.

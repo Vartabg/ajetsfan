@@ -66,7 +66,7 @@ export default async function PlayerStudy({ searchParams }: { searchParams: Prom
   const unknown = data ? data.clips.length - data.known : 0;
   const noun = role === "carry" ? "carries" : role === "pass" ? "passes" : "targets";
 
-  return <FocusShell page="player-situations" name="Player situations" section="/replay" checkedAt={null}
+  return <FocusShell page="player-situations" name="Player situations" section="/find" checkedAt={null}
     entries={[{ id:"finder", title:"Find a player", answer:person?.name ?? "Player and situation" },
       ...(person ? [{ id:"snaps", title:"Matching plays", answer:data?.clips.length + " plays" }] : [])]}>
     <FocusMoment first id="finder" heading="Player situations.">

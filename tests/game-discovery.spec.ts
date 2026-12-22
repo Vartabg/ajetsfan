@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { CurrentSnapshot } from "../src/lib/current";
-import { filterArchive, gameSearchMatcher } from "../src/lib/explorer";
+import { gameSearchMatcher } from "../src/lib/explorer";
 import { searchGameReports } from "../src/lib/game-discovery";
 import type { Game } from "../src/lib/games";
 import type { CurvePoint } from "../src/lib/load-games";
@@ -16,11 +16,9 @@ const flagged = games.find((game) => game.dataSuspect)!;
 const curves = Object.fromEntries([cleveland, "2000_08_MIA_NYJ", "2012_12_NE_NYJ"].map((id) => [id, read<CurvePoint[]>(`curves/${id}.json`)]));
 const reports = (query: string) => searchGameReports(published, [], curves, query);
 
-test("the archive searches names and source codes while retaining its board and era filters", () => {
-  for (const query of ["Cleveland", "Browns", "CLE", "new york jets vs cleveland browns", cleveland, "A.Davis"]) {
-    const filters = { season: "2022", opponent: "CLE", query, sort: "swing" } as const;
-    expect(filterArchive(games, "miracle", filters).map((game) => game.id), query).toEqual([cleveland]);
-    expect(filterArchive(games, "heartbreak", filters), query).toEqual([]);
+test("search understands names, source codes and the clubs' names in each era", () => {
+  for (const query of ["2022 Cleveland", "2022 Browns", "2022 CLE", "new york jets vs cleveland browns 2022", cleveland, "2022 A.Davis"]) {
+    expect(reports(query).map(({ game }) => game.id), query).toEqual([cleveland]);
   }
 
   const oakland = games.find((game) => game.opponentDisplay === "OAK")!;
@@ -74,10 +72,10 @@ test("the search submits as a GET and opens the report and related material", as
   await expect(page.getByRole("heading", { level: 1, name: "Find a game." })).toBeVisible();
   const search = page.getByRole("searchbox", { name: "Search games" });
   await expect(search).toHaveValue("");
-  await expect(page.getByRole("list", { name: "Matching games" })).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Matching games" }).getByRole("listitem")).toHaveCount(20);
   await search.fill("2022 Browns");
   await search.press("Enter");
-  await expect(page).toHaveURL(/\/find\?q=2022\+Browns$/);
+  await expect(page).toHaveURL(/\/find\?q=2022\+Browns&season=&opponent=&sort=newest$/);
   const result = page.getByRole("list", { name: "Matching games" }).getByRole("listitem");
   await expect(result).toContainText("Won 31–30");
   await expect(result.getByRole("link", { name: /^Wilson’s touchdown in 3D/ })).toHaveAttribute("href", "/film-room/replay/wilson-cleveland");
@@ -100,7 +98,7 @@ test("server search keeps broad results bounded and pages and empty states usabl
     const page = await context.newPage();
     await page.goto("/find");
     await page.getByRole("searchbox", { name: "Search games" }).fill("Jets");
-    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await page.getByRole("button", { name: "Show games", exact: true }).click();
     const results = page.getByRole("list", { name: "Matching games" }).getByRole("listitem");
     await expect(results).toHaveCount(20);
     const firstReport = await results.first().getByRole("link", { name: /^Game report/ }).getAttribute("href");

@@ -25,10 +25,13 @@ export const performanceBudgets = [
   { route: "/game-day", file: "game-day", html: 28, js: 200 },
   // Readers ship one drive and its probability prefix. The season archive stays on the server.
   { route: "/game-day/follow", file: "game-day/follow", html: 12, js: 200 },
+  // 2026-12-22: the one game finder replaces the archive (90 KiB HTML) and the replay list. It lists 20 games at a time.
+  { route: "/find", file: "find", html: 14, js: 200 },
+  // The report prints its win-chance chart. The interactive one loads when the reader asks for it.
+  { route: "/games/2022_02_NYJ_CLE", file: "games/2022_02_NYJ_CLE", html: 18, js: 200 },
   { route: "/plays", file: "plays", html: 14, js: 200 },
   { route: "/plays/2022_02_NYJ_CLE/4199", file: "plays/2022_02_NYJ_CLE/4199", html: 15, js: 200 },
   // A replay opens on a single play. The complete game is requested during interaction.
-  { route: "/replay", file: "replay", html: 14, js: 200 },
   { route: "/replay/2022_02_NYJ_CLE", file: "replay/2022_02_NYJ_CLE", html: 14, js: 204 },
   // The drive reader sends one phase, previously revealed throws and a single field.
   { route: "/replay/2022_02_NYJ_CLE/read", file: "replay/2022_02_NYJ_CLE/read", html: 14, js: 204 },
@@ -41,9 +44,9 @@ export const performanceBudgets = [
   { route: "/stories", file: "stories", html: 18, js: 200 },
   // Three-step journey measured 11.1 KiB HTML / 191.1 KiB initial JS; the other stages are smaller.
   { route: "/stories/monday-night-miracle", file: "stories/monday-night-miracle", html: 15, js: 205 },
-  // Deep cuts carries two recorded paths; their charts also print in the static fallback.
-  { route: "/discover", file: "discover", html: 24, js: 200 },
-  { route: "/history", file: "history", html: 14, js: 195 },
+  // 2026-12-22: History took in Deep cuts, whose two recorded paths print without scripts. Measured 28.1 KiB;
+  // the separate pages allowed 38 together.
+  { route: "/history", file: "history", html: 31, js: 195 },
   // 143 trades with their pick chains measured 39.1 KiB at launch; a few trades are added each year.
   { route: "/history/trades", file: "history/trades", html: 48, js: 195 },
   // 2026-10-13: 454 game squares and their readout data measured 13.4 KiB; one more row a season.
@@ -54,7 +57,6 @@ export const performanceBudgets = [
   { route: "/team/roster", file: "team/roster", html: 28, js: 205 },
   { route: "/team/news", file: "team/news", html: 14, js: 195 },
   { route: "/team/stats", file: "team/stats", html: 14, js: 200 },
-  { route: "/morgue", file: "morgue", html: 90, js: 205 },
   { route: "/seasons/2010", file: "seasons/2010", html: 28, js: 217 },
   { route: "/seasons/2010/guide", file: "seasons/2010/guide", html: 14, js: 195 },
 ];

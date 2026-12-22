@@ -81,9 +81,9 @@ test.describe("the finder without JavaScript", () => {
     await page.locator('#snaps a[href="/replay/2026_01_NYJ_TEN/read?play=1398&phase=action"]').click();
     await expect(page.locator("#drive-reader")).toContainText("B. Allen runs for no gain.");
   });
-  test("Find leads to older player records with stable pagination, ambiguous names and an empty selection", async ({ page }) => {
+  test("the finder leads to older player records with stable pagination, ambiguous names and an empty selection", async ({ page }) => {
     await page.goto("/find");
-    await page.getByRole("link", { name: "Find a player by situation" }).click();
+    await page.getByRole("link", { name: "Player situations", exact: true }).click();
     const form = page.getByRole("form", { name: "Find player situations" });
     await form.getByLabel("Season").selectOption("2004");
     await form.getByLabel("Player", { exact: true }).fill("Curtis Martin");

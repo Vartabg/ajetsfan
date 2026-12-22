@@ -149,20 +149,9 @@ export async function loadComparisonGames(origin: SnapGame) {
   return { earlier, unavailable: prior.length - earlier.length };
 }
 
-/** The selector needs only fixture identities. Open one season to verify which games can be replayed. */
-export const loadReplayDirectory = cache(async (requestedSeason: number | null) => {
-  const fixtures = await loadPublishedGames();
-  const years = [...new Set(fixtures.map(game => game.season))].sort((a, b) => b - a);
-  const opponents = [...new Set(fixtures.map(game => game.opponentDisplay))];
-  const season = requestedSeason ?? years[0] ?? null;
-  const scheduled = fixtures.filter(game => game.season === season);
-  const records = season !== null && scheduled.length ? await loadSeasonGames(season) : [];
-  const byId = new Map(records.map(game => [game.id, game]));
-  const games = scheduled.flatMap(fixture => {
-    const game = byId.get(fixture.id);
-    if (!game || !snapMatchesFixture(game, fixture)) return [];
-    const { id, date, atHome, opponentDisplay, week, seasonType } = fixture;
-    return [{ id, date, atHome, opponentDisplay, week, seasonType }];
-  }).sort((a, b) => a.date.localeCompare(b.date) || a.week - b.week);
-  return { years, opponents, season, games, pending: scheduled.length - games.length };
+/** Every published game that opens a replay. An earlier season's always does; this season's plays must be verified first. */
+export const loadReplayIds = cache(async (): Promise<Set<string>> => {
+  const games = await loadPublishedGames();
+  const ready = await Promise.all(games.map(async ({ id }) => historicalGame(id) || await loadSnapGame(id) !== null));
+  return new Set(games.flatMap(({ id }, index) => ready[index] ? [id] : []));
 });

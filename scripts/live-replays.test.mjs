@@ -27,11 +27,10 @@ function site({ live = {}, blobs = {}, fixtures = games } = {}) {
 
 test('a finished game replays from the live edition before the daily archive carries it', async () => {
   const live = Object.fromEntries(games.map((game) => [game.id, entry(game)]));
-  const { loadSnapGame, loadReplayDirectory, loadStudySeason, reads } = site({ live, blobs: { [live[newest.id].path]: newest } });
+  const { loadSnapGame, loadReplayIds, loadStudySeason, reads } = site({ live, blobs: { [live[newest.id].path]: newest } });
   assert.equal(JSON.stringify(await loadSnapGame(newest.id)), JSON.stringify(newest));
   assert.equal((await loadSnapGame(packed[0].id)).id, packed[0].id);
-  const directory = await loadReplayDirectory(season);
-  assert.equal(directory.pending, 0); assert.equal(directory.games.at(-1).id, newest.id);
+  assert.deepEqual([...await loadReplayIds()].sort(), games.map((game) => game.id).sort());
   assert.equal((await loadStudySeason(season)).length, games.length);
   assert.deepEqual(reads, [live[newest.id].path], 'archived copies are not fetched again and the new one is fetched once');
 });
@@ -46,10 +45,10 @@ test('missing or altered files never reach readers, and a later read can recover
   const live = { [newest.id]: entry(newest), [packed[0].id]: { ...entry(packed[0]), path: `analysis/v1/snaps/${'0'.repeat(64)}.json` } };
   const altered = structuredClone(newest); altered.plays[0].description = 'Altered.';
   const blobs = { [live[newest.id].path]: altered };
-  const { loadSnapGame, loadReplayDirectory, warnings } = site({ live, blobs });
+  const { loadSnapGame, loadReplayIds, warnings } = site({ live, blobs });
   assert.equal(await loadSnapGame(newest.id), null);
   assert.equal((await loadSnapGame(packed[0].id)).id, packed[0].id, 'the archived copy still serves');
-  assert.equal((await loadReplayDirectory(season)).pending, 1);
+  assert.deepEqual([...await loadReplayIds()].sort(), packed.map((game) => game.id).sort(), 'only the unreadable new replay is left out');
   assert.ok(warnings.length);
   blobs[live[newest.id].path] = newest;
   assert.equal((await loadSnapGame(newest.id)).id, newest.id);

@@ -1,5 +1,6 @@
 import { mergeResults, type CurrentSnapshot, type ResultGame, type ScheduledGame } from "./current";
 import { gameHref } from "./explorer";
+import { findHref } from "./game-finder";
 import type { Game } from "./games";
 
 export const RIVALS = [
@@ -70,7 +71,7 @@ export function rivalAnalysisHref(result: ResultGame | null, games: Game[]): str
     game.season === result.season && game.week === result.week && game.seasonType === result.seasonType &&
     game.date === result.date && game.opponent === result.opponent && game.opponentDisplay === result.opponentDisplay && game.atHome === result.atHome &&
     game.jetsScore === result.jetsScore && game.oppScore === result.oppScore && game.outcome === result.outcome);
-  return analysis ? gameHref(result.id, result.outcome === "win" ? "miracle" : "heartbreak") : null;
+  return analysis ? gameHref(result.id) : null;
 }
 
 /**
@@ -114,7 +115,7 @@ export function rivalryLedger(games: Game[], snapshot: CurrentSnapshot | null): 
       latest,
       latestAnalysisHref: rivalAnalysisHref(latest, games),
       next: scheduled ? { game: scheduled, overdue, kickoffKnown } : null,
-      archiveHref: `/morgue?${new URLSearchParams({ board: "heartbreak", opponent: rival.opponent, sort: "recent" }).toString()}`,
+      archiveHref: findHref({ opponent: rival.opponent }),
     };
   });
   const seasons = results.map((game) => game.season);

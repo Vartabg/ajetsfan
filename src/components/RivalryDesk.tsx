@@ -31,7 +31,7 @@ export default function RivalryDesk({ games, snapshot }: { games: Game[]; snapsh
           <p className="label">{rival.next?.overdue ? "Awaiting a final" : "Next on the checked schedule"}</p>
           {rival.next ? <><p className={styles.fixture}>Week {rival.next.game.week} · {rival.next.game.atHome ? "Home" : "Away"}</p><time dateTime={rival.next.game.date}>{formatDate(rival.next.game.date)}</time>{rival.next.overdue ? <p className={styles.pending}>{rival.next.kickoffKnown ? "Kickoff had passed at the schedule check. No final was confirmed." : "The meeting date had arrived at the schedule check. Kickoff and final remain unconfirmed."}</p> : null}</> : <p className={styles.pending}>{ledger.checkedAt ? "No remaining meeting listed in this season’s schedule." : "No checked schedule is available."}</p>}
         </div>
-        <Link className={styles.archive} href={rival.archiveHref}>Browse {rival.name} losses <span aria-hidden="true">↗</span></Link>
+        <Link className={styles.archive} href={rival.archiveHref}>Browse {rival.name} games <span aria-hidden="true">↗</span></Link>
       </article>)}
     </div>
     <p className={styles.scope}>{ledger.throughDate ? <>Included results: {rivalrySeasons(ledger.firstSeason, ledger.lastSeason)}, through <time dateTime={ledger.throughDate}>{formatDate(ledger.throughDate)}</time>. </> : "No usable regular-season results are available. "}Sampled archive plus confirmed current results; postseason excluded. {ledger.excludedArchiveResults ? `${ledger.excludedArchiveResults} flagged or invalid archived ${ledger.excludedArchiveResults === 1 ? "result is" : "results are"} omitted until confirmed. ` : ""}<Link href="/how-made#rivalries">Where the scores come from</Link>.</p>

@@ -43,7 +43,7 @@ export default async function DefenseMatchPage({ searchParams }: { searchParams:
   const id = anchor ?? featuredDefense;
   const study = await loadDefenseMatch(id, phase, match);
   if (!study) notFound();
-  return <FocusShell page="defense-match" name={title} section="/replay" checkedAt={null}
+  return <FocusShell page="defense-match" name={title} section="/find" checkedAt={null}
     entries={[{ id: "defense-study", title, answer: "Two plays on the field" }]}>
     <article id="defense-study" className={shared.page + " " + styles.page}>
       <StudyNavigation current="defense"/>
@@ -56,7 +56,7 @@ export default async function DefenseMatchPage({ searchParams }: { searchParams:
             "A comparison needs a recorded throw with a clear ruling, field position, down, distance, coverage and rusher count."}</p>
           <nav className={styles.steps} aria-label="Other replays">
             <a href={replayHref(id.game, id.play, "all")}>Open this play in replay</a>
-            {id.game === featuredDefense.game && id.play === featuredDefense.play ? <Link prefetch={false} href="/replay">Choose a game replay</Link> :
+            {id.game === featuredDefense.game && id.play === featuredDefense.play ? <Link prefetch={false} href="/find?scores=hide">Choose a game replay</Link> :
               <a href={defenseStudyPath}>Open the featured comparison</a>}
           </nav>
         </section>}

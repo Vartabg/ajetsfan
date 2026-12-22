@@ -11,21 +11,21 @@ const findings = buildDiscoveries(publishedGames(read<Game[]>("games.json"), rea
 
 test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: "reduce" }); });
 
-test("Deep cuts connects its scoped findings to the matching game evidence", async ({ page }) => {
-  await page.goto("/discover");
+test("History connects its scoped findings to the matching game evidence", async ({ page }) => {
+  await page.goto("/history");
   await expect(page.locator("main")).toHaveCount(1);
   await expect(page.locator("#top, body > header, body > footer")).toHaveCount(0);
-  await expect(page.locator("#evidence")).toContainText(`${findings.scope.games} published Jets game cases`);
+  await expect(page.locator("#evidence")).toContainText(`${findings.scope.games} published games`);
   if (findings.sameScore) {
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(`Two ${findings.sameScore.jetsScore}–${findings.sameScore.oppScore} wins.`);
+    await expect(page.locator("#same-score-heading")).toContainText(`Two ${findings.sameScore.jetsScore}–${findings.sameScore.oppScore} wins.`);
     for (const game of [findings.sameScore.low, findings.sameScore.high]) await expect(page.locator(`#same-score a[href="/games/${game.id}"]`)).toHaveCount(1);
   }
-  const wins = page.locator("#one-percent ul a");
-  await expect(wins).toHaveCount(findings.belowOnePercent.length);
-  expect(await wins.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual(findings.belowOnePercent.map((game) => `/games/${game.id}`));
+  const wins = page.getByRole("region", { name: "Lowest chance in a win" }).getByRole("link");
+  await expect(wins).toHaveCount(Math.min(6, findings.belowOnePercent.length));
+  expect(await wins.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual(findings.belowOnePercent.slice(0, 6).map((game) => `/games/${game.id}`));
   const losses = page.locator("#ninety-five ul a");
-  await expect(losses).toHaveCount(findings.aboveNinetyFivePercent.length);
-  await expect(page.locator("#one-play")).toContainText("saved second-half key plays");
+  await expect(losses).toHaveCount(Math.min(6, findings.aboveNinetyFivePercent.length));
+  await expect(page.locator("#one-play")).toContainText("key second-half play");
   await page.locator("#one-play summary").click();
   await expect(page.locator("#one-play ul a")).toHaveCount(Math.min(10, findings.biggestKeyPlays.length));
   const game = findings.belowOnePercent[0];
@@ -36,10 +36,16 @@ test("Deep cuts connects its scoped findings to the matching game evidence", asy
   }
 });
 
+test("the findings open the full rankings", async ({ page }) => {
+  await page.goto("/history");
+  await expect(page.locator("#one-percent").getByRole("link", { name: "Every comeback, ranked", exact: true })).toHaveAttribute("href", "/find?sort=comebacks");
+  await expect(page.locator("#one-percent").getByRole("link", { name: "Every collapse, ranked", exact: true })).toHaveAttribute("href", "/find?sort=collapses");
+});
+
 test("the comparison keeps both selected play descriptions and shareable progress coherent", async ({ page }) => {
   test.skip(!findings.sameScore, "This edition has no matching score pair.");
   const pair = findings.sameScore!;
-  await page.goto("/discover?keep=football&progress=50#same-score");
+  await page.goto("/history?keep=football&progress=50#same-score");
   const slider = page.getByRole("slider", { name: /Compare at the same play progress/ });
   await expect(slider).toHaveValue("50");
   await slider.focus();
@@ -60,17 +66,19 @@ test("the comparison keeps both selected play descriptions and shareable progres
   await expect(page.locator("#same-score")).toBeInViewport();
 });
 
-test("the home page omits the archive discovery and redirects legacy #discovery links", async ({ page }) => {
+test("the home page omits the Deep cuts and redirects legacy #discovery links", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#discovery")).toHaveCount(0);
+  // Open the bookmark as a new visit. A fragment changed before the first page is ready is reset by the framework.
+  await page.goto("about:blank");
   await page.goto("/#discovery");
-  await expect(page).toHaveURL(/\/discover#same-score$/);
+  await expect(page).toHaveURL(/\/history#same-score$/);
   await expect(page.locator("#same-score-heading")).toBeInViewport();
 });
 
 test("the calculation link reveals its source note directly", async ({ page }) => {
-  await page.goto("/discover#evidence");
-  await page.getByRole("link", { name: "Inspect the calculations", exact: false }).click();
+  await page.goto("/history#evidence");
+  await page.getByRole("link", { name: "How these are calculated", exact: true }).click();
   await expect(page).toHaveURL(/\/how-made#discovery-methods$/);
   await expect(page.locator("#discovery-methods")).toBeVisible();
   await expect(page.locator("#discovery-methods")).toContainText("strict thresholds");
@@ -80,7 +88,7 @@ for (const view of [{ width: 1280, dark: false }, { width: 390, dark: false }, {
   test(`discoveries reflow and pass automated accessibility at ${view.width}px${view.dark ? " in dark mode" : ""}`, async ({ page }) => {
     await page.setViewportSize({ width: view.width, height: 900 });
     await page.emulateMedia({ colorScheme: view.dark ? "dark" : "light" });
-    await page.goto("/discover");
+    await page.goto("/history");
     await page.locator("#same-score summary").click();
     await page.addScriptTag({ path: path.join(process.cwd(), "node_modules/axe-core/axe.min.js") });
     const violations = await page.evaluate(async () => (await (window as unknown as { axe: { run: (options: unknown) => Promise<{ violations: { id: string }[] }> } }).axe.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } })).violations);
@@ -93,8 +101,8 @@ for (const view of [{ width: 1280, dark: false }, { width: 390, dark: false }, {
 test("discoveries remain readable and their case links work without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto(`http://127.0.0.1:${process.env.PORT ?? "3107"}/discover`);
-  await expect(page.locator("#evidence")).toContainText(`${findings.scope.games} published Jets game cases`);
+  await page.goto(`http://127.0.0.1:${process.env.PORT ?? "3107"}/history`);
+  await expect(page.locator("#evidence")).toContainText(`${findings.scope.games} published games`);
   await page.locator("#same-score summary").click();
   await expect(page.locator("#same-score details svg")).toHaveCount(2);
   if (findings.sameScore) {

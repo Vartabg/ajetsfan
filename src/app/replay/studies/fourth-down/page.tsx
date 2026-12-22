@@ -30,7 +30,7 @@ export default async function FourthDownPage({ searchParams }: { searchParams: P
   const id = gameId && playId ? { game: gameId, play: playId } : featuredDecision;
   const study = await loadFourthDown(id, pool);
   if (!study) notFound();
-  return <FocusShell page="fourth-down-study" section="/replay" name={title} checkedAt={null}
+  return <FocusShell page="fourth-down-study" section="/find" name={title} checkedAt={null}
     entries={[{ id: "fourth-down", title: "Fourth down", answer: "Choose the Jets’ call" }]}>
     <article id="fourth-down" className={shared.page + " " + styles.page}>
       <StudyNavigation current="fourth-down"/>

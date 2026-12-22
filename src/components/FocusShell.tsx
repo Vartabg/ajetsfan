@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "./IntentLink";
-import { SECTIONS } from "@/lib/site-sections";
+import { FINDER, SECTIONS } from "@/lib/site-sections";
 import { on } from "@/lib/focus-format";
 import styles from "./Focus.module.css";
 import rail from "./FocusRail.module.css";
 
 export type FocusEntry = { id: string; title: string; answer: string };
-const MORE: FocusEntry = { id: "more", title: "Everything else", answer: "Team, seasons, archive…" };
+const MORE: FocusEntry = { id: "more", title: "Everything else", answer: "Team, seasons, history…" };
 
 const followsNormally = (event: MouseEvent<HTMLAnchorElement>) =>
   !event.defaultPrevented && event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
@@ -26,10 +26,11 @@ export default function FocusShell({ page, entries, checkedAt, section, name, cl
   const entryIds = JSON.stringify(entries.map((entry) => entry.id));
   // Use the most specific destination, and keep player profiles in the Team desk.
   const place = section ?? (pathname.startsWith("/players/") ? "/team" : pathname);
-  const currentHref = SECTIONS.filter(({ href }) => place === href || place.startsWith(`${href}/`)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const places = [FINDER, ...SECTIONS];
+  const currentHref = places.filter(({ href }) => place === href || place.startsWith(`${href}/`)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const current = (href: string) => href === currentHref ? "page" : undefined;
   // A page below its section names itself and links back up, so its own list of moments reads as this page's.
-  const home = SECTIONS.find(({ href }) => href === currentHref);
+  const home = places.find(({ href }) => href === currentHref);
   const parent = home && pathname !== home.href ? home : null;
   const title = parent ? name : home?.label ?? name;
   const context = parent || title ? <div className={rail.context}>
@@ -113,7 +114,7 @@ export default function FocusShell({ page, entries, checkedAt, section, name, cl
     <a href="#more" className={`${styles.shortcut} ${styles.browse}`} aria-haspopup="dialog" aria-expanded={open === "sections"} aria-controls="focus-sections" onClick={(event) => openDialog(event, directory.current, "sections")}>Browse sections</a>
   </div>;
   const gameLinks = (onClick?: (event: MouseEvent<HTMLAnchorElement>) => void) => <>
-    <Link href="/find" className={styles.findGame} aria-current={pathname === "/find" ? "page" : undefined} onClick={onClick}>Find a game</Link>
+    <Link href={FINDER.href} className={styles.findGame} aria-current={current(FINDER.href)} onClick={onClick}>{FINDER.label}</Link>
     <Link href="/game-day/follow" className={styles.findGame} aria-current={pathname === "/game-day/follow" ? "page" : undefined} onClick={onClick}>Follow at my TV clock</Link>
   </>;
   const sectionLinks = (label: string, onClick?: (event: MouseEvent<HTMLAnchorElement>) => void) =>

@@ -35,7 +35,7 @@ export default async function MiracleJourney({ searchParams }: { searchParams: P
     : step === "film" ? { href: `${JOURNEY_PATH}?step=compare#journey-stage`, label: "Next: compare with Cleveland" }
     : { href: `/stories?story=${CLEVELAND_GAME}#visual-story`, label: "Explore Cleveland’s final 1:55" };
 
-  return <FocusShell page="miracle-journey" section="/stories" name="Monday Night Miracle" className={focusFonts} checkedAt={null}
+  return <FocusShell page="miracle-journey" section="/history" name="Monday Night Miracle" className={focusFonts} checkedAt={null}
     entries={[{ id: "journey", title: "Monday Night Miracle", answer: "A 23-point comeback" }, { id: "journey-stage", title: `Part ${JOURNEY_STEPS.indexOf(selectedStep) + 1} of 3`, answer: selectedStep.short }, { id: "journey-next", title: "Keep exploring", answer: "Save, share, or go further" }]}>
     <FocusMoment id="journey" first label="October 23, 2000 · Miami at New York" heading="The Monday Night Miracle.">
       <p className={styles.intro}>Down 30–7 after three quarters. Winners, 40–37, in overtime. Follow the rally, explore the eligible tackle’s catch, then put this night beside another Jets comeback.</p>

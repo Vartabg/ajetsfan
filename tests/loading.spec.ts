@@ -8,13 +8,13 @@ test("large sections prefetch on keyboard intent instead of competing with the f
   await page.route((url) => url.pathname === "/_next/image", (route) => route.fulfill({ status: 200, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"/>' }));
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  for (const route of ["/morgue", "/film-room", "/media", "/team", "/seasons"]) expect(prefetched).not.toContain(route);
+  for (const route of ["/history", "/film-room", "/media", "/team", "/seasons"]) expect(prefetched).not.toContain(route);
 
-  const link = page.getByRole("navigation", { name: "Site sections" }).getByRole("link", { name: /^Game archive/ });
+  const link = page.getByRole("navigation", { name: "Site sections" }).getByRole("link", { name: /^History/ });
   await link.focus();
-  await expect.poll(() => prefetched).toContain("/morgue");
+  await expect.poll(() => prefetched).toContain("/history");
   await link.press("Enter");
-  await expect(page).toHaveURL(/\/morgue$/);
+  await expect(page).toHaveURL(/\/history$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);

@@ -6,6 +6,7 @@
 .track { grid-column: 1 / -1; height: 16px; border-radius: 10px; background: var(--raise); overflow: hidden; }
 .track span { display: block; height: 100%; min-width: 2px; background: var(--green); border-radius: inherit; }
 .note { margin: 0; max-width: 72ch; color: var(--quiet); font: 400 13px/1.65 var(--text); }
+.group { margin: 0 0 4px; font: 600 15px/1.4 var(--text); color: var(--quiet); }
 .cases { list-style: none; padding: 0; margin: 0; max-width: 850px; }
 .cases li { border-bottom: 1px solid var(--faint); }
 .case { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 14px 0; min-height: 44px; text-decoration: none; }

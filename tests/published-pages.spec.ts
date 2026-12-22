@@ -18,7 +18,7 @@ const player = coverage.roster.players.find((entry) => entry.name === "Garrett W
 const gamePath = `/games/${classic.id}`;
 const playerPath = `/players/${player.id}`;
 
-test("the front-page game story opens its published case before the optional interactive tape", async ({ page }) => {
+test("the front-page game story opens its published case before the optional interactive chart", async ({ page }) => {
   const lead = selectLead(games, current);
   const game = lead.kind === "current" && lead.analysisStatus === "ready" ? publishedGames(games, current).find((entry) => entry.id === lead.analysis?.id) : undefined;
   test.skip(!game, "This edition's lead is awaiting an eligible analysis.");
@@ -28,7 +28,7 @@ test("the front-page game story opens its published case before the optional int
   await expect(link).toHaveAttribute("href", `/games/${game.id}`);
   await link.click();
   await expect(page.getByLabel(`Final score: Jets ${game.jetsScore}, ${game.opponentDisplay} ${game.oppScore}`, { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open the interactive game tape", exact: true })).toHaveAttribute("href", new RegExp(`game=${game.id}`));
+  await expect(page.getByRole("button", { name: "Step through every play", exact: true })).toBeVisible();
 });
 
 test("published games reject unreliable scores, probability, identities and duplicate records", () => {
@@ -137,12 +137,10 @@ test("every published game and player has a valid 1200×630 share image", async 
   }));
 });
 
-test("game and player pages lead back to their matching interactive details", async ({ page }) => {
+test("game and player pages open their matching interactive details", async ({ page }) => {
   await page.goto(gamePath);
-  const gameLink = page.getByRole("link", { name: "Open the interactive game tape", exact: true });
-  await expect(gameLink).toHaveAttribute("href", `/morgue?game=${classic.id}&board=miracle#game-case-heading`);
-  await gameLink.click();
-  await expect(page.locator("#game-case-heading")).toContainText("IND");
+  await page.getByRole("button", { name: "Step through every play", exact: true }).click();
+  await expect(page.getByRole("figure", { name: `Game analysis: ${classic.date} ${classic.opponentDisplay}`, exact: true })).toBeVisible();
   await page.goto(playerPath);
   await page.getByRole("link", { name: "Find Garrett in the roster", exact: true }).click();
   await expect(page.locator("#selected-player-heading")).toHaveText(player.name);

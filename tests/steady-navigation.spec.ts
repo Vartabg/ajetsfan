@@ -22,8 +22,8 @@ for (const [route, section] of [
   ["/games/2002_18_IND_NYJ", "/seasons"],
   ["/history", "/history"],
   ["/history/trades", "/history/trades"],
-  ["/stories", "/stories"],
-  ["/stories/monday-night-miracle", "/stories"],
+  ["/stories", "/history"],
+  ["/stories/monday-night-miracle", "/history"],
 ]) {
   test(`${route} keeps its parent section highlighted`, async ({ page }) => {
     await page.goto(route);

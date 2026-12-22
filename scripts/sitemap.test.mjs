@@ -12,18 +12,18 @@ const { STATIC_SITEMAP_PATHS } = lib('sitemap-paths');
 
 async function listed({ games = [], replays = [], players = [], environment = env } = {}) {
   const { default: sitemap } = serverModule('../app/sitemap', {
-    '@/lib/archive': serverModule('archive', {}, environment), '@/lib/game-replay': lib('game-replay'), '@/lib/legends': lib('legends'),
+    '@/lib/game-replay': lib('game-replay'), '@/lib/legends': lib('legends'),
     '@/lib/sitemap-paths': lib('sitemap-paths'), '@/lib/site': serverModule('site', {}, environment),
     '@/lib/load-published-pages': { loadPublishedGames: async () => games.map((id) => ({ id })), loadPlayerEdition: async () => ({ players: players.map((id) => ({ id })) }) },
     '@/lib/load-season-archive': { loadSeasonArchive: async () => [{ year: season }] },
-    '@/lib/load-snaps': { loadReplayDirectory: async () => ({ games: replays.map((id) => ({ id })) }) },
+    '@/lib/load-snaps': { loadReplayIds: async () => new Set(replays) },
   }, environment);
   return (await sitemap()).map((entry) => entry.url);
 }
 
 test('a new final is listed at once and its replay only when readers can open it', async () => {
   const archived = '2010_19_NYJ_NE', ready = `${season}_01_NYJ_TEN`, pending = `${season}_02_GB_NYJ`;
-  const urls = await listed({ games: [archived, ready, pending], replays: [ready], players: ['00-0000001'] });
+  const urls = await listed({ games: [archived, ready, pending], replays: [archived, ready], players: ['00-0000001'] });
   for (const id of [archived, ready, pending]) assert.ok(urls.includes(`https://example.com/games/${id}`), id);
   assert.ok(urls.includes(`https://example.com/replay/${archived}`));
   assert.ok(urls.includes(`https://example.com/replay/${ready}`));

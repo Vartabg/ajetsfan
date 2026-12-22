@@ -26,7 +26,7 @@ export default async function StoriesPage() {
     return story;
   }));
   const stories = candidates.filter((story): story is VisualStory => story !== null);
-  return <FocusShell page="stories" entries={[
+  return <FocusShell page="stories" section="/history" name="Game stories" entries={[
     { id: "miracle", title: "Monday Night Miracle", answer: "Follow the comeback" },
     { id: "stories", title: "Game stories", answer: "Every turn, replayed" },
   ]} checkedAt={null} className={focusFonts}>

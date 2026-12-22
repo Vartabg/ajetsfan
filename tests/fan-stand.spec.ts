@@ -21,26 +21,22 @@ test("the history page presents the sourced championship result and selected arc
   await expect(guarantee).toContainText("16");
   await expect(guarantee).toContainText("7");
   await expect(guarantee.getByRole("link")).toHaveAttribute("href", "https://www.newyorkjets.com/news/super-bowl-iii-jets-16-colts-7-2507141");
-  await expect(guarantee.locator('a[href^="/morgue"]')).toHaveCount(0);
+  await expect(guarantee.locator('a[href^="/games/"]')).toHaveCount(0);
   const cases = page.locator("#memories #remembered-cases");
   await expect(cases).toBeVisible();
   const caseLinks = cases.getByRole("link", { name: /^Open the .+ case$/ });
   expect(await caseLinks.count()).toBeGreaterThan(0);
   for (const link of await caseLinks.all()) {
-    await expect(link).toHaveAttribute("href", /^\/morgue\?game=\d{4}_\d{2}_[A-Z]{2,3}_[A-Z]{2,3}&board=(?:miracle|heartbreak)#game-case-heading$/);
+    await expect(link).toHaveAttribute("href", /^\/games\/\d{4}_\d{2}_[A-Z]{2,3}_[A-Z]{2,3}$/);
   }
 });
 
-test("Morgue shortcuts keep both the classic cases and full archive easy to reach", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("the page index reaches every part of History, in the order the page shows them", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/morgue");
-  const index = page.getByRole("navigation", { name: "In the archive" });
-  await index.getByRole("link", { name: /^Find a game/ }).click();
-  await expect(page).toHaveURL(/#archive-filters$/);
-  await expect(page.getByLabel("Search games", { exact: true })).toBeInViewport();
-  await page.goBack();
-  await index.getByRole("link", { name: /^The classic cases/ }).click();
-  await expect(page).toHaveURL(/#fan-memories$/);
-  await expect(page.locator("#fan-memories-heading")).toBeInViewport();
+  await page.goto("/history");
+  const links = page.getByRole("navigation", { name: "On this page" }).getByRole("link");
+  const targets = await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")!.slice(1)));
+  expect(targets.filter((id) => id !== "today")).toEqual(["fan-stand", "memories", "rivals", "one-percent", "same-score", "one-play", "people", "more"]);
+  expect(await page.locator("[data-focus-moment]").evaluateAll((moments) => moments.map((moment) => moment.id))).toEqual(targets);
 });

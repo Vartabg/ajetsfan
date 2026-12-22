@@ -28,7 +28,7 @@ export default async function GameReplayPage({ params, searchParams }: Props) {
   if (!game || (query.play !== undefined && typeof query.play !== "string")) notFound();
   const view = replayView(game, query.play, query.pace === "all" ? "all" : "key");
   if (!view) notFound();
-  return <FocusShell page="game-replay" name="Game replay" section="/replay" checkedAt={null}
+  return <FocusShell page="game-replay" name="Game replay" section="/find" checkedAt={null}
     entries={[{ id: "replay-viewer", title: "Game replay", answer: "Field and scoreboard" }]}>
     <GameReplay key={[id, view.play.key, view.pace].join("/")} framesVersion={historicalGame(id) ? framesVersion(game) : undefined}
       initial={view} initialChalk={query.view === "chalk"} />

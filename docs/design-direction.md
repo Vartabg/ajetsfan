@@ -15,6 +15,8 @@ What the owner has accepted, rejected and not yet decided about how ajetsfan loo
 - **Current week and season on Home** (2026-11-16): the front page shows only this week and this season — scores, schedule, standings, player stats, team news and current coverage. Archive games, legends, drawn plays, puzzles and history stay in their own sections when fans go looking for them.
 - **Finding games and sections** (2026-11-17): place Browse sections beside the name. Keep the page index available independently. A fan can search by opponent and season, then open the game and its related stories or film. On Home, connect the latest game's chart to the recorded turning point and the next kickoff to a measured matchup.
 
+- **One section per subject** (2026-12-22): game replays, the game archive, game stories, seasons, deep cuts and history all led to the same games. They are now three: Find a game, Seasons and History. Old addresses still work.
+
 - **Following a play** (2026-11-19). A fan watching on delay chooses the last clock they saw and advances the game one recorded play at a time. Each play can be shared and compared with earlier Jets games. The first two examples are Cleveland in 2022 and Buffalo in 2026.
 
 - **Reading an exact play** (2026-11-19). The fan needs the score, clock, offense, down and field position together, with a plain account of the result. Put play-level football analysis below that context.
@@ -46,7 +48,7 @@ What the owner has accepted, rejected and not yet decided about how ajetsfan loo
 
 - The wording, linescore and replay controls of a whole-game opening are ready for the owner to try.
 
-- New names for pages that still carry newspaper names: "The Morgue" (shown as "Game archive" in the menu) and "How the paper is made".
+- A new name for the page that still carries a newspaper name: "How the paper is made". The other one, "The Morgue", is now part of the finder.
 
 - Whether fans find and share evidence faster than on the official site awaits a head-to-head usability session.
 

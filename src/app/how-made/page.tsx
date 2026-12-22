@@ -115,7 +115,7 @@ export default async function HowMade() {
       </details>
       <details className={styles.method} open><summary>The Deep cuts calculations</summary>
         <p id="discovery-methods">Deep cuts uses published, reconciled game cases with valid second-half probability estimates. Wins below 1% and losses above 95% use strict thresholds, including overtime. Exact-score comparisons pair wins with the same Jets and opponent final scores and select the largest difference between their second-half lows. Play changes compare the saved actionable second-half key play from each case in percentage points. Ties, duplicate identities, flagged records, invalid probabilities and unconfirmed current results are excluded. Each view prints its denominator and archive cutoff.</p>
-        <Link href="/discover">Explore the Deep cuts →</Link>
+        <Link href="/history#one-percent">See the Deep cuts in History →</Link>
       </details>
       </div>
     </FocusMoment>
@@ -125,7 +125,7 @@ export default async function HowMade() {
         <p>The latest confirmed current-season final supplies the lead. Its probability analysis appears only when the play-by-play passes integrity checks and agrees with the confirmed score. A result awaiting analysis still counts toward the record and streak. When the season has no confirmed final, an older archive feature is clearly labeled.</p>
         <p>The curve shows the Jets’ estimated chance to win before each recorded play. “Change on this play” is the source WPA oriented to the Jets and expressed in percentage points, not a relative percentage change or an individual player grade. <a href="https://nflfastr.com/reference/fast_scraper.html">Inspect the nflfastR probability field definitions</a>.</p>
         <p>These are model estimates at recorded moments. The analyzed archive covers the {coverage.seasonLabel} seasons{coverage.lastDate ? `, through ${formatDate(coverage.lastDate)}` : ""}; the paper is a postgame edition.</p>
-        <Link href="/morgue">Inspect the rankings and game curves →</Link>
+        <Link href="/find?sort=comebacks">See the games ranked →</Link>
       </section>
     </FocusMoment>
     <FocusMoment id="integrity" label="Corrections & exclusions" heading={<>Keep the exceptions <em>visible.</em></>}>
