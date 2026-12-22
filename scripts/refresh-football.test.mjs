@@ -5,6 +5,7 @@ import { SCHEDULE_SOURCE, pbpSource } from './data-refresh.mjs';
 import { footballScheduleSource } from './football-live.mjs';
 import { NEWS_SOURCE, rosterSource, playerStatsSource } from './coverage.mjs';
 import { STANDINGS_SOURCE } from './playoff-picture.mjs';
+import { injurySource } from './injury-report.mjs';
 
 const gameId = '2026_06_NYJ_NE', kickoff = '2026-10-18T17:00:00.000Z';
 const checked = '2026-10-18T17:00:00.000Z', now = new Date('2026-10-18T17:01:00.000Z');
@@ -221,4 +222,24 @@ test('the publisher attaches confirmed playoff seeds and keeps them while a sour
   const between = await run(first, { now: new Date(december.getTime() + 60_000) });
   assert.equal(requests.includes(STANDINGS_SOURCE), false, 'seeds are read only beside a new schedule');
   assert.deepEqual(between.current.playoffs, first.current.playoffs);
+});
+
+test('the publisher carries the next game’s injury report and drops it with the final', async () => {
+  const quiet = new Date('2026-10-17T12:00:00.000Z'), modified = 'Sat, 17 Oct 2026 07:01:17 GMT', requests = [];
+  const file = ['season,week,team,gsis_id,position,full_name,report_primary_injury,report_status,practice_primary_injury,practice_status',
+    '2026,6,NYJ,00-0000001,LB,Fixture Player,Knee,Out,Knee,Did Not Participate In Practice'].join('\n');
+  const fetcher = async (url) => { requests.push(url); return url === SCHEDULE_SOURCE ? new Response(csv()) : url === injurySource(2026) ? new Response(file, { headers: { 'last-modified': modified } }) : new Response('', { status: 503 }); };
+  const first = await refresh(edition(sourceAt), { now: quiet, fetcher });
+  assert.equal(first.current.injuries.gameId, gameId);
+  assert.deepEqual(first.current.injuries.teams.map(({ team, players }) => [team, players.length]), [['NYJ', 1], ['NE', 0]]);
+  // From an hour before kickoff the file is left alone, however old the last check is.
+  requests.length = 0;
+  const during = await refresh(first, { now: new Date(Date.parse(kickoff) + 60_000), fetcher });
+  assert.equal(requests.includes(injurySource(2026)), false);
+  assert.deepEqual(during.current.injuries, first.current.injuries);
+  const after = await refresh(during, { now: new Date(Date.parse(kickoff) + 4 * 3_600_000), fetcher, refreshLive: async ({ now }) => live(now.toISOString(), 'final', [10, 20]) });
+  assert.equal(after.current.injuries, undefined);
+  assert.equal(requests.includes(injurySource(2026)), false);
+  const stray = structuredClone(first); stray.current.injuries.gameId = '2026_09_NE_NYJ';
+  assert.throws(() => validateFootballEdition(stray), /Invalid football edition/);
 });

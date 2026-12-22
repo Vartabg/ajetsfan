@@ -180,6 +180,9 @@ test('the latest confirmed playoff picture and draft order survive whichever edi
   const withOrder = edition(oldTime); withOrder.current.draft = order;
   assert.deepEqual(selectLatestFootballEdition(withOrder, withPicture(freshTime, freshTime)).current.draft, order);
   assert.throws(() => selectLatestFootballEdition(edition(oldTime), { ...withOrder, current: { ...withOrder.current, draft: { ...order, teams: [] } } }), /invalid snapshot/);
+  const listed = edition(oldTime), [game] = listed.current.schedule;
+  listed.current.injuries = { gameId: game.id, reportedAt: oldTime, checkedAt: oldTime, teams: [{ team: 'NYJ', players: [] }, { team: game.opponent, players: [] }] };
+  assert.deepEqual(selectLatestFootballEdition(listed, withPicture(freshTime, freshTime)).current.injuries, listed.current.injuries);
   const broken = withPicture(freshTime, freshTime); broken.current.playoffs = { ...broken.current.playoffs, teams: teams.slice(1) };
   assert.throws(() => selectLatestFootballEdition(edition(oldTime), broken), /invalid snapshot/);
 });

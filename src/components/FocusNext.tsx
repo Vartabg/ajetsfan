@@ -7,7 +7,7 @@ import { etDay, noon, on } from "@/lib/focus-format";
 import { useMinuteClock } from "@/lib/use-minute-clock";
 import styles from "./Focus.module.css";
 
-export type FocusNextGame = { id?: string; week: number; postseason: boolean; place: string; home: boolean; date: string; kickoff: string | null; overdue: boolean };
+export type FocusNextGame = { id?: string; week: number; postseason: boolean; place: string; home: boolean; date: string; kickoff: string | null; overdue: boolean; /** The Jets' injury report in a sentence. */ injuries?: string; /** "on CBS in the New York area" */ tv?: string };
 
 /** The next game as the week it falls in: today is marked once the browser knows the date. */
 export default function FocusNext({ id = "next", first = false, next, initialTime = 0, matchup, go }: {
@@ -33,7 +33,7 @@ export default function FocusNext({ id = "next", first = false, next, initialTim
       <div className={styles.week} role="img" aria-label={`The week before the game. Game day is ${on(kickoff, { weekday: "long", month: "long", day: "numeric" })}.`}>
         {strip.map((day) => <span key={day.key} className={`${styles.day} ${day.game ? styles.gameDay : ""} ${day.today ? styles.today : ""} ${day.past ? styles.past : ""}`}><i />{day.letter}</span>)}
       </div>
-      <figcaption>{passed ? "Kickoff has passed. The final score appears here once it is recorded." : `${when}, ${next.home ? "at home" : "on the road"}. The filled circle is game day.`}</figcaption>
+      <figcaption>{passed ? "Kickoff has passed. The final score appears here once it is recorded." : `${when}, ${next.home ? "at home" : "on the road"}${next.tv ? `, ${next.tv}` : ""}. The filled circle is game day.${next.injuries ? ` ${next.injuries}` : ""}`}</figcaption>
     </figure>
   </FocusMoment>;
 }

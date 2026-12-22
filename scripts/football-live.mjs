@@ -39,6 +39,17 @@ function state(status) {
   return fail('game_status');
 }
 const score = (entry) => integer(typeof entry.score === 'object' ? entry.score?.value : entry.score, 0, 999);
+/**
+ * Who shows a scheduled game nationally: the television channels, or the streaming service when there are none.
+ * Nothing here is worth losing a score over, so an unfamiliar listing is skipped rather than refused.
+ */
+export function networksFrom(broadcasts) {
+  const listed = (Array.isArray(broadcasts) ? broadcasts : []).filter((entry) => entry?.market?.type === 'National' && entry.region === 'us' && entry.lang === 'en'
+    && /^[A-Za-z][A-Za-z0-9 +&.-]{1,29}$/.test(entry.media?.shortName ?? ''));
+  const on = (type) => [...new Set(listed.filter((entry) => entry.type?.shortName === type).map((entry) => entry.media.shortName === 'NFL Net' ? 'NFL Network' : entry.media.shortName))].slice(0, 3);
+  const television = on('TV');
+  return television.length ? television : on('Streaming');
+}
 const easternDate = (value) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value));
 function scheduledEvent(event, season, schedule, phase = 'REG') {
   if (!/^\d{1,12}$/.test(event?.id ?? '') || event.season?.year !== season || !Array.isArray(event.competitions) || event.competitions.length !== 1) return fail('event_identity');
@@ -56,11 +67,12 @@ function scheduledEvent(event, season, schedule, phase = 'REG') {
   // minutes). Identity, phase, week and Eastern game date must still match.
   if (!flex && expected.kickoff && Math.abs(Date.parse(instant(expected.kickoff)) - Date.parse(kickoff)) > 30 * 60_000) return fail('kickoff_drift');
   const partial = ['live', 'suspended'].includes(kind), scored = partial || kind === 'final';
+  const networks = kind === 'scheduled' ? networksFrom(comp.broadcasts) : [];
   return { eventId: event.id, gameId, season, week, providerWeek, seasonType: expected.seasonType, source: footballScheduleSource(season, phase), kickoff: flex ? null : kickoff,
     opponent, opponentDisplay: text(other.team.displayName ?? expected.opponentDisplay, 80), atHome, state: kind,
     jetsScore: scored ? score(jets) : null, oppScore: scored ? score(other) : null,
     period: integer(comp.status.period ?? 0, 0, 10), clock: comp.status.displayClock ? text(comp.status.displayClock, 8) : null,
-    detail: text(comp.status.type.detail ?? comp.status.type.description), provisional: partial, players: [] };
+    detail: text(comp.status.type.detail ?? comp.status.type.description), provisional: partial, players: [], ...(networks.length && { networks }) };
 }
 const counter = (value, signed = false) => value === '--' || value === '-' || value === '' ? null : integer(value, signed ? -2000 : 0);
 function playersFrom(boxscore) {

@@ -3,6 +3,7 @@ import { NEWS_SOURCE, rosterSource, playerStatsSource, refreshCoverage, validate
 import { refreshLiveFootball, validateLiveFootball } from './football-live.mjs';
 import { refreshSeeds, retainSeeds, validatePlayoffPicture } from './playoff-picture.mjs';
 import { validateDraftOrder } from './draft-order.mjs';
+import { refreshInjuries, validateInjuryReport } from './injury-report.mjs';
 import { failureReason } from '../src/lib/cron-diagnostics.mjs';
 
 export const FOOTBALL_COVERAGE_INTERVALS = { news: 300_000, roster: 900_000, stats: 300_000 };
@@ -58,6 +59,7 @@ export function validateFootballEdition(edition) {
     || (current.analysisCheck.status === 'unavailable') !== (current.analysisCheck.checkedAt === null))) fail();
   if (current.playoffs !== undefined) validatePlayoffPicture(current.playoffs);
   if (current.draft !== undefined) validateDraftOrder(current.draft);
+  if (current.injuries !== undefined && !ids.has(validateInjuryReport(current.injuries).gameId)) fail();
   const check = edition.scheduleCheck;
   if (!check || check.source !== SCHEDULE_SOURCE || !['ready', 'retained', 'unavailable'].includes(check.status) || !instant(check.attemptedAt)
     || (check.checkedAt !== null && (!instant(check.checkedAt) || Date.parse(check.checkedAt) > Date.parse(check.attemptedAt)))
@@ -158,6 +160,9 @@ export async function refreshFootball({ previous = null, now = new Date(), fetch
     if (!response.ok) throw new Error(`Standings HTTP ${response.status}`);
     return response.text();
   } }));
+  const lastFinal = combined.filter((game) => game.status === 'final').map((game) => game.date).sort().at(-1) ?? '';
+  const nextGame = combined.filter((game) => game.status === 'scheduled' && game.date > lastFinal).sort((a, b) => a.date.localeCompare(b.date))[0];
+  Object.assign(current, await refreshInjuries({ game: nextGame, previous: previousCurrent?.injuries, paused: active, now, fetcher, onError }));
   current.checkedAt = new Date(Math.max(scheduleCheck.checkedAt ? Date.parse(scheduleCheck.checkedAt) : 0, live.checkedAt ? Date.parse(live.checkedAt) : 0,
     previousCurrent ? Date.parse(previousCurrent.checkedAt) : 0)).toISOString();
   const coverage = await coverageAt({ season, schedule: combined, previous: previous?.coverage ?? null, now, fetcher, onError });

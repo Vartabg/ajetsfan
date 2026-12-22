@@ -50,7 +50,7 @@ export function selectLatestFootballEdition(baked, stored = null) {
       if (analysis.analysisCheck) current.analysisCheck = analysis.analysisCheck;
     }
   }
-  for (const name of ['playoffs', 'draft']) {
+  for (const name of ['playoffs', 'draft', 'injuries']) {
     const latest = [baked.current[name], stored.current[name]].filter(Boolean).sort((left, right) => stamp(right.checkedAt) - stamp(left.checkedAt))[0];
     if (latest) current[name] = latest;
   }

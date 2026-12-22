@@ -13,6 +13,8 @@ export type LiveFootballGame = {
   jetsScore: number | null; oppScore: number | null; period: number; clock: string | null;
   detail: string; provisional: boolean; players: LiveFootballPlayer[];
   teamStats?: { name: string; label: string; displayValue: string }[];
+  /** Who shows a scheduled game. Absent when no network is named. */
+  networks?: string[];
 };
 export type LiveFootballFeed = {
   schemaVersion: 1; season: number; source: string; checkedAt: string | null; attemptedAt: string;
@@ -74,6 +76,8 @@ export function isLiveFootballFeed(value: unknown): value is LiveFootballFeed {
         if (category === "passing" && counters.completions !== null && counters.attempts !== null && (counters.completions as number) > (counters.attempts as number)) return false;
       }
     }
+    if (game.networks !== undefined && (game.state !== "scheduled" || !Array.isArray(game.networks) || !game.networks.length || game.networks.length > 3
+      || game.networks.some((name) => !text(name, 30)))) return false;
     if (game.teamStats !== undefined && (!Array.isArray(game.teamStats) || game.teamStats.length > 100 || game.teamStats.some((row) =>
       !object(row) || !text(row.name, 80) || !text(row.label, 100) || !text(row.displayValue, 80)))) return false;
   }
@@ -83,4 +87,16 @@ export function isLiveFootballFeed(value: unknown): value is LiveFootballFeed {
 export function validateLiveFootball(value: unknown): LiveFootballFeed {
   if (!isLiveFootballFeed(value)) throw new Error("Invalid live football edition");
   return value;
+}
+
+/** Networks that split Sunday afternoon games by region. The Jets' own market always gets the Jets. */
+const REGIONAL = new Set(["CBS", "Fox"]);
+
+/** Where the next game is on, for a sentence: "on CBS in the New York area". Null when no network is named or the feed is two days behind the results. */
+export function whereToWatch(feed: LiveFootballFeed | null, gameId: string, asOf: string): { phrase: string; regional: boolean } | null {
+  const networks = feed?.checkedAt && Date.parse(asOf) - Date.parse(feed.checkedAt) < 2 * 86_400_000 ? feed.games.find((game) => game.gameId === gameId)?.networks : undefined;
+  if (!networks) return null;
+  const regional = networks.every((name) => REGIONAL.has(name));
+  const names = networks.length > 1 ? `${networks.slice(0, -1).join(", ")} and ${networks.at(-1)}` : networks[0];
+  return { phrase: `on ${names}${regional ? " in the New York area" : ""}`, regional };
 }
