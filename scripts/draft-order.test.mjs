@@ -49,6 +49,7 @@ test('games still to play count toward a schedule, and teams level on both share
   const level = season(() => 0), order = draftOrder(standings(level), level, 2026, now);
   assert.equal(order.final, true);
   assert.deepEqual([...new Set(order.teams.map((row) => `${row.pick}-${row.through}`))], ['1-18']);
+  assert.ok(order.teams.every((row) => row.schedule === 0.5), 'a tie counts as half a win');
   // The first team's only unplayed opponent is unbeaten: leaving that game out would make its schedule look easier.
   const league = season(stronger), full = draftOrder(standings(league), league, 2026, now).teams.find((row) => row.team === teams[0]);
   const played = league.filter((game) => game.status === 'final');
