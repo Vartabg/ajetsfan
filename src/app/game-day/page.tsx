@@ -13,12 +13,14 @@ import SeasonTrend from "@/components/SeasonTrend";
 import SundayBriefing from "@/components/SundayBriefing";
 import shared from "@/components/Focus.module.css";
 import { completedGames, currentSeasonSummary, divisionPicture, formatCheckedAt, formatDate, nextScheduledGame, recordLabel } from "@/lib/current";
+import { betterOfNote, draftLine, draftView } from "@/lib/draft-picks";
 import { placeName, playoffRace, seasonWeeks } from "@/lib/focus";
 import { halfGames, ORDINAL, on, record } from "@/lib/focus-format";
 import { loadAnalytics, loadCurrent, loadGames } from "@/lib/load-games";
 import { loadLeagueHistory } from "@/lib/load-league-history";
 import { loadFootballLive } from "@/lib/load-football";
 import { loadDrivesSeason } from "@/lib/load-drives";
+import { loadHeldFirsts } from "@/lib/load-trades";
 import { confirmedDriveGame } from "@/lib/drive-game-page.mjs";
 import { editionClock } from "@/lib/live-plays";
 import { playoffLine } from "@/lib/playoff-line";
@@ -43,6 +45,10 @@ export default async function GameDayPage() {
   const raceLine = race ? playoffLine(race) : null;
   const playoffTeams = race ? snapshot?.playoffs?.teams ?? [] : [];
   const raceTies = playoffTeams.some((row) => row.ties > 0);
+  const draft = snapshot?.draft ? draftView(snapshot, await loadHeldFirsts(snapshot.draft.season)) : null;
+  const draftTeams = draft ? snapshot?.draft?.teams ?? [] : [];
+  const draftTies = draftTeams.some((row) => row.ties > 0);
+  const jetsPicks = new Set(draft?.picks.map((pick) => pick.team));
   const showTies = !!standings?.teams.some((row) => row.ties > 0);
   const showDivisionTies = !!standings?.teams.some((row) => row.divisionTies > 0);
   const reports = new Set(publishedGames(games, snapshot).map((game) => game.id));
@@ -66,6 +72,7 @@ export default async function GameDayPage() {
     snapshot ? { id: "ticket", title: "Your call", answer: "Call the score" } : null,
     snapshot ? { id: "standings", title: standings?.division ?? "Standings", answer: picture ? (place === 1 ? (picture.atTop > 1 ? "Tied for first" : "First") : `${ORDINAL[place - 1] ?? place}, ${halfGames(picture.back)} back`) : "Pending" } : null,
     raceLine ? { id: "playoffs", title: "Playoff picture", answer: raceLine.answer } : null,
+    draft ? { id: "draft", title: "Draft order", answer: draftLine(draft).answer } : null,
     snapshot ? { id: "season", title: `${snapshot.season} season`, answer: record(summary.wins, summary.losses, summary.ties) } : null,
     playOut ? { id: "play-out", title: "Play it out", answer: `Pick the last ${toPlay}` } : null,
     analytics ? { id: "league", title: "League context", answer: "Where the Jets sit" } : null,
@@ -114,6 +121,20 @@ export default async function GameDayPage() {
             <th scope="row">{teamIdentity(row.team)?.nickname ?? row.team}</th><td>{row.seed ?? "–"}</td><td>{recordLabel(row, raceTies)}</td><td>{row.left}</td></tr>)}</tbody>
         </table></div>
         <p className={shared.caption}>The top seven get in, with the four division winners seeded first. Seeds use the NFL’s tiebreakers; teams below the line are in order of win percentage.{race.counted ? "" : " The Jets’ latest result isn’t counted yet."} Source: <a href="https://github.com/nflverse/nfldata/blob/master/data/standings.csv">nflverse standings</a>.</p>
+      </div>
+    </FocusMoment> : null}
+
+    {draft && snapshot?.draft ? <FocusMoment id="draft" label={`${draft.season} NFL draft`} heading={<>{draftLine(draft).lead} <em>{draftLine(draft).rest}</em></>}
+      actions={<Link href="/history/trades" className={shared.go}>How the Jets got them <span aria-hidden="true">→</span></Link>}>
+      <div className={styles.standings} data-draft>
+        <div className={styles.standingsHead}><h3>First round</h3><span>{draft.final ? "Final records" : "If the season ended today"} · checked {formatCheckedAt(snapshot.draft.checkedAt)}</span></div>
+        <div className={styles.standingsScroll}><table>
+          <thead><tr><th scope="col">Team</th><th scope="col">Pick</th><th scope="col">Record</th><th scope="col">Opponents</th></tr></thead>
+          <tbody>{draftTeams.map((row) => <tr key={row.team} className={jetsPicks.has(row.team) ? styles.us : undefined}>
+            <th scope="row">{teamIdentity(row.team)?.nickname ?? placeName(row.team)}{jetsPicks.has(row.team) && row.team !== "NYJ" ? <small> to the Jets</small> : null}</th>
+            <td>{row.pick}{row.through > row.pick ? `–${row.through}` : ""}</td><td>{recordLabel(row, draftTies)}</td><td>{(row.schedule * 100).toFixed(1)}%</td></tr>)}</tbody>
+        </table></div>
+        <p className={shared.caption}>Teams outside the playoffs pick first, worst record first. The tiebreak is the easier schedule: the opponents’ combined win percentage. Teams level on both share a range. Picks 19 to 32 depend on the playoffs.{betterOfNote(draft.picks)} Only the Jets’ trades are marked.{draft.counted ? "" : " The Jets’ latest result isn’t counted yet."} Records: <a href="https://github.com/nflverse/nfldata/blob/master/data/standings.csv">nflverse standings</a>.</p>
       </div>
     </FocusMoment> : null}
 

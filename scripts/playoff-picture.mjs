@@ -1,5 +1,6 @@
 import { failureReason } from '../src/lib/cron-diagnostics.mjs';
 import { TEAM, parseCsv } from './data-refresh.mjs';
+import { draftOrder } from './draft-order.mjs';
 
 /** nfldata publishes seeds with the NFL's own tiebreakers applied, beside the schedule this site already reads. */
 export const STANDINGS_SOURCE = 'https://raw.githubusercontent.com/nflverse/nfldata/master/data/standings.csv';
@@ -83,16 +84,30 @@ export function playoffPicture(csv, league, season, now, { team = TEAM, conferen
     eliminated: self.seed === null && (over || eliminated(regular, divisions, team)) }, team);
 }
 
-/** Seeds matter from midseason. Until the published standings catch up with a new final, the last confirmed picture stays. */
-export async function refreshPlayoffPicture({ league, season, previous = null, now, load, onError = () => {} }) {
+/**
+ * The playoff picture and draft order, from midseason and one read of the standings. Until that file catches up with a
+ * new final, the last confirmed version of each stays.
+ * @returns {Promise<Pick<import('../src/lib/current.ts').CurrentSnapshot, 'playoffs' | 'draft'>>}
+ */
+export async function refreshSeeds({ league, season, previous = null, now, load, onError = () => {} }) {
   const finals = playedBy(league, TEAM).filter((game) => game.season === season && game.seasonType === 'REG' && game.status === 'final');
-  if (finals.length < 8) return null;
-  try { return playoffPicture(await load(STANDINGS_SOURCE), league, season, now); }
+  if (finals.length < 8) return {};
+  const result = retainSeeds(previous);
+  let csv;
+  try { csv = await load(STANDINGS_SOURCE); }
   catch (error) {
-    onError('Playoff seeds unavailable; retaining the last confirmed picture.', { source: 'playoffs', reason: failureReason(error) });
-    return previous;
+    onError('Standings unavailable; retaining the last confirmed seeds and draft order.', { source: 'standings', reason: failureReason(error) });
+    return result;
   }
+  for (const [name, build] of /** @type {const} */ ([['playoffs', playoffPicture], ['draft', draftOrder]])) {
+    try { result[name] = build(csv, league, season, now); }
+    catch (error) { onError(`The ${name} standings do not match the confirmed results; retaining the last ones.`, { source: name, reason: failureReason(error) }); }
+  }
+  return result;
 }
+
+/** What an earlier edition of the same season already confirmed. */
+export const retainSeeds = (previous) => ({ ...(previous?.playoffs && { playoffs: previous.playoffs }), ...(previous?.draft && { draft: previous.draft }) });
 
 /** @returns {import('../src/lib/current.ts').PlayoffPicture} */
 export function validatePlayoffPicture(value, team = TEAM) {

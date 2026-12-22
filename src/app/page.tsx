@@ -8,8 +8,10 @@ import FocusMoment from "@/components/FocusMoment";
 import FootballLiveCard, { footballOpponent, showFootballMoment } from "@/components/football-live-card";
 import Link from "@/components/IntentLink";
 import LivePlays from "@/components/LivePlays";
+import DraftMoment from "@/components/DraftMoment";
 import { TeamLeadersMoment, TeamNewsMoment } from "@/components/TeamMoments";
 import { selectLead } from "@/lib/current";
+import { draftLine, draftView } from "@/lib/draft-picks";
 import { buildFocus } from "@/lib/focus";
 import { homePlay } from "@/lib/home-play";
 import { homeGameRecap } from "@/lib/home-game-recap";
@@ -19,6 +21,7 @@ import { loadCoverage } from "@/lib/load-coverage";
 import { loadAnalytics, loadCurrent, loadCurve, loadGames } from "@/lib/load-games";
 import { loadMediaCollection, scheduleStaleMediaRecovery } from "@/lib/load-media";
 import { loadFootballLive } from "@/lib/load-football";
+import { loadHeldFirsts } from "@/lib/load-trades";
 import { editionClock } from "@/lib/live-plays";
 import { pageMetadata } from "@/lib/site";
 import { buildTeamFocus } from "@/lib/team-focus";
@@ -68,6 +71,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
       }
     }
   }
+  const draft = snapshot?.draft ? draftView(snapshot, await loadHeldFirsts(snapshot.draft.season)) : null;
   const team = buildTeamFocus(coverage, snapshot?.season ?? null);
 
   const candidate = live && showFootballMoment(live, data.last?.id) && (!snapshot || live.featured?.season === snapshot.season) ? live.featured : null;
@@ -87,6 +91,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     data.season ? "season" : null,
     data.division ? "division" : null,
     data.playoffs ? "playoffs" : null,
+    draft ? "draft" : null,
     team.stats.leaders.length ? "leaders" : null,
     team.news.lead ? "headlines" : null,
     data.media ? "media" : null,
@@ -105,6 +110,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     </FocusMoment>,
   } : undefined;
 
+  const draftMoment = draft ? { title: "Draft order", answer: draftLine(draft).answer, content: <DraftMoment view={draft} first={firstId === "draft"} /> } : undefined;
+
   const leadersMoment = team.stats.leaders.length ? {
     title: "Leaders",
     answer: team.stats.names,
@@ -122,6 +129,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   return <LiveLayout>
     <LegacyNavigation latestReport={latestReport} />
     <FocusHome data={data} renderedAt={requestMinute()} firstId={firstId} showNext={showNext} livePlacement={livePlacement}
-      seasonWeek={seasonWeek} liveMoment={liveMoment} leadersMoment={leadersMoment} newsMoment={newsMoment} className={focusFonts} />
+      seasonWeek={seasonWeek} liveMoment={liveMoment} draftMoment={draftMoment} leadersMoment={leadersMoment} newsMoment={newsMoment} className={focusFonts} />
   </LiveLayout>;
 }

@@ -1,7 +1,8 @@
 import { SCHEDULE_SOURCE, pbpSource, parseLeagueSchedule, jetsSchedule, inferSeason, currentManifest } from './data-refresh.mjs';
 import { NEWS_SOURCE, rosterSource, playerStatsSource, refreshCoverage, validateCoverage } from './coverage.mjs';
 import { refreshLiveFootball, validateLiveFootball } from './football-live.mjs';
-import { refreshPlayoffPicture, validatePlayoffPicture } from './playoff-picture.mjs';
+import { refreshSeeds, retainSeeds, validatePlayoffPicture } from './playoff-picture.mjs';
+import { validateDraftOrder } from './draft-order.mjs';
 import { failureReason } from '../src/lib/cron-diagnostics.mjs';
 
 export const FOOTBALL_COVERAGE_INTERVALS = { news: 300_000, roster: 900_000, stats: 300_000 };
@@ -56,6 +57,7 @@ export function validateFootballEdition(edition) {
     || current.analysisCheck.checkedAt !== null && (!instant(current.analysisCheck.checkedAt) || Date.parse(current.analysisCheck.checkedAt) > Date.parse(current.analysisCheck.attemptedAt))
     || (current.analysisCheck.status === 'unavailable') !== (current.analysisCheck.checkedAt === null))) fail();
   if (current.playoffs !== undefined) validatePlayoffPicture(current.playoffs);
+  if (current.draft !== undefined) validateDraftOrder(current.draft);
   const check = edition.scheduleCheck;
   if (!check || check.source !== SCHEDULE_SOURCE || !['ready', 'retained', 'unavailable'].includes(check.status) || !instant(check.attemptedAt)
     || (check.checkedAt !== null && (!instant(check.checkedAt) || Date.parse(check.checkedAt) > Date.parse(check.attemptedAt)))
@@ -151,13 +153,11 @@ export async function refreshFootball({ previous = null, now = new Date(), fetch
   }
   if (previousCurrent?.analysisCheck) current.analysisCheck = previousCurrent.analysisCheck;
   if (!league && previousCurrent?.standings) current.standings = previousCurrent.standings;
-  const priorPlayoffs = previousCurrent?.playoffs ?? null;
-  const playoffs = !league ? priorPlayoffs : await refreshPlayoffPicture({ league, season, previous: priorPlayoffs, now, onError, load: async (url) => {
+  Object.assign(current, !league ? retainSeeds(previousCurrent) : await refreshSeeds({ league, season, previous: previousCurrent, now, onError, load: async (url) => {
     const response = await fetcher(url, { signal: AbortSignal.timeout(20_000) });
     if (!response.ok) throw new Error(`Standings HTTP ${response.status}`);
     return response.text();
-  } });
-  if (playoffs) current.playoffs = playoffs;
+  } }));
   current.checkedAt = new Date(Math.max(scheduleCheck.checkedAt ? Date.parse(scheduleCheck.checkedAt) : 0, live.checkedAt ? Date.parse(live.checkedAt) : 0,
     previousCurrent ? Date.parse(previousCurrent.checkedAt) : 0)).toISOString();
   const coverage = await coverageAt({ season, schedule: combined, previous: previous?.coverage ?? null, now, fetcher, onError });

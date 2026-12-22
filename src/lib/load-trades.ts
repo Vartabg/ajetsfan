@@ -2,6 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { TradeLedger } from "./draft-trades";
+import { heldFirsts } from "./draft-picks";
 
 export async function loadTradeLedger(): Promise<TradeLedger | null> {
   try {
@@ -13,4 +14,11 @@ export async function loadTradeLedger(): Promise<TradeLedger | null> {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
   }
+}
+
+const held = new Map<number, Promise<string[][] | null>>();
+/** The ledger only changes with a deployment, so each server works this out once. A missing ledger hides the picks. */
+export function loadHeldFirsts(season: number): Promise<string[][] | null> {
+  if (!held.has(season)) held.set(season, loadTradeLedger().then((ledger) => heldFirsts(ledger, season)).catch(() => null));
+  return held.get(season)!;
 }

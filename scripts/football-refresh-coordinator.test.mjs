@@ -167,7 +167,7 @@ test('storage and publisher failures emit safe diagnostics without original cred
   }
 });
 
-test('the latest confirmed playoff picture survives whichever edition is newer', () => {
+test('the latest confirmed playoff picture and draft order survive whichever edition is newer', () => {
   const teams = [['BUF', 'East'], ['DEN', 'West'], ['JAX', 'South'], ['CIN', 'North'], ['KC', 'West'], ['PIT', 'North'], ['NE', 'East'], ['CLE', 'North'],
     ['HOU', 'South'], ['LV', 'West'], ['NYJ', 'East'], ['BAL', 'North'], ['IND', 'South'], ['TEN', 'South'], ['LAC', 'West'], ['MIA', 'East']]
     .map(([team, division], index) => ({ team, division: `AFC ${division}`, seed: index < 7 ? index + 1 : null, wins: 9, losses: 5, ties: 0, left: 3 }));
@@ -176,6 +176,10 @@ test('the latest confirmed playoff picture survives whichever edition is newer',
   assert.equal(selectLatestFootballEdition(withPicture(oldTime, oldTime), edition(freshTime)).current.playoffs.checkedAt, oldTime);
   assert.equal(selectLatestFootballEdition(withPicture(freshTime, oldTime), withPicture(oldTime, freshTime)).current.playoffs.checkedAt, freshTime);
   assert.equal('playoffs' in selectLatestFootballEdition(edition(freshTime), edition(oldTime)).current, false);
+  const order = { season: 2027, checkedAt: oldTime, final: false, teams: Array.from({ length: 18 }, (_, index) => ({ team: `T${String.fromCharCode(65 + index)}`, wins: 1, losses: 13, ties: 0, schedule: 0.5, pick: index + 1, through: index + 1 })) };
+  const withOrder = edition(oldTime); withOrder.current.draft = order;
+  assert.deepEqual(selectLatestFootballEdition(withOrder, withPicture(freshTime, freshTime)).current.draft, order);
+  assert.throws(() => selectLatestFootballEdition(edition(oldTime), { ...withOrder, current: { ...withOrder.current, draft: { ...order, teams: [] } } }), /invalid snapshot/);
   const broken = withPicture(freshTime, freshTime); broken.current.playoffs = { ...broken.current.playoffs, teams: teams.slice(1) };
   assert.throws(() => selectLatestFootballEdition(edition(oldTime), broken), /invalid snapshot/);
 });
