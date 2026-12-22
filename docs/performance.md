@@ -133,3 +133,13 @@ an 18 KiB HTML / 200 KiB initial JavaScript budget. Its nine-clip archive and
 fresh podcast selection measure 10.3 / 195.2 KiB. Players remain
 deferred. Neither source expansion nor smaller visual typography adds a new
 publisher SDK to the initial page.
+
+## Playoff picture — December 22, 2026
+
+From the Jets' eighth final, the front page names the seven teams holding an AFC
+playoff spot. The first version drew all 16 teams with a toggle and measured
+14.7 KiB HTML, over the 14 KiB budget, so the full table moved to `/game-day`.
+What stays costs 0.5 KiB and measures 13.9 KiB. The `/` HTML budget moves from
+14 to 14.5 KiB because data publication enforces the same limit: 0.1 KiB of room
+would let an ordinary headline or result block a data update. Initial JavaScript
+measures 201.1 KiB against the unchanged 203 KiB budget.

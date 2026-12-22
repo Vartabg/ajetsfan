@@ -1,4 +1,4 @@
-import { completedGames, divisionPicture, gamesBehind, nextScheduledGame, selectLead, type CurrentSnapshot } from "./current";
+import { completedGames, divisionPicture, gamesBehind, nextScheduledGame, recordLabel, selectLead, type CurrentSnapshot } from "./current";
 import type { SeasonAnalytics } from "./analytics";
 import { previewQuestions, unitHeading, unitAnchor } from "./football-preview";
 import { clockLabel, type Game, type KeyPlay } from "./games";
@@ -18,6 +18,10 @@ export type FocusPoint = [wp: number, quarter: number];
 export type FocusTurningPoint = { index: number; description: string; clock: string; change: string; href: string; snap?: { href: string; label: string } };
 export type WeekState = "win" | "loss" | "tie" | "next" | "upcoming" | "bye";
 
+/** Where the Jets stand for a playoff spot, and the seven teams holding one. */
+export type PlayoffRace = { seed: number | null; eliminated: boolean; back: number; left: number; over: boolean; counted: boolean; record: string;
+  spots: { team: string; place: string; record: string }[] };
+
 export type FocusData = {
   checkedAt: string | null;
   last: {
@@ -29,6 +33,7 @@ export type FocusData = {
   next: { id: string; week: number; postseason: boolean; opponent: string; place: string; home: boolean; date: string; kickoff: string | null; overdue: boolean; matchup: { href: string; label: string } | null } | null;
   season: { year: number; wins: number; losses: number; ties: number; byeWeek: number | null; weeks: { week: number; opponent: string | null; home: boolean | null; state: WeekState; score: string | null; date?: string }[] } | null;
   division: { name: string; place: number; back: number; leader: string; tiedAtTop: number; teams: { team: string; place: string; wins: number; losses: number; ties: number; games: number; pointsFor: number; pointsAgainst: number; us: boolean }[] } | null;
+  playoffs: PlayoffRace | null;
   media: { id: string; title: string; outlet: string; publishedAt: string | null; item: MediaItem } | null;
 };
 
@@ -84,6 +89,18 @@ function focusTurningPoint(points: CurvePoint[], keyPlay: KeyPlay, href: string)
   return { index, description: keyPlay.desc, clock: clockLabel(point.q, secondsLeft), change, href: `${href}#play` };
 }
 
+/** Seeds that have gone unconfirmed for two days would mislead more than they help. */
+export function playoffRace(snapshot: CurrentSnapshot | null): PlayoffRace | null {
+  const picture = snapshot?.playoffs;
+  const self = picture?.teams.find((row) => row.team === "NYJ");
+  const last = picture?.teams.findLast((row) => row.seed !== null);
+  if (!snapshot || !picture || !self || !last || Date.parse(snapshot.checkedAt) - Date.parse(picture.checkedAt) > 2 * 86_400_000) return null;
+  const { wins, losses, ties } = seasonWeeks(snapshot)!;
+  return { seed: self.seed, eliminated: picture.eliminated, back: gamesBehind(last, self), left: self.left, over: picture.teams.every((row) => row.left === 0),
+    counted: wins === self.wins && losses === self.losses && ties === self.ties, record: recordLabel(self),
+    spots: picture.teams.filter((row) => row.seed !== null).map((row) => ({ team: row.team, place: placeName(row.team), record: recordLabel(row) })) };
+}
+
 export function buildFocus({ games, snapshot, curve, media, analytics = null }: { games: Game[]; snapshot: CurrentSnapshot | null; curve: CurvePoint[]; media: MediaCollection; analytics?: SeasonAnalytics | null }): FocusData {
   const lead = selectLead(games, snapshot);
   const result = lead.kind === "current" ? lead.result : null;
@@ -130,5 +147,5 @@ export function buildFocus({ games, snapshot, curve, media, analytics = null }: 
   const featured = selectHomeMedia(media.items, snapshot?.season);
   const mediaMoment = featured ? { id: featured.id, title: featured.title, outlet: outletName.get(featured.outletId) ?? featured.author, publishedAt: featured.publishedAt, item: compactMediaItem(featured) } : null;
 
-  return { checkedAt: snapshot?.checkedAt ?? null, last, next, season, division, media: mediaMoment };
+  return { checkedAt: snapshot?.checkedAt ?? null, last, next, season, division, playoffs: playoffRace(snapshot), media: mediaMoment };
 }

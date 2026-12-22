@@ -35,6 +35,16 @@ export type StandingsRow = {
 /** Rows arrive in display order: win percentage, division win percentage, point differential, team code. */
 export type DivisionStandings = { division: string; teams: StandingsRow[] };
 
+/** One conference in seed order. Teams outside the seven seeds follow by win percentage. */
+export type PlayoffPicture = {
+  conference: "AFC";
+  /** When every record last agreed with the confirmed results. */
+  checkedAt: string;
+  /** Proven from the remaining schedule: no combination of results reaches a playoff spot. */
+  eliminated: boolean;
+  teams: { team: string; division: string; seed: number | null; wins: number; losses: number; ties: number; left: number }[];
+};
+
 export type CurrentSnapshot = {
   schemaVersion: 1;
   season: number;
@@ -51,6 +61,8 @@ export type CurrentSnapshot = {
   schedule: ScheduledGame[];
   /** Published by the refresher from the league schedule; absent in older snapshots. */
   standings?: DivisionStandings;
+  /** Published from midseason. */
+  playoffs?: PlayoffPicture;
 };
 
 export type ResultGame = Pick<Game,
@@ -161,7 +173,7 @@ export function recordLabel(row: Pick<StandingsRow, "wins" | "losses" | "ties">,
 }
 
 /** Games behind a leader by the half-game convention; ties do not count. */
-export function gamesBehind(leader: StandingsRow, row: StandingsRow): number {
+export function gamesBehind(leader: Pick<StandingsRow, "wins" | "losses">, row: Pick<StandingsRow, "wins" | "losses">): number {
   return ((leader.wins - row.wins) + (row.losses - leader.losses)) / 2;
 }
 

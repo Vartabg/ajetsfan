@@ -13,7 +13,7 @@ import SeasonTrend from "@/components/SeasonTrend";
 import SundayBriefing from "@/components/SundayBriefing";
 import shared from "@/components/Focus.module.css";
 import { completedGames, currentSeasonSummary, divisionPicture, formatCheckedAt, formatDate, nextScheduledGame, recordLabel } from "@/lib/current";
-import { placeName, seasonWeeks } from "@/lib/focus";
+import { placeName, playoffRace, seasonWeeks } from "@/lib/focus";
 import { halfGames, ORDINAL, on, record } from "@/lib/focus-format";
 import { loadAnalytics, loadCurrent, loadGames } from "@/lib/load-games";
 import { loadLeagueHistory } from "@/lib/load-league-history";
@@ -21,6 +21,7 @@ import { loadFootballLive } from "@/lib/load-football";
 import { loadDrivesSeason } from "@/lib/load-drives";
 import { confirmedDriveGame } from "@/lib/drive-game-page.mjs";
 import { editionClock } from "@/lib/live-plays";
+import { playoffLine } from "@/lib/playoff-line";
 import { publishedGames } from "@/lib/published-pages";
 import { pageMetadata } from "@/lib/site";
 import { teamIdentity } from "@/lib/teams";
@@ -38,6 +39,10 @@ export default async function GameDayPage() {
   const liveGame = live && showFootballMoment(live, summary.finals.at(-1)?.id) ? live.featured : null;
   const standings = snapshot?.standings ?? null;
   const picture = divisionPicture(standings);
+  const race = playoffRace(snapshot);
+  const raceLine = race ? playoffLine(race) : null;
+  const playoffTeams = race ? snapshot?.playoffs?.teams ?? [] : [];
+  const raceTies = playoffTeams.some((row) => row.ties > 0);
   const showTies = !!standings?.teams.some((row) => row.ties > 0);
   const showDivisionTies = !!standings?.teams.some((row) => row.divisionTies > 0);
   const reports = new Set(publishedGames(games, snapshot).map((game) => game.id));
@@ -60,6 +65,7 @@ export default async function GameDayPage() {
     next && snapshot ? { id: "briefing", title: "The matchup", answer: "Unit by unit" } : null,
     snapshot ? { id: "ticket", title: "Your call", answer: "Call the score" } : null,
     snapshot ? { id: "standings", title: standings?.division ?? "Standings", answer: picture ? (place === 1 ? (picture.atTop > 1 ? "Tied for first" : "First") : `${ORDINAL[place - 1] ?? place}, ${halfGames(picture.back)} back`) : "Pending" } : null,
+    raceLine ? { id: "playoffs", title: "Playoff picture", answer: raceLine.answer } : null,
     snapshot ? { id: "season", title: `${snapshot.season} season`, answer: record(summary.wins, summary.losses, summary.ties) } : null,
     playOut ? { id: "play-out", title: "Play it out", answer: `Pick the last ${toPlay}` } : null,
     analytics ? { id: "league", title: "League context", answer: "Where the Jets sit" } : null,
@@ -97,6 +103,18 @@ export default async function GameDayPage() {
         </table></div>
         <p className={shared.caption}>Ordered by win percentage, then division record, then point differential; the NFL’s full tiebreaking procedure is not applied. Source: the nflverse schedule record.</p>
       </div> : <p className={shared.caption} data-standings-pending>Division standings publish with the next results check.</p>}
+    </FocusMoment> : null}
+
+    {race && raceLine && snapshot?.playoffs ? <FocusMoment id="playoffs" label="AFC playoff picture" heading={<>{raceLine.lead} <em>{raceLine.rest}</em></>}>
+      <div className={styles.standings} data-playoffs>
+        <div className={styles.standingsHead}><h3>AFC</h3><span>Regular season · checked {formatCheckedAt(snapshot.playoffs.checkedAt)}</span></div>
+        <div className={styles.standingsScroll}><table>
+          <thead><tr><th scope="col">Team</th><th scope="col">Seed</th><th scope="col">Record</th><th scope="col">Left</th></tr></thead>
+          <tbody>{playoffTeams.map((row, index) => <tr key={row.team} data-cut={row.seed === null && playoffTeams[index - 1]?.seed !== null || undefined} className={row.team === "NYJ" ? styles.us : undefined}>
+            <th scope="row">{teamIdentity(row.team)?.nickname ?? row.team}</th><td>{row.seed ?? "–"}</td><td>{recordLabel(row, raceTies)}</td><td>{row.left}</td></tr>)}</tbody>
+        </table></div>
+        <p className={shared.caption}>The top seven get in, with the four division winners seeded first. Seeds use the NFL’s tiebreakers; teams below the line are in order of win percentage.{race.counted ? "" : " The Jets’ latest result isn’t counted yet."} Source: <a href="https://github.com/nflverse/nfldata/blob/master/data/standings.csv">nflverse standings</a>.</p>
+      </div>
     </FocusMoment> : null}
 
     {snapshot ? <FocusMoment id="season" label={`${snapshot.season} season`} heading={<>{record(summary.wins, summary.losses, summary.ties)} <em>{played ? `after ${played} game${played === 1 ? "" : "s"}.` : "before the opener."}</em></>}

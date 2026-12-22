@@ -4,6 +4,7 @@ import { refreshFootball, validateFootballEdition, footballActiveWindow } from '
 import { SCHEDULE_SOURCE, pbpSource } from './data-refresh.mjs';
 import { footballScheduleSource } from './football-live.mjs';
 import { NEWS_SOURCE, rosterSource, playerStatsSource } from './coverage.mjs';
+import { STANDINGS_SOURCE } from './playoff-picture.mjs';
 
 const gameId = '2026_06_NYJ_NE', kickoff = '2026-10-18T17:00:00.000Z';
 const checked = '2026-10-18T17:00:00.000Z', now = new Date('2026-10-18T17:01:00.000Z');
@@ -186,4 +187,38 @@ test('each failed football source names itself and its cause with fixed codes, a
   const quiet = [];
   await refresh(edition(), { onError: (_message, detail) => quiet.push(detail) });
   assert.deepEqual(quiet, []);
+});
+
+test('the publisher attaches confirmed playoff seeds and keeps them while a source lags', async () => {
+  const december = new Date('2026-12-08T15:00:00.000Z'), at = december.toISOString();
+  const jets = Array.from({ length: 9 }, (_, index) => index + 1).map((week) => week === 5 ? bakedCurrent.schedule[0]
+    : { ...scheduled, id: week === 6 ? gameId : `2026_${String(week).padStart(2, '0')}_NYJ_DAL`, week, date: `2026-11-${String(week + 10)}`, kickoff: null,
+      opponent: week === 6 ? scheduled.opponent : 'DAL', opponentDisplay: week === 6 ? scheduled.opponentDisplay : 'DAL', atHome: false, status: 'final', jetsScore: 10, oppScore: 20, outcome: 'loss' });
+  const order = [['BUF', 'East'], ['DEN', 'West'], ['JAX', 'South'], ['CIN', 'North'], ['KC', 'West'], ['PIT', 'North'], ['NE', 'East'], ['CLE', 'North'],
+    ['HOU', 'South'], ['LV', 'West'], ['NYJ', 'East'], ['BAL', 'North'], ['IND', 'South'], ['TEN', 'South'], ['LAC', 'West'], ['MIA', 'East']];
+  // New England's one game is the final against the Jets, Cleveland also lost to them, and every other club beat Dallas once.
+  const league = [csv(jets), ...order.filter(([team]) => !['NYJ', 'NE'].includes(team)).map(([team], index) =>
+    `2026_${String(index + 1).padStart(2, '0')}_DAL_${team},2026,REG,${index + 1},2026-11-01,13:00,DAL,3,${team},30`)].join('\n');
+  const seeds = (wins = 1) => ['season,conf,division,team,wins,losses,ties,seed', ...order.map(([team, division], index) =>
+    `2026,AFC,AFC ${division},${team},${wins},${{ NYJ: 8, CLE: 1 }[team] ?? 0},0,${index < 7 ? index + 1 : ''}`)].join('\n');
+  const previous = edition('2026-12-08T14:00:00.000Z'), requests = [];
+  const run = (prior, { standings = () => new Response(seeds()), schedule = league, now: instant = december } = {}) => refreshFootball({ previous: prior, now: instant,
+    refreshLive: async ({ now }) => live(now.toISOString(), 'final', [10, 20]),
+    fetcher: async (url) => { requests.push(url); return url === SCHEDULE_SOURCE ? new Response(schedule) : url === STANDINGS_SOURCE ? standings() : new Response('', { status: 503 }); } });
+
+  const first = await run(previous);
+  assert.equal(first.current.playoffs.checkedAt, at);
+  assert.deepEqual(first.current.playoffs.teams.slice(0, 7).map((row) => row.team), order.slice(0, 7).map(([team]) => team));
+  assert.equal(validateFootballEdition(first), first);
+
+  const later = new Date(december.getTime() + 600_000);
+  for (const standings of [() => new Response(seeds(2)), () => new Response('', { status: 503 }), () => { throw new Error('offline'); }]) {
+    const kept = await run(first, { standings, now: later });
+    assert.equal(kept.scheduleCheck.checkedAt, later.toISOString(), 'a seed failure never holds back results');
+    assert.deepEqual(kept.current.playoffs, first.current.playoffs);
+  }
+  requests.length = 0;
+  const between = await run(first, { now: new Date(december.getTime() + 60_000) });
+  assert.equal(requests.includes(STANDINGS_SOURCE), false, 'seeds are read only beside a new schedule');
+  assert.deepEqual(between.current.playoffs, first.current.playoffs);
 });

@@ -50,6 +50,8 @@ export function selectLatestFootballEdition(baked, stored = null) {
       if (analysis.analysisCheck) current.analysisCheck = analysis.analysisCheck;
     }
   }
+  const playoffs = [baked.current.playoffs, stored.current.playoffs].filter(Boolean).sort((left, right) => stamp(right.checkedAt) - stamp(left.checkedAt))[0];
+  if (playoffs) current.playoffs = playoffs;
   coverage.stats = { ...coverage.stats, pendingGameIds: current.schedule.filter((game) => game.status === 'final' && game.seasonType === 'REG'
     && !coverage.stats.analyzedGameIds.includes(game.id)).map((game) => game.id) };
   current.checkedAt = new Date(Math.max(Date.parse(current.checkedAt), stamp(scheduleCheck.checkedAt), stamp(live?.checkedAt))).toISOString();

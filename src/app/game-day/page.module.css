@@ -9,6 +9,7 @@
 .standings thead th { font: 500 12px/1.3 var(--data); color: var(--quiet); }
 .standings tbody th, .standings thead th:first-child { text-align: left; }
 .standings abbr { text-decoration: none; }
+.standings tr[data-cut] > * { border-top: 2px dashed var(--quiet); }
 .standings .us { background: var(--raise); }
 .standings .us th { color: var(--green); font-weight: 700; }
 @media (max-width: 440px) { .standings table { font-size: 14px; } .standings th, .standings td { padding: 10px 5px; } }
