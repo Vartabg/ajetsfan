@@ -12,7 +12,7 @@ const points = JSON.parse(readFileSync(`public/data/curves/${example.id}.json`, 
 const snapshot = JSON.parse(readFileSync("public/data/current.json", "utf8")) as CurrentSnapshot;
 
 test("selected play separates pre-play probability from Jets-oriented probability change", async ({ page }) => {
-  await page.goto(gameHref(example.id, "heartbreak"));
+  await page.goto(`${gameHref(example.id)}#game-case-heading`);
   const readout = page.getByRole("status", { name: "Selected play", exact: true });
   await expect(readout).toContainText("Before this play:");
   const key = keyPlayIndex(points, example.keyPlay);
@@ -28,7 +28,7 @@ test("probability changes keep a valid zero distinct from an unavailable observa
     { q: 4, t: 500, wp: .352, d: 0, desc: "No change", type: "run" },
     { q: 4, t: 0, wp: .352, d: null, desc: "Missing estimate", type: "run" },
   ] }));
-  await page.goto(gameHref(example.id, "heartbreak"));
+  await page.goto(`${gameHref(example.id)}#game-case-heading`);
   const slider = page.getByRole("slider", { name: "Play sequence", exact: true });
   const readout = page.getByRole("status", { name: "Selected play", exact: true });
   await expect(slider).toBeVisible();
@@ -63,7 +63,7 @@ test("season margins reconcile confirmed scores and leave space for enlarged lab
     });
     expect(separation).toBeGreaterThanOrEqual(0);
     const analysis = column.getByRole("link");
-    if (await analysis.count()) await expect(analysis).toHaveAttribute("href", gameHref(game.id, game.outcome === "win" ? "miracle" : "heartbreak"));
+    if (await analysis.count()) await expect(analysis).toHaveAttribute("href", gameHref(game.id));
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 });

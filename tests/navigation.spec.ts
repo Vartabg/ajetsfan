@@ -164,9 +164,9 @@ test("site navigation updates the current section after route changes and browse
   await navigation.locator('a[href="/team"]').click();
   await expect(page).toHaveURL(/\/team$/);
   await expectCurrentSection(page, "/team");
-  await navigation.locator('a[href="/morgue"]').click();
-  await expect(page).toHaveURL(/\/morgue$/);
-  await expectCurrentSection(page, "/morgue");
+  await navigation.locator('a[href="/puzzle"]').click();
+  await expect(page).toHaveURL(/\/puzzle$/);
+  await expectCurrentSection(page, "/puzzle");
   await page.goBack();
   await expect(page).toHaveURL(/\/team$/);
   await expectCurrentSection(page, "/team");

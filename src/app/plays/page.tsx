@@ -17,7 +17,7 @@ export default async function PlaysPage({ searchParams }: { searchParams: Promis
   const unavailable = published.filter(game => game.season <= 2025).length - games.length;
   const threshold = oneOf(params.below, ["1", "5", "10"], "1");
   const result = lateGameMatches(games, Number(threshold));
-  return <FocusShell page="plays" name="Two-minute comebacks" section="/discover" checkedAt={null} entries={[{ id: "two-minutes", title: "Two minutes left", answer: "Below " + threshold + "%" }]}>
+  return <FocusShell page="plays" name="Two-minute comebacks" section="/find" checkedAt={null} entries={[{ id: "two-minutes", title: "Two minutes left", answer: "Below " + threshold + "%" }]}>
     <FocusMoment id="two-minutes" first label="Jets history · 1999–2025 seasons" heading="Have the Jets ever won from here?">
       <p className={shared.caption}>Find games where the Jets’ estimated chance of winning fell below your cutoff before a run or pass in the final two minutes of regulation.</p>
       <nav className={styles.choices} aria-label="Jets win probability cutoff">{["1", "5", "10"].map(value =>
@@ -25,7 +25,7 @@ export default async function PlaysPage({ searchParams }: { searchParams: Promis
       {games.length > 0
         ? <SnapMatches selection={matchPage(result, params)} path="/plays" filters={{ below: threshold }} unavailable={unavailable} retrospective />
         : <p className={shared.caption}>The historical play files are currently unavailable.</p>}
-      <Link prefetch={false} href="/replay" className={shared.go}>Browse game replays</Link>
+      <Link prefetch={false} href="/find?scores=hide" className={shared.go}>Browse game replays</Link>
       <p className={shared.note}>Either team may have the ball. Each link opens that game’s lowest qualifying pre-play estimate. Wins are listed first, then losses. Estimates come from nflverse play-by-play.</p>
     </FocusMoment>
   </FocusShell>;

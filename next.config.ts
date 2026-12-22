@@ -50,8 +50,6 @@ const nextConfig: NextConfig = {
     "/*": ["./public/data/*.json", "./public/data/drives/*.json"],
     // Player pages read every season's player file (readdir), which tracing cannot follow on its own.
     "/players/*": ["./public/data/players/*.json"],
-    // Match the directory itself. The two Film Room stories also contain a /replay segment.
-    "/replay!(/**)": ["./public/data/snaps/*.json.gz"],
     "/replay/\\[game\\]{,/frames,/read,/recorded/*}": ["./public/data/snaps/*.json.gz", "./public/data/participation/*.json.gz"],
     "/team/stats": ["./public/data/snaps/*.json.gz"],
     "/replay/studies/\\[study\\]": ["./public/data/snaps/*.json.gz", "./public/data/participation/*.json.gz"],
@@ -69,7 +67,7 @@ const nextConfig: NextConfig = {
   // The generic football snapshot fallback also traces subdirectories. Only routes
   // that actually open a snap season need the compressed play-by-play archive.
   outputFileTracingExcludes: {
-    "/{api,discover,game-day,history,how-made,legends,media,morgue,players,puzzle,seasons}{,/**}": ["./public/data/snaps/*.json.gz"],
+    "/{api,game-day,history,how-made,legends,media,players,puzzle,seasons}{,/**}": ["./public/data/snaps/*.json.gz"],
     "/film-room": ["./public/data/snaps/*.json.gz", "./public/data/participation/*.json.gz"],
     "/film-room/replay/wilson-cleveland": ["./public/data/snaps/*.json.gz", "./public/data/participation/*.json.gz"],
     "/film-room/replay/davis-cleveland": ["./public/data/{snaps,participation}/{19*,20[013-9]*,202[013-9]}.json.gz", "./public/data/players/*.json"],

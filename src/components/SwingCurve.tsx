@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type Ref } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { Board, Game } from "@/lib/games";
 import { clockLabel, pct } from "@/lib/games";
-import { formatDate } from "@/lib/current";
 import { keyPlayIndex } from "@/lib/curve";
 import { wpaLabel } from "@/lib/analytics-context";
-import { gameEvidenceSummary, keyPlayEvidenceLabel } from "@/lib/morgue";
 import styles from "./SwingCurve.module.css";
 
 type Point = { playId?: number; q: number; t: number | null; wp: number; d: number | null; desc: string | null; type: string | null };
@@ -16,11 +14,11 @@ const R = 16;
 const T = 18;
 const B = 46;
 
-export default function SwingCurve({ game, board, headingRef }: { game: Game; board: Board; headingRef?: Ref<HTMLHeadingElement> }) {
-  return <GameCurve key={`${game.id}-${board}`} game={game} board={board} headingRef={headingRef} />;
-}
+/** Everything the interactive chart needs from the game whose report it sits on. */
+export type CurveGame = Pick<Game, "id" | "date" | "opponentDisplay" | "swing" | "keyPlay">;
 
-function GameCurve({ game, board, headingRef }: { game: Game; board: Board; headingRef?: Ref<HTMLHeadingElement> }) {
+/** The report's win-chance chart, one play at a time. The report around it already gives the final and the featured play. */
+export default function SwingCurve({ game, board }: { game: CurveGame; board: Board }) {
   const canvas = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);
   const [points, setPoints] = useState<Point[] | null>(null);
@@ -30,7 +28,8 @@ function GameCurve({ game, board, headingRef }: { game: Game; board: Board; head
   const retryButton = useRef<HTMLButtonElement>(null);
   const playSlider = useRef<HTMLInputElement>(null);
   const emptyMessage = useRef<HTMLParagraphElement>(null);
-  const resumeFocus = useRef(false);
+  // The reader asked for this chart, so the slider takes focus once its plays arrive, unless they have moved on.
+  const resumeFocus = useRef(true);
 
   useEffect(() => {
     if (!canvas.current) return;
@@ -76,7 +75,7 @@ function GameCurve({ game, board, headingRef }: { game: Game; board: Board; head
   useEffect(() => {
     if (points === null || !resumeFocus.current) return;
     resumeFocus.current = false;
-    (playSlider.current ?? emptyMessage.current)?.focus({ preventScroll: true });
+    if (canvas.current && document.activeElement?.contains(canvas.current)) (playSlider.current ?? emptyMessage.current)?.focus({ preventScroll: true });
   }, [points]);
 
   function retryCurve() {
@@ -95,19 +94,8 @@ function GameCurve({ game, board, headingRef }: { game: Game; board: Board; head
 
   return (
     <figure className={styles.card} aria-label={`Game analysis: ${game.date} ${game.opponentDisplay}`}>
-      <figcaption className={styles.head}>
-        <div className={styles.identity}><p className={styles.eyebrow}>{board === "heartbreak" ? "Heartbreak" : "Miracle"} · {game.season} season</p><h2 id="game-case-heading" ref={headingRef} tabIndex={-1} className={styles.matchup}>Jets {game.atHome ? "vs" : "at"} {game.opponentDisplay}</h2><p className={styles.evidenceSummary}>{gameEvidenceSummary(game)}</p><p className={styles.sub}><time dateTime={game.date}>{formatDate(game.date)}</time> · Week {game.week}{game.seasonType !== "REG" ? " · playoffs" : ""}</p></div>
-        <div className={styles.scoreBlock}>
-          <div className={styles.scoreboard}><div><span>Jets</span><strong>{game.jetsScore}</strong></div><span className={styles.scoreDash} aria-hidden="true">–</span><div><span>{game.opponentDisplay}</span><strong>{game.oppScore}</strong></div></div>
-          <p className={styles.final}>Final · {game.outcome === "win" ? "Jets win" : game.outcome === "loss" ? "Jets loss" : "Tie"}{game.wentToOt ? " · OT" : ""}</p>
-        </div>
-      </figcaption>
-
-      <div className={styles.context}><strong>{pct(game.swing)}</strong><span>{board === "heartbreak" ? "Peak" : "Lowest"} model-estimated Jets win probability after halftime, including overtime.</span></div>
-
       <div className={styles.tape}>
       <div className={styles.plot}>
-        <h3 className={styles.plotTitle}>The probability path.</h3><p className={styles.plotSub}>Model-estimated Jets win probability before each recorded play.</p>
         <div ref={canvas} className={styles.canvas}>
           {error || points === null ? <div className={styles.state}>
             <p role="status">{error ? <>Couldn&apos;t load this game&apos;s probability curve.</> : "Loading game curve…"}</p>
@@ -136,8 +124,6 @@ function GameCurve({ game, board, headingRef }: { game: Game; board: Board; head
         <output id={readoutId} className={styles.readout} aria-live="polite" aria-label="Selected play"><span><span>Before this play:</span> <strong>{pct(selected.wp)}</strong> Jets win probability <b>{clockLabel(selected.q, selected.t)}</b></span><span className={styles.change}>Change on this play: <strong>{wpaLabel(selected.d)}</strong></span><span className={styles.description}>{selected.desc || "Play description unavailable."}</span></output>
       </div> : null}
       </div>
-
-      {game.keyPlay.wpa != null ? <div className={styles.keyNote}><span>{keyPlayEvidenceLabel(game)}</span><strong>{wpaLabel(game.keyPlay.wpa)}</strong><small>{clockLabel(game.keyPlay.qtr, game.keyPlay.secondsLeft) || "Clock unavailable"} · {geo && geo.keyIndex >= 0 ? "Key play marked above" : "Source featured play"}</small></div> : null}
     </figure>
   );
 }

@@ -22,7 +22,7 @@ export default async function DriveReadPage({ params, searchParams }: Props) {
   const game = await loadChartedSnapGame(id);
   const frame = game && buildDriveRead(game, { play, phase, series, follow });
   if (!frame) notFound();
-  return <FocusShell page="drive-read" section="/replay" name="Read the drive" checkedAt={null}
+  return <FocusShell page="drive-read" section="/find" name="Read the drive" checkedAt={null}
     entries={[{ id: "drive-reader", title: "Read the drive", answer: "Field and scoreboard" }]}>
     <DriveReader frame={frame}/>
   </FocusShell>;

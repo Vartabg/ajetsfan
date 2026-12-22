@@ -68,7 +68,7 @@ test("flagged or invalid archive scores need confirmation and never create an an
 
 test("analysis links require a matching eligible result, including its date and venue direction", () => {
   const game = analyzed();
-  expect(rivalAnalysisHref(game, [game])).toBe("/morgue?game=2026_01_NYJ_NE&board=miracle");
+  expect(rivalAnalysisHref(game, [game])).toBe("/games/2026_01_NYJ_NE");
   for (const change of [
     { date: "2026-09-14" }, { atHome: true }, { swing: null }, { swing: NaN },
     { dataSuspect: true }, { seasonType: "POST" }, { opponent: "BUF" }, { opponentDisplay: "BUF" },
@@ -115,7 +115,7 @@ test("the rendered rivalry ledger matches the archive sample and opens the inten
     const column = desk.getByRole("article", { name: entry.name, exact: true });
     await expect(column).toContainText(rivalryRecord(entry));
     await expect(column).toContainText(`${entry.count} meetings`);
-    await expect(column.getByRole("link", { name: `Browse ${entry.name} losses` })).toHaveAttribute("href", entry.archiveHref);
+    await expect(column.getByRole("link", { name: `Browse ${entry.name} games` })).toHaveAttribute("href", entry.archiveHref);
     if (entry.latest) {
       await expect(column).toContainText(`NYJ ${entry.latest.jetsScore} · ${entry.opponent} ${entry.latest.oppScore}`);
       await expect(column.locator(`time[datetime="${entry.latest.date}"]`)).toHaveCount(1);
@@ -150,7 +150,7 @@ for (const view of [{ width: 320, enlarged: false }, { width: 320, enlarged: tru
     expect(geometry.clipping).toBe(false);
     expect(geometry.overlap).toBe(false);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const link = desk.getByRole("link", { name: "Browse Buffalo losses" });
+    const link = desk.getByRole("link", { name: "Browse Buffalo games" });
     await link.focus();
     await expect(link).toBeFocused();
   });

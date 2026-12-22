@@ -8,7 +8,8 @@ import { buildVisualStory } from "./visual-story";
 import { REPLAY } from "./wilson-replay.mjs";
 
 export type GameDiscoveryResult = {
-  game: ResultGame;
+  /** An analyzed game carries its win-chance estimates. A final still awaiting analysis has its result only. */
+  game: Game | ResultGame;
   material: { href: string; label: string }[];
 };
 

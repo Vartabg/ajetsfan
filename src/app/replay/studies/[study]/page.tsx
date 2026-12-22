@@ -120,7 +120,7 @@ export default async function ReplayStudyPage({ params, searchParams }: Props) {
   const gameCount = new Set(rows.map(s => s.game.id)).size;
   const group = groups.find(g => g.id === loc.group);
   const missingRushCounts = !throws && !rows.length && !games.some(g => g.plays.some(p => p.facts?.charting?.rushers != null));
-  return <FocusShell page="replay-study" section="/replay" name={titles[study]} checkedAt={null}
+  return <FocusShell page="replay-study" section="/find" name={titles[study]} checkedAt={null}
     entries={[{ id: "comparison", title: "Compare plays", answer: throws ? "Depth and conversions" : "Sacks and first downs" },
       ...(group ? [{ id: "cutups", title: "Replay the sample", answer: group.label }] : [])]}>
     <article className={styles.page} id="comparison">
@@ -145,7 +145,7 @@ export default async function ReplayStudyPage({ params, searchParams }: Props) {
           <p>Each group uses the same down and exact yards to go. It counts charted opponent passes and sacks with a known outcome against exactly four or five Jets rushers. Rates describe these recorded plays. Personnel, opponents and coverage can differ. Charting adapted from NFL Next Gen Stats through 2022 and FTN Data from 2023. <a href="https://github.com/nflverse/nflverse-data/releases/tag/pbp_participation">Participation records</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>}
       </details>
       {group && <SampleReader study={study} group={group} loc={loc}/>}
-      <footer className={styles.footer}><Link prefetch={false} href="/team/stats">Jets team stats</Link><Link prefetch={false} href="/replay">Choose a game</Link></footer>
+      <footer className={styles.footer}><Link prefetch={false} href="/team/stats">Jets team stats</Link><Link prefetch={false} href="/find?scores=hide">Choose a game</Link></footer>
     </article>
   </FocusShell>;
 }

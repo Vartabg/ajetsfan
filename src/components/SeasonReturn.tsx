@@ -11,7 +11,7 @@ const subscribe = (notify: () => void) => {
 const snapshot = () => window.location.search;
 const serverSnapshot = () => "";
 
-export default function SeasonReturn({ year, fallback = "/morgue", fallbackLabel = "The Morgue", className, queryKey = "from" }: { year?: number; fallback?: string | null; fallbackLabel?: string; className?: string; queryKey?: "from" | "return" }) {
+export default function SeasonReturn({ year, fallback = "/find", fallbackLabel = "Find a game", className, queryKey = "from" }: { year?: number; fallback?: string | null; fallbackLabel?: string; className?: string; queryKey?: "from" | "return" }) {
   const search = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const destination = seasonReturn(new URLSearchParams(search).get(queryKey), year);
   if (!destination && !fallback) return null;

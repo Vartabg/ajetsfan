@@ -284,7 +284,7 @@ for (const view of [
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.getByRole("main")).toHaveCount(1);
     await expect(page.locator("[data-focus-page]")).toHaveCount(1);
-    await expect(page.getByRole("navigation", { name: "Site sections" }).locator('[aria-current="page"]')).toHaveAttribute("href", "/stories");
+    await expect(page.getByRole("navigation", { name: "Site sections" }).locator('[aria-current="page"]')).toHaveAttribute("href", "/history");
     if (view.step === "story") await expect(page.getByRole("button", { name: "Play story", exact: true })).toBeDisabled();
     if (view.step === "film") {
       await page.getByRole("button", { name: "Play it", exact: true }).click();

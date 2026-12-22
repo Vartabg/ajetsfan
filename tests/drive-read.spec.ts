@@ -227,8 +227,8 @@ test.describe("native drive study", () => {
   });
 });
 
-test("the directory opens the three-snap series, while regular replay and exact play keep their selected snap", async ({ page }) => {
-  await page.goto("/replay");
+test("the finder opens the three-snap series, while regular replay and exact play keep their selected snap", async ({ page }) => {
+  await page.goto("/find");
   await page.getByRole("link", { name: "Read three downs at Cleveland’s 15", exact: true }).click();
   await at(page, "4155", "snap");
   for (const [url, key] of [["/replay/" + cleveland + "?play=4177&pace=all", "4177"], ["/plays/" + cleveland + "/4199", "4199"]]) {

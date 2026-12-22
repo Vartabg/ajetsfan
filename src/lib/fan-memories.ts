@@ -1,5 +1,5 @@
 import { gameHref } from "./explorer";
-import type { Board, Game } from "./games";
+import type { Game } from "./games";
 
 type MemoryFixture = Pick<Game, "id" | "season" | "week" | "seasonType" | "date" | "opponent" | "atHome" | "jetsScore" | "oppScore" | "wentToOt"> & {
   outcome: "win" | "loss";
@@ -53,7 +53,7 @@ export function fanMemoryForGame(game: Game): FanMemory | null {
   return FAN_MEMORIES.find((memory) => matchesMemory(game, memory)) ?? null;
 }
 
-export type MemoryCase = { memory: FanMemory; game: Game; board: Board; href: string };
+export type MemoryCase = { memory: FanMemory; game: Game; href: string };
 
 export function selectFanMemories(games: Game[]): MemoryCase[] {
   return FAN_MEMORIES.flatMap((memory) => {
@@ -61,7 +61,6 @@ export function selectFanMemories(games: Game[]): MemoryCase[] {
     // A conflicting duplicate is not enough evidence to publish this case.
     const game = matches.length === 1 ? matches[0] : null;
     if (!game || !matchesMemory(game, memory)) return [];
-    const board: Board = game.outcome === "win" ? "miracle" : "heartbreak";
-    return [{ memory, game, board, href: gameHref(game.id, board) }];
+    return [{ memory, game, href: gameHref(game.id) }];
   });
 }

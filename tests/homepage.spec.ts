@@ -276,7 +276,7 @@ test("old section bookmarks open the new destination and preserve unrelated URL 
     ["miracle", "/stories/monday-night-miracle", "#journey"],
     ["people", "/history", "#people"],
     ["film", "/film-room", "#play-wilson-cleveland"],
-    ["discovery", "/discover", "#same-score"],
+    ["discovery", "/history", "#same-score"],
   ]) {
     await page.goto(`/?keep=orientation#${hash}`);
     await expect.poll(() => new URL(page.url()).pathname).toContain(target);

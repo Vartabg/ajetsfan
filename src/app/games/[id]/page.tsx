@@ -11,7 +11,6 @@ import { loadPlayerEdition, loadPublishedGames } from "@/lib/load-published-page
 import { loadGamePage } from "@/lib/load-game-page";
 import { formatDate } from "@/lib/current";
 import { clockLabel, pct } from "@/lib/games";
-import { gameHref } from "@/lib/explorer";
 import { fanMemoryForGame } from "@/lib/fan-memories";
 import { keyPlayEvidenceLabel } from "@/lib/morgue";
 import { wpaLabel } from "@/lib/analytics-context";
@@ -26,6 +25,7 @@ import DriveChart from "@/components/DriveChart";
 import EditorialPhoto from "@/components/EditorialPhoto";
 import InlineMedia from "@/components/InlineMedia";
 import FocusMoment from "@/components/FocusMoment";
+import GameTape from "@/components/GameTape";
 import FocusShell, { type FocusEntry } from "@/components/FocusShell";
 import shared from "@/components/Focus.module.css";
 import { buildVisualStory } from "@/lib/visual-story";
@@ -114,7 +114,7 @@ export default async function GamePage({ params }: Props) {
       label={`${when} · ${formatDate(game.date)}`}
       heading={<>{verb} {game.jetsScore}–{game.oppScore} <em>{game.atHome ? "vs" : "at"} {placeName(game.opponentDisplay)}{game.wentToOt ? " in overtime" : ""}.</em></>}
       actions={<>{archive && <Link href={"/replay/" + game.id} prefetch={false} className={shared.go}>Replay this game</Link>}
-        <SeasonReturn year={game.season} fallback={`/seasons/${game.season}`} fallbackLabel={`The ${game.season} season`} className={shared.go} /><Link href="/morgue#archive-filters" className={shared.go}>Find another game</Link></>}>
+        <SeasonReturn year={game.season} fallback={`/seasons/${game.season}`} fallbackLabel={`The ${game.season} season`} className={shared.go} /><Link href="/find" className={shared.go}>Find another game</Link></>}>
       <div className={shared.shape}>
         <div className={styles.score} style={rival} role="group" aria-label={`Final score: Jets ${game.jetsScore}, ${game.opponentDisplay} ${game.oppScore}`}>
           <span data-team="jets">NYJ <strong>{game.jetsScore}</strong></span>
@@ -137,12 +137,13 @@ export default async function GamePage({ params }: Props) {
       </section> : null}
     </FocusMoment>
 
-    <FocusMoment id="turn" label="Win chance · play by play" heading={<>{pct(game.swing)} <em>was {extreme}</em></>}
-      actions={<><Link className={shared.go} href={`${gameHref(game.id, board)}#game-case-heading`}>Open the interactive game tape <span aria-hidden="true">→</span></Link></>}>
-      {points.length >= 2 ? <figure className={`${shared.shape} ${styles.chart}`}>
-        <PressChart points={points} board={board} />
-        <figcaption>Model-estimated Jets win probability before each recorded play · play sequence · {points.length} usable points</figcaption>
-      </figure> : <p className={shared.caption}>A usable probability curve is unavailable in this edition.</p>}
+    <FocusMoment id="turn" label="Win chance · play by play" heading={<>{pct(game.swing)} <em>was {extreme}</em></>}>
+      {points.length >= 2 ? <GameTape board={board} game={{ id: game.id, date: game.date, opponentDisplay: game.opponentDisplay, swing: game.swing, keyPlay: game.keyPlay }}>
+        <figure className={`${shared.shape} ${styles.chart}`}>
+          <PressChart points={points} board={board} />
+          <figcaption>Model-estimated Jets win probability before each recorded play · play sequence · {points.length} usable points</figcaption>
+        </figure>
+      </GameTape> : <p className={shared.caption}>A usable probability curve is unavailable in this edition.</p>}
     </FocusMoment>
 
     {drives && jetsDrives.length ? <FocusMoment id="drives" label="Drives · where each one went"

@@ -24,7 +24,7 @@ export default function SeasonTrend({ games, analysisIds = [] }: { games: FinalG
             <div className={styles.lower}>{margin <= 0 ? <>{bar}{value}</> : null}</div>
           </div>
           <span className={styles.opponent}>{game.atHome ? "vs" : "at"} {game.opponentDisplay}</span><span className={styles.score}>NYJ {game.jetsScore}–{game.oppScore}</span><span className={styles.week}>Week {game.week}</span>
-          {analyzed.has(game.id) && game.outcome !== "tie" ? <Link className={styles.analysis} href={gameHref(game.id, game.outcome === "win" ? "miracle" : "heartbreak")} aria-label={`Inspect Week ${game.week} ${game.opponentDisplay} game analysis`}>Inspect game <span aria-hidden="true">→</span></Link> : <span className={styles.week}>Score confirmed</span>}
+          {analyzed.has(game.id) && game.outcome !== "tie" ? <Link className={styles.analysis} href={gameHref(game.id)} aria-label={`Inspect Week ${game.week} ${game.opponentDisplay} game analysis`}>Inspect game <span aria-hidden="true">→</span></Link> : <span className={styles.week}>Score confirmed</span>}
         </li>;
       })}</ol>
     </div>

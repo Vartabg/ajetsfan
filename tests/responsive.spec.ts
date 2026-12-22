@@ -1,21 +1,18 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { Game } from "../src/lib/games";
-import { archiveFilters, filterArchive, gameHref } from "../src/lib/explorer";
 import { gameEditorialPhoto } from "../src/lib/editorial-photos";
-import { isFocusRoute, SECTIONS } from "../src/lib/site-sections";
+import { FINDER, isFocusRoute, SECTIONS } from "../src/lib/site-sections";
 import { publishedPlayers } from "../src/lib/published-pages";
 import type { CoverageSnapshot } from "../src/lib/coverage";
 import type { CurrentSnapshot } from "../src/lib/current";
 
 const imageFixture = '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#064c32"/></svg>';
-const games = JSON.parse(readFileSync(path.join(process.cwd(), "public/data/games.json"), "utf8")) as Game[];
 const coverage = JSON.parse(readFileSync(path.join(process.cwd(), "public/data/coverage.json"), "utf8")) as CoverageSnapshot;
 const current = JSON.parse(readFileSync(path.join(process.cwd(), "public/data/current.json"), "utf8")) as CurrentSnapshot;
 const profile = publishedPlayers(coverage, current.season)[0];
 // Every section destination plus one representative of each nested-page layout.
-const routes = ["/", ...SECTIONS.map((section) => section.href), "/team/roster", "/team/stats", "/team/news",
+const routes = ["/", ...SECTIONS.map((section) => section.href), FINDER.href, "/stories", "/team/roster", "/team/stats", "/team/news",
   "/stories/monday-night-miracle", "/seasons/2010", "/seasons/2010/guide", "/games/2022_02_NYJ_CLE", ...(profile ? [`/players/${profile.id}`] : [])];
 
 test.beforeEach(async ({ page }) => {
@@ -79,28 +76,6 @@ async function checkLayout(page: Page, route: string, enlarged = false) {
   }));
   expect.soft(geometry.documentWidth, `${route}: no page-wide horizontal overflow (${geometry.outside.join(", ")})`).toBeLessThanOrEqual(geometry.viewportWidth);
 }
-
-test("three-digit archive positions leave space before the date on narrow phones and with enlarged text", async ({ page }) => {
-  const selected = filterArchive(games, "heartbreak", archiveFilters(new URLSearchParams()))[124];
-  test.skip(!selected, "This archive has fewer than 125 ranked losses.");
-  if (!selected) return;
-  for (const view of [{ width: 320, enlarged: false }, { width: 390, enlarged: false }, { width: 320, enlarged: true }]) {
-    await page.setViewportSize({ width: view.width, height: 1000 });
-    await page.goto(gameHref(selected.id, "heartbreak"));
-    if (view.enlarged) await enlargeText(page);
-    await page.evaluate(() => document.fonts.ready);
-    await page.getByRole("button", { name: "Back to results", exact: true }).click();
-    const row = page.locator(`#archive-game-${selected.id}`);
-    await expect(row).toBeFocused();
-    const gap = await row.evaluate((element) => {
-      const range = document.createRange();
-      range.selectNodeContents(element.firstElementChild!);
-      return element.querySelector("time")!.getBoundingClientRect().left - range.getBoundingClientRect().right;
-    });
-    expect(gap, `Rank/date spacing at ${view.width}px${view.enlarged ? " with 200% text" : ""}`).toBeGreaterThanOrEqual(4);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  }
-});
 
 for (const width of [641, 768, 900]) {
   test(`all public routes reflow through the tablet transition at ${width}px`, async ({ page }) => {

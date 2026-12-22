@@ -20,7 +20,7 @@ const modules = {
   "focus-shell": compile("src/components/FocusShell.tsx"),
   "@/lib/site-sections": compile("src/lib/site-sections.ts"),
   "@/lib/focus-format": compile("src/lib/focus-format.ts"),
-  "next/navigation": 'exports.usePathname=()=>"/morgue";',
+  "next/navigation": 'exports.usePathname=()=>"/history";',
   "./IntentLink": 'exports.default=function Link({href,children,className,onClick,...rest}){return require("react").createElement("a",{href,className,onClick,"aria-current":rest["aria-current"]},children)};',
   "./Focus.module.css": 'exports.default={app:"app",rail:"rail",stack:"stack",moment:"moment"};',
   "./FocusRail.module.css": "exports.default={};",
@@ -30,7 +30,7 @@ const harness = `((modules)=>{
   const React=require('react'),root=require('react-dom/client').createRoot(document.getElementById('fixture')),Shell=require('focus-shell').default;
   const NativeObserver=window.IntersectionObserver;window.fixtureObserverStarts=0;window.fixtureObserverStops=0;
   window.IntersectionObserver=class extends NativeObserver{constructor(...args){super(...args);window.fixtureObserverStarts++}disconnect(){window.fixtureObserverStops++;super.disconnect()}};
-  window.renderFocusFixture=(ids,label='Moment',replaceFirst=false)=>root.render(React.createElement(Shell,{page:'morgue',entries:ids.map(id=>({id,title:label+' '+id,answer:id})),checkedAt:null},
+  window.renderFocusFixture=(ids,label='Moment',replaceFirst=false)=>root.render(React.createElement(Shell,{page:'history',entries:ids.map(id=>({id,title:label+' '+id,answer:id})),checkedAt:null},
     ids.map(id=>React.createElement(replaceFirst&&id==='first'?'article':'section',{id,key:id,'data-focus-moment':id,className:'moment'},React.createElement('h2',null,label+' '+id),id==='first'?React.createElement(React.Fragment,null,React.createElement('label',null,'Saved draft',React.createElement('input',{id:'draft',defaultValue:'My call'})),React.createElement('div',{'data-inline-media':true},React.createElement('button',{id:'player-control'},'Player control'))):null))));
   window.renderFocusFixture(['first','last']);
 })(${JSON.stringify(modules)});`;

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react
 import { formatDate } from "@/lib/current";
 import { defenseCriteria, defenseMatchHref } from "@/lib/defense-match";
 import { driveReadHref } from "@/lib/drive-read-links";
+import { findHref } from "@/lib/game-finder";
 import { replayHref, replayMatchup, replayView, type ReplayPace, type ReplayView } from "@/lib/game-replay";
 import { snapAccount, snapHeadline, snapSituation, scoreContext } from "@/lib/snap-context";
 import { chance, clockText, periodName, snapPath, snapTime } from "@/lib/snap-explorer";
@@ -203,7 +204,7 @@ export default function GameReplay({ initial, initialChalk, framesVersion }: { i
       <a href={snapPath(game.id, play.key) + (chalk ? "?view=chalk#evidence" : "")}>Analyze this play</a>
       {view.last && <><a href={replayHref(game.id, view.first, view.pace, chalk)} onClick={e => click(e, "first")}>Replay from the start</a>
         <a href={"/games/" + encodeURIComponent(game.id)}>Full game report</a></>}
-      <a href={"/replay?season=" + encodeURIComponent(game.id.slice(0, 4))}>Choose another game</a>
+      <a href={findHref({ season: game.id.slice(0, 4), hideScores: true })}>Choose another game</a>
     </div>
     {view.last && <p className={styles.ending}><b>End of the recorded game.</b>{final && " Final score · Jets " + final[0] + ", " + opponent + " " + final[1] + "."}</p>}
     <details className={styles.method}><summary>How key plays are chosen</summary>

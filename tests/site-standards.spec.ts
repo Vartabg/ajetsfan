@@ -10,7 +10,8 @@ test("the packaged study routes include the play, player and participation seaso
     const trace = JSON.parse(readFileSync(path.join(".next/server/app", route, "page.js.nft.json"), "utf8")) as { files: string[] };
     return trace.files.filter(file => file.includes("/public/data/" + folder + "/")).map(file => path.basename(file)).sort();
   }
-  expect(seasons("replay", "snaps")).toEqual(all("snaps"));
+  expect(seasons("find", "snaps")).toEqual(all("snaps"));
+  expect(seasons("history", "snaps")).toEqual([]);
   expect(seasons("replay/studies/player", "snaps")).toEqual(all("snaps"));
   expect(seasons("replay/studies/player", "players")).toEqual(all("players"));
   expect(seasons("replay/studies/player", "participation")).toEqual([]);
