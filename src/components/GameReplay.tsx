@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react
 import { formatDate } from "@/lib/current";
 import { defenseCriteria, defenseMatchHref } from "@/lib/defense-match";
 import { driveReadHref } from "@/lib/drive-read-links";
-import { replayHref, replayView, type ReplayPace, type ReplayView } from "@/lib/game-replay";
+import { replayHref, replayMatchup, replayView, type ReplayPace, type ReplayView } from "@/lib/game-replay";
 import { snapAccount, snapHeadline, snapSituation, scoreContext } from "@/lib/snap-context";
 import { chance, clockText, periodName, snapPath, snapTime } from "@/lib/snap-explorer";
 import type { SnapGame } from "@/lib/snap-types";
-import { teamIdentity } from "@/lib/teams";
+import { teamShortName } from "@/lib/teams";
 import dynamic from "next/dynamic";
 import { DiagramLinks } from "./DiagramLinks";
 import { ReplayField, ReplayMargin } from "./ReplayGraphics";
@@ -143,9 +143,7 @@ function useReplay(initial: ReplayView, initialChalk: boolean, framesVersion?: s
 export default function GameReplay({ initial, initialChalk, framesVersion }: { initial: ReplayView; initialChalk: boolean; framesVersion?: string }) {
   const { view, click, loading, chalk, chooseDiagram } = useReplay(initial, initialChalk, framesVersion);
   const { game, play } = view;
-  const identity = teamIdentity(game.opponent);
-  const opponent = identity?.nickname ?? identity?.city ?? game.opponent;
-  const title = game.home ? opponent + " at Jets" : "Jets at " + opponent;
+  const opponent = teamShortName(game.opponent);
   const heading = snapHeadline(game, play);
   const account = snapAccount(game, play);
   const final = view.last && view.terminalScore;
@@ -163,7 +161,7 @@ export default function GameReplay({ initial, initialChalk, framesVersion }: { i
   };
   return <section id="replay-viewer" data-focus-moment="replay-viewer" aria-labelledby="replay-match" className={styles.viewer}>
     <header className={styles.header}><p><time dateTime={game.date}>{formatDate(game.date)}</time> · Game replay</p>
-      <h1 id="replay-match">{title}</h1></header>
+      <h1 id="replay-match">{replayMatchup(game)}</h1></header>
     <div className={styles.controls}>
       <nav className={styles.paces} aria-label="Replay pace">{(["key", "all"] as const).map(pace =>
         <a key={pace} href={replayHref(game.id, play.key, pace, chalk)} aria-current={pace === view.pace ? "true" : undefined}

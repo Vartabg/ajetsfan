@@ -58,6 +58,12 @@ export function teamName(code: string): string {
   return team ? (team.nickname ? `${team.city} ${team.nickname}` : team.city) : code;
 }
 
+/** "Bears", or the city when the nickname changed across the archive; an unknown code falls back to the code itself. */
+export function teamShortName(code: string): string {
+  const team = TEAMS[code];
+  return team?.nickname ?? team?.city ?? code;
+}
+
 /** Primary colour for a decorative swatch; the accent paper tone when unknown. */
 export function teamColor(code: string, which: 0 | 1 = 0): string {
   return TEAMS[code]?.colors[which] ?? "#d2f66b";

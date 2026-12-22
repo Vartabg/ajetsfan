@@ -48,7 +48,10 @@ test("Cleveland opens at its kickoff in key pace and preserves later accounts ou
   await expect(control(page, "Key plays")).toHaveAttribute("aria-current", "true");
   await expectBookend(page, "Previous");
   expect((await destination(page, "Next")).searchParams.get("play")).toBe("524");
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Replay a Jets game · ajetsfan");
+  // The shared title names the game so it can be found, and stays silent on the result.
+  await expect(page).toHaveTitle("Jets at Browns · Sep 18, 2022 · Game replay");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Jets at Browns · Sep 18, 2022 · Game replay");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /^Jets at Browns, Sep 18, 2022\. Step through/);
   await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /\/plays\/opengraph-image/);
   await page.goto(reader(cleveland) + "?play=4307");
   await expectPlay(page, cleveland, "4307");

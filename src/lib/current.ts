@@ -1,3 +1,4 @@
+import { on } from "./focus-format";
 import type { Game, Outcome } from "./games";
 
 export type ScheduledGame = {
@@ -186,9 +187,7 @@ export function formatDate(iso: string): string {
     .format(new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso));
 }
 
+/** Kickoffs, publication and check times all read on the Jets' own clock. */
 export function formatCheckedAt(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit",
-    timeZone: "America/Chicago", timeZoneName: "short",
-  }).format(new Date(iso));
+  return `${on(iso, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })} ET`;
 }

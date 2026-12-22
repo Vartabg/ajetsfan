@@ -1,4 +1,5 @@
 import type { Snap, SnapGame, SnapScore } from "./snap-types";
+import { teamShortName } from "./teams";
 
 export type ReplayPace = "key" | "all";
 export type ReplayView = {
@@ -17,6 +18,12 @@ export type ReplayView = {
   scoreLabel: string;
   terminalScore: SnapScore | null;
 };
+
+/** "Jets at Browns". Shared titles and previews use this, so it never carries the result. */
+export function replayMatchup(game: Pick<SnapGame, "home" | "opponent">): string {
+  const opponent = teamShortName(game.opponent);
+  return game.home ? `${opponent} at Jets` : `Jets at ${opponent}`;
+}
 
 export function replayHref(gameId: string, playKey?: string, pace: ReplayPace = "key", chalk = false): string {
   const params = new URLSearchParams();

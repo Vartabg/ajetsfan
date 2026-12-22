@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import type { Game } from "../src/lib/games";
 import type { CurrentSnapshot, ScheduledGame } from "../src/lib/current";
-import { currentSeasonSummary, divisionPicture, gamesBehindLabel, mergeResults, nextScheduledGame, recordLabel, selectLead } from "../src/lib/current";
+import { currentSeasonSummary, divisionPicture, formatCheckedAt, gamesBehindLabel, mergeResults, nextScheduledGame, recordLabel, selectLead } from "../src/lib/current";
 import type { StandingsRow } from "../src/lib/current";
 import { currentStreak } from "../src/lib/paper";
 
@@ -63,6 +63,12 @@ test("pending final results update the streak without double counting the analys
   expect(merged).toHaveLength(2);
   expect(currentStreak(merged)?.type).toBe("loss");
   expect(currentStreak(merged)?.count).toBe(1);
+});
+
+test("kickoffs and check times read on Eastern time through both clock changes", () => {
+  expect(formatCheckedAt("2026-12-27T18:00:00Z")).toBe("Dec 27, 2026, 1:00 PM ET");
+  expect(formatCheckedAt("2026-09-13T17:00:00Z")).toBe("Sep 13, 2026, 1:00 PM ET");
+  expect(formatCheckedAt("2026-11-10T04:30:00Z")).toBe("Nov 9, 2026, 11:30 PM ET");
 });
 
 test("passed schedule entries show overdue status instead of implying an upcoming kickoff", () => {

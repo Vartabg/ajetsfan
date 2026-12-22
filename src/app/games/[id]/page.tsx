@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { loadCurve, loadAnalytics } from "@/lib/load-games";
 import { loadGameDrives } from "@/lib/load-drives";
 import { scoringSummary } from "@/lib/drives";
-import { loadPublishedGames } from "@/lib/load-published-pages";
+import { historicalGame } from "@/lib/archive";
+import { homeGameRecap } from "@/lib/home-game-recap";
+import { loadPlayerEdition, loadPublishedGames } from "@/lib/load-published-pages";
 import { loadGamePage } from "@/lib/load-game-page";
 import { formatDate } from "@/lib/current";
 import { clockLabel, pct } from "@/lib/games";
@@ -15,7 +17,7 @@ import { keyPlayEvidenceLabel } from "@/lib/morgue";
 import { wpaLabel } from "@/lib/analytics-context";
 import { gameEvidence } from "@/lib/game-evidence";
 import { pageMetadata } from "@/lib/site";
-import { teamColor, teamIdentity, teamName, venueLine } from "@/lib/teams";
+import { teamColor, teamIdentity, teamName, teamShortName, venueLine } from "@/lib/teams";
 import { placeName } from "@/lib/focus";
 import { loadMediaCollection } from "@/lib/load-media";
 import { formatMediaDate, mediaForGame } from "@/lib/media";
@@ -53,8 +55,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const edition = await getCase((await params).id);
   const game = edition.game;
-  const title = `Jets ${game.jetsScore}–${game.oppScore} ${game.opponentDisplay} · ${formatDate(game.date)}`;
-  const description = `The Jets ${game.outcome === "win" ? "beat" : game.outcome === "tie" ? "tied" : "lost to"} ${game.opponentDisplay} ${game.jetsScore}–${game.oppScore}${edition.kind === "analysis" && edition.game.wentToOt ? " in overtime" : ""}. ${game.season} ${game.seasonType === "POST" ? "postseason" : "regular season"}, Week ${game.week}. ${edition.kind === "analysis" ? "Final score, model win-probability curve and recorded play evidence." : "Confirmed final score and verified drive chart. Win-probability and featured-play analysis are pending."}`;
+  const title = `Jets ${game.jetsScore}, ${teamShortName(game.opponentDisplay)} ${game.oppScore} · ${formatDate(game.date)}`;
+  const description = `The Jets ${game.outcome === "win" ? "beat" : game.outcome === "tie" ? "tied" : "lost to"} ${sentenceName(game.opponentDisplay)} ${game.jetsScore}–${game.oppScore}${edition.kind === "analysis" && edition.game.wentToOt ? " in overtime" : ""}. ${game.season} ${game.seasonType === "POST" ? "postseason" : "regular season"}, Week ${game.week}. ${edition.kind === "analysis" ? "Final score, model win-probability curve and recorded play evidence." : "Confirmed final score and verified drive chart. Win-probability and featured-play analysis are pending."}`;
   return pageMetadata({ title, description, path: `/games/${game.id}` });
 }
 
@@ -83,7 +85,9 @@ export default async function GamePage({ params }: Props) {
   const photo = gameEditorialPhoto(game.id);
   const outletName = (id: string) => mediaCollection.outlets.find((outlet) => outlet.id === id)?.name ?? id;
   const verb = game.outcome === "win" ? "Won" : "Lost";
-  const opponent = teamName(game.opponentDisplay) === game.opponentDisplay ? game.opponentDisplay : `the ${teamName(game.opponentDisplay)}`;
+  const opponent = `${teamIdentity(game.opponentDisplay)?.nickname ? "the " : ""}${teamName(game.opponentDisplay)}`;
+  // The current roster turns "B. Allen" into a full name; earlier seasons keep the recorded credit.
+  const recap = archive && !memory ? homeGameRecap(archive, historicalGame(game.id) ? [] : (await loadPlayerEdition()).players) : null;
   const when = `${game.season} · ${game.seasonType === "POST" ? "Playoffs" : `Week ${game.week}`}`;
   const clock = clockLabel(game.keyPlay.qtr, game.keyPlay.secondsLeft) || "Clock unavailable";
   const extreme = board === "heartbreak" ? "the Jets’ best chance to win after halftime." : "the Jets’ lowest chance to win after halftime.";
@@ -126,7 +130,7 @@ export default async function GamePage({ params }: Props) {
         {memory ? <a className={shared.go} href={memory.source.url} target="_blank" rel="noreferrer">{memory.source.label} <span aria-hidden="true">↗</span>{NEW_TAB}</a> : null}
         {hasVisualStory ? <Link className={shared.go} href={`/stories?story=${encodeURIComponent(game.id)}#visual-story`}>Explore the visual game story <span aria-hidden="true">→</span></Link> : null}
       </>}>
-      <p className={styles.account}>{memory?.fact ?? `The Jets ${game.outcome === "win" ? "won" : "lost"} ${game.jetsScore}–${game.oppScore} ${game.atHome ? "at home against" : "on the road against"} ${opponent}${game.wentToOt ? " in overtime" : ""}. This is a game from the ${game.season} ${game.seasonType === "POST" ? "postseason" : "regular season"} archive.`}</p>
+      <p className={styles.account}>{memory?.fact ?? `The Jets ${game.outcome === "win" ? "won" : "lost"} ${game.jetsScore}–${game.oppScore} ${game.atHome ? "at home against" : "on the road against"} ${opponent}${game.wentToOt ? " in overtime" : ""}.${recap ? ` ${recap.text}` : ""}`}</p>
       {replays.length ? <section className={styles.replays} aria-labelledby="game-replays-heading">
         <h3 id="game-replays-heading">Watch it back.</h3>
         <ul>{replays.map((item) => <li key={item.id}><InlineMedia item={item} outletName={outletName(item.outletId)}><span><strong>{item.title}</strong><small>{outletName(item.outletId)} · {formatMediaDate(item.publishedAt)} · {KIND[item.kind]}</small></span></InlineMedia></li>)}</ul>
