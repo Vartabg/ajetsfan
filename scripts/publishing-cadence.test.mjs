@@ -88,12 +88,13 @@ test('a fallback, stale or unverified schedule, missing kickoff or unresolved ga
 
 test('analysis quiet gating retries a failed, missing, stale or wrong-season edition on the next tick', () => {
   const at = kickoff - 24 * 60 * MINUTE_MS;
-  const checked = (age) => Object.fromEntries(['analysis', 'rankings', 'nextgen', 'history', 'drives'].map((source) => [source, ready(at, age)]));
-  const healthy = { mode: 'runtime', edition: { season, updatedAt: clock(at, 50), durationMs: 8 * MINUTE_MS, history: {}, drives: {} } };
+  const checked = (age) => Object.fromEntries(['analysis', 'rankings', 'nextgen', 'history', 'drives', 'snaps'].map((source) => [source, ready(at, age)]));
+  const healthy = { mode: 'runtime', edition: { season, updatedAt: clock(at, 50), durationMs: 8 * MINUTE_MS, history: {}, drives: {}, snaps: {} } };
   assert.equal(analysisRefreshNotDue(healthy, season, at, checked(58)), true);
   const due = { ...healthy, edition: { ...healthy.edition, updatedAt: clock(at, 51) } };
   for (const state of [due, { ...healthy, mode: 'fallback' }, { ...healthy, edition: null },
     { ...healthy, edition: { ...healthy.edition, history: null } },
+    { ...healthy, edition: { ...healthy.edition, snaps: null } },
     { ...healthy, edition: { ...healthy.edition, season: season - 1 } },
     { ...healthy, edition: { ...healthy.edition, updatedAt: clock(at, -1) } }]) {
     assert.equal(analysisRefreshNotDue(state, season, at, checked(58)), false);

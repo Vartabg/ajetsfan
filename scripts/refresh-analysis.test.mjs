@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { refreshAnalysis } from './refresh-analysis.mjs';
 import { SCHEDULE_SOURCE, pbpSource } from './data-refresh.mjs';
 import { PbpAvailabilityError } from './build-data.mjs';
 import { analysisEnvelope } from '../src/lib/analysis-envelope.mjs';
+import { snapGamePath } from '../src/lib/snap-edition.mjs';
 import { DuckDBInstance } from '@duckdb/node-api';
 import { beforeGame } from './baked-snapshot.mjs';
 
@@ -35,18 +37,23 @@ const csv = (footballCurrent, starters = {}) => ['game_id,season,game_type,week,
       final ? game.atHome ? game.oppScore : game.jetsScore : '', home, final ? game.atHome ? game.jetsScore : game.oppScore : '',
       '', 'Fixture Stadium', game.atHome ? '00-0033537' : starter.id, game.atHome ? starter.id : '00-0033537',
       game.atHome ? 'Opponent Starter' : starter.name, game.atHome ? starter.name : 'Opponent Starter'].join(','); })].join('\n');
-const extracted = (replacement = seasonGames) => ({ games: structuredClone(replacement),
+// Recorded plays from a completed season, under this season's fixtures.
+const recorded = JSON.parse(gunzipSync(await readFile(new URL('../public/data/snaps/2025.json.gz', import.meta.url)))).games[0];
+const replay = (game) => ({ ...recorded, id: game.id, date: game.date, opponent: game.opponent, home: game.atHome, final: [game.jetsScore, game.oppScore] });
+const extracted = (replacement = seasonGames) => ({ snaps: replacement.map(replay), games: structuredClone(replacement),
   curves: new Map(replacement.map((game) => [game.id, compiledCurves.get(game.id) ?? compiledCurves.get(seasonGames[0].id)])), completeGameIds: new Set(replacement.map((game) => game.id)),
   drives: { games: Object.fromEntries(replacement.map((game) => [game.id, driveRows[game.id] ?? [[1, 1, 900, 20, 100, 8, 0]]])),
     finals: Object.fromEntries(replacement.map((game) => [game.id, { date: game.date, jetsScore: game.jetsScore, oppScore: game.oppScore }])), pendingGameIds: [], asset: assetCheck } });
-async function run({ previous = null, footballCurrent = current, bakedSnapshot = baked, extract = async () => extracted(), fetcher, clock = now, failedWrite = false } = {}) {
-  const writes = [], requests = [], pointsByPath = new Map();
+async function run({ previous = null, footballCurrent = current, bakedSnapshot = baked, extract = async () => extracted(), fetcher, clock = now, failedWrite = false, failedSnapWrite = false } = {}) {
+  const writes = [], snapWrites = new Map(), errors = [], requests = [], pointsByPath = new Map();
   const result = await refreshAnalysis({ baked: bakedSnapshot, previous, football: { current: footballCurrent, coverage }, now: clock,
     extract, fetcher: fetcher ?? (async (url, init) => { requests.push({ url, init }); return url === SCHEDULE_SOURCE ? new Response(csv(footballCurrent)) : new Response('', { status: 503 }); }),
     readCurve: async (id, pathname) => pointsByPath.get(pathname) ?? compiledCurves.get(id),
     writeCurve: async (pathname, points) => { if (failedWrite) throw new Error('immutable storage unavailable'); pointsByPath.set(pathname, points); writes.push(pathname); },
+    writeSnap: async (pathname, game) => { if (failedSnapWrite) throw new Error('immutable storage unavailable'); snapWrites.set(pathname, game); },
+    onError: (_message, detail) => errors.push(detail),
   });
-  return { result, writes, requests };
+  return { result, writes, snapWrites, errors, requests };
 }
 
 test('PBP publication proceeds independently of CSV/tracking outages and references only durably written immutable curves', async () => {
@@ -304,4 +311,66 @@ test('compiled-only witnessed games can join runtime rows without overwriting ov
   assert.deepEqual(result.drives.games[overlap], first.drives.games[overlap]);
   assert.equal(result.drives.status, 'retained'); assert.equal(result.drives.checkedAt, first.drives.checkedAt);
   assert.equal(result.drives.asset, null); assert.deepEqual(result.drives.pendingGameIds, []);
+});
+
+test('every verified final publishes its replay at an address derived from its content', async () => {
+  const { result, snapWrites } = await run();
+  assert.equal(result.snaps.status, 'ready'); assert.equal(result.snaps.checkedAt, now.toISOString());
+  assert.deepEqual(Object.keys(result.snaps.games).sort(), seasonGames.map((game) => game.id).sort());
+  assert.deepEqual(result.snaps.pendingGameIds, []); assert.deepEqual(result.sourceChecks.snaps.status, 'ready');
+  for (const game of seasonGames) {
+    const published = result.snaps.games[game.id];
+    assert.equal(published.path, snapGamePath(replay(game))); assert.deepEqual(snapWrites.get(published.path), replay(game));
+    assert.deepEqual([published.date, published.jetsScore, published.oppScore], [game.date, game.jetsScore, game.oppScore]);
+  }
+});
+
+test('a new final waits as pending, then adds only its own replay and changes the edition readers see', async () => {
+  const footballCurrent = structuredClone(current), final = footballCurrent.schedule.find((game) => game.status === 'scheduled');
+  Object.assign(final, { status: 'final', jetsScore: 20, oppScore: 17, outcome: 'win' });
+  const first = (await run()).result, clock = postgame(final);
+  const waiting = await run({ previous: first, footballCurrent, clock });
+  assert.deepEqual(waiting.result.snaps.pendingGameIds, [final.id]); assert.equal(waiting.result.snaps.status, 'ready');
+  const source = extracted(); source.snaps.push(replay(final));
+  const { result, snapWrites } = await run({ previous: waiting.result, footballCurrent, clock: new Date(clock.getTime() + 600000), extract: async () => source });
+  assert.deepEqual([...snapWrites.keys()], [result.snaps.games[final.id].path]);
+  assert.deepEqual(result.snaps.pendingGameIds, []); assert.notEqual(result.revision, waiting.result.revision);
+});
+
+test('an unchanged source keeps published replays, but an edition without any extracts once', async () => {
+  const first = (await run()).result;
+  const previous = analysisEnvelope({ ...first, providerChecks: { pbp: assetCheck } }, { startedAt: now, completedAt: now });
+  const fetcher = async (url, init) => url === SCHEDULE_SOURCE ? new Response(csv(current))
+    : init?.method === 'HEAD' ? new Response(null, { headers: { etag: assetCheck.etag, 'content-length': String(assetCheck.contentLength) } }) : new Response('', { status: 503 });
+  const kept = await run({ previous, clock: after(600000), fetcher, extract: async () => assert.fail('unchanged source must not be extracted') });
+  assert.deepEqual(kept.result.snaps.games, first.snaps.games); assert.equal(kept.result.snaps.checkedAt, after(600000).toISOString());
+  assert.equal(kept.snapWrites.size, 0);
+  const legacy = structuredClone(previous); delete legacy.snaps; delete legacy.sourceChecks.snaps;
+  const bootstrapped = await run({ previous: legacy, clock: after(600000), fetcher });
+  assert.equal(bootstrapped.snapWrites.size, seasonGames.length); assert.equal(bootstrapped.result.snaps.status, 'ready');
+});
+
+test('a shorter source or an outage keeps published replays, while a corrected final withdraws its own', async () => {
+  const first = (await run()).result, short = extracted(), missing = short.snaps.pop().id;
+  const truncated = (await run({ previous: first, clock: after(600000), extract: async () => short })).result.snaps;
+  assert.deepEqual(truncated.games[missing], first.snaps.games[missing]); assert.equal(truncated.status, 'retained');
+  assert.equal(truncated.checkedAt, first.snaps.checkedAt); assert.equal(truncated.attemptedAt, after(600000).toISOString());
+  const footballCurrent = structuredClone(current), changed = footballCurrent.schedule.find((game) => game.id === current.latestAnalyzedGameId);
+  changed.jetsScore++;
+  const outage = await run({ previous: first, footballCurrent, clock: after(600000), extract: async () => { throw new PbpAvailabilityError('not updated'); } });
+  assert.equal(outage.result.snaps.status, 'retained'); assert.equal(outage.result.snaps.games[changed.id], undefined);
+  assert.ok(outage.result.snaps.pendingGameIds.includes(changed.id));
+  assert.equal(Object.keys(outage.result.snaps.games).length, seasonGames.length - 1);
+});
+
+test('a replay that cannot be verified or stored is reported without holding back the rest of the edition', async () => {
+  const first = (await run()).result, invalid = extracted();
+  invalid.snaps[0] = { ...invalid.snaps[0], plays: [] };
+  for (const options of [{ extract: async () => invalid }, { failedSnapWrite: true, extract: async () => {
+    const changed = extracted(); changed.snaps = changed.snaps.map((game) => ({ ...game, plays: game.plays.slice(1) })); return changed; } }]) {
+    const { result, errors } = await run({ previous: first, clock: after(600000), ...options });
+    assert.equal(result.current.analysisCheck.status, 'ready'); assert.equal(result.drives.status, 'ready');
+    assert.equal(result.snaps.status, 'retained'); assert.deepEqual(result.snaps.games, first.snaps.games);
+    assert.ok(errors.some((detail) => detail.source === 'snaps'));
+  }
 });

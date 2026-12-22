@@ -8,8 +8,11 @@ import { extractAnalytics } from './season-analytics.mjs';
 import { refreshSeasonRankings, refreshNextGen } from './refresh-season-rankings.mjs';
 import { extractVerifiedDrives, RESULTS } from './drives.mjs';
 import { buildHistory } from './league-history.mjs';
+import { extractSnapGames } from './snap-data.mjs';
 import { analysisEnvelope, validateAnalysisEnvelope, validateAnalysisCurve } from '../src/lib/analysis-envelope.mjs';
 import { validateRuntimeDrives, validateRuntimeHistory } from '../src/lib/postgame-evidence.mjs';
+import { snapGamePath, validateRuntimeSnaps } from '../src/lib/snap-edition.mjs';
+import { validateSnapGames } from '../src/lib/snap-data.ts';
 import { failureReason } from '../src/lib/cron-diagnostics.mjs';
 import { mergeNextGenCollections } from '../src/lib/nextgen-stats.ts';
 
@@ -32,13 +35,19 @@ const finalWitnessMatches = (id, witness, current) => {
   return final?.status === 'final' && final.season === current.season && final.date === witness.date
     && final.jetsScore === witness.jetsScore && final.oppScore === witness.oppScore;
 };
-const pendingDrives = (games, current) => current.schedule.filter((game) => game.season === current.season
-  && game.status === 'final' && !Object.hasOwn(games, game.id)).map((game) => game.id).sort();
+const seasonFinals = (current) => current.schedule.filter((game) => game.season === current.season && game.status === 'final');
+const pendingFinals = (games, current) => seasonFinals(current).filter((game) => !Object.hasOwn(games, game.id)).map((game) => game.id).sort();
+/** Published replays outlive a failed check, but not a corrected final. */
+function retainedSnaps(value, current, attemptedAt) {
+  if (!value) return null;
+  const games = Object.fromEntries(Object.entries(value.games).filter(([id, witness]) => finalWitnessMatches(id, witness, current)));
+  return { ...value, games, pendingGameIds: pendingFinals(games, current), status: 'retained', attemptedAt };
+}
 function retainedDrives(value, current, attemptedAt) {
   if (!value) return null;
   const finals = Object.fromEntries(Object.entries(value.finals).filter(([id, witness]) => finalWitnessMatches(id, witness, current)));
   const games = Object.fromEntries(Object.keys(finals).map((id) => [id, value.games[id]]));
-  return validateRuntimeDrives({ ...value, games, finals, pendingGameIds: pendingDrives(games, current), status: 'retained', attemptedAt }, current);
+  return validateRuntimeDrives({ ...value, games, finals, pendingGameIds: pendingFinals(games, current), status: 'retained', attemptedAt }, current);
 }
 function refreshedDrives(value, previous, current, attemptedAt) {
   const candidate = validateRuntimeDrives({ schemaVersion: 1, season: current.season, source: pbpSource(current.season), results: RESULTS,
@@ -47,7 +56,7 @@ function refreshedDrives(value, previous, current, attemptedAt) {
   const missing = Object.keys(retained?.games ?? {}).filter((id) => !Object.hasOwn(candidate.games, id));
   if (!missing.length) return candidate;
   const games = { ...retained.games, ...candidate.games }, finals = { ...retained.finals, ...candidate.finals };
-  return validateRuntimeDrives({ ...candidate, games, finals, pendingGameIds: pendingDrives(games, current),
+  return validateRuntimeDrives({ ...candidate, games, finals, pendingGameIds: pendingFinals(games, current),
     status: 'retained', checkedAt: retained.checkedAt, asset: null }, current);
 }
 function driveBaseline(runtime, compiled, current, attemptedAt) {
@@ -58,7 +67,7 @@ function driveBaseline(runtime, compiled, current, attemptedAt) {
   // A compiled score witness does not establish that these rows came from a complete PBP asset.
   // Keep published runtime rows until fresh terminal-verified PBP replaces them.
   const games = { ...compiledRows.games, ...runtimeRows.games }, finals = { ...compiledRows.finals, ...runtimeRows.finals };
-  return validateRuntimeDrives({ ...runtimeRows, games, finals, pendingGameIds: pendingDrives(games, current), asset: null }, current);
+  return validateRuntimeDrives({ ...runtimeRows, games, finals, pendingGameIds: pendingFinals(games, current), asset: null }, current);
 }
 function historyBaseline(runtime, compiled, attemptedAt) {
   for (const value of [runtime, compiled]) if (value) validateRuntimeHistory(value);
@@ -85,10 +94,10 @@ const sameAsset = (old, current) => !!old && !!current && old.url === current.ur
   && (old.etag && old.etag === current.etag || !old.etag && !current.etag && old.lastModified && old.lastModified === current.lastModified);
 
 /** Independent source refresh; fast scores/coverage are never written by this worker. */
-/** @param {{baked:any,previous?:any,football:any,now?:Date,fetcher?:typeof fetch,onError?:(message:string,detail?:{source:string,reason:string})=>void,readCurve:(gameId:string,pathname?:string)=>Promise<any>,writeCurve:(pathname:string,points:any)=>Promise<any>,extract?:((season:number)=>Promise<any>)|null}} options */
-export async function refreshAnalysis({ baked, previous = null, football, now = new Date(), fetcher = fetch, onError = () => {}, readCurve, writeCurve, extract = null }) {
+/** @param {{baked:any,previous?:any,football:any,now?:Date,fetcher?:typeof fetch,onError?:(message:string,detail?:{source:string,reason:string})=>void,readCurve:(gameId:string,pathname?:string)=>Promise<any>,writeCurve:(pathname:string,points:any)=>Promise<any>,writeSnap:(pathname:string,game:any)=>Promise<any>,extract?:((season:number)=>Promise<any>)|null}} options */
+export async function refreshAnalysis({ baked, previous = null, football, now = new Date(), fetcher = fetch, onError = () => {}, readCurve, writeCurve, writeSnap, extract = null }) {
   if (!baked?.current || !Array.isArray(baked.games) || !football?.current || football.current.season !== baked.current.season
-    || !Array.isArray(football.current.schedule) || !Number.isFinite(now.getTime()) || typeof readCurve !== 'function' || typeof writeCurve !== 'function') throw new Error('Invalid advanced analysis configuration');
+    || !Array.isArray(football.current.schedule) || !Number.isFinite(now.getTime()) || typeof readCurve !== 'function' || typeof writeCurve !== 'function' || typeof writeSnap !== 'function') throw new Error('Invalid advanced analysis configuration');
   if (previous) validateAnalysisEnvelope(previous);
   const season = football.current.season, startedAt = new Date(now), startedWall = Date.now(), attemptedAt = now.toISOString();
   const prior = previous?.season === season ? previous : null;
@@ -127,24 +136,28 @@ export async function refreshAnalysis({ baked, previous = null, football, now = 
       const reusableDrives = prior?.drives === baselineDrives && baselineDrives?.status === 'ready'
         && sameAsset(baselineDrives.asset, oldSignature ?? {})
         && Object.entries(baselineDrives.finals).every(([id, witness]) => finalWitnessMatches(id, witness, football.current));
-      if (oldSignature && preferPrior && prior.current.analysisCheck.status === 'ready' && reusableDrives
+      const reusableSnaps = prior?.snaps?.status === 'ready'
+        && Object.entries(prior.snaps.games).every(([id, witness]) => finalWitnessMatches(id, witness, football.current));
+      if (oldSignature && preferPrior && prior.current.analysisCheck.status === 'ready' && reusableDrives && reusableSnaps
         && prior.games.every((game) => matching(game, football.current))) {
         try {
           const head = await request(source, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(12000) });
           if (head.ok && sameAsset(oldSignature, signature(source, head))) return { cached: true,
-            drives: { status: 'fulfilled', value: { ...baselineDrives, pendingGameIds: pendingDrives(baselineDrives.games, football.current), checkedAt: attemptedAt, attemptedAt } } };
+            drives: { status: 'fulfilled', value: { ...baselineDrives, pendingGameIds: pendingFinals(baselineDrives.games, football.current), checkedAt: attemptedAt, attemptedAt } } };
         } catch { /* Unknown signatures and missing evidence require extraction. */ }
       }
       if (extract) {
         providerCheck = null;
         const result = await extract(season);
         return { analysis: { status: 'fulfilled', value: result }, drives: result?.drives
-          ? { status: 'fulfilled', value: result.drives } : { status: 'rejected', reason: new PbpAvailabilityError('Drive evidence not available') } };
+          ? { status: 'fulfilled', value: result.drives } : { status: 'rejected', reason: new PbpAvailabilityError('Drive evidence not available') },
+        snaps: result?.snaps ? await attempt(() => validateSnapGames(result.snaps, season)) : { status: 'rejected', reason: new PbpAvailabilityError('Replay evidence not available') } };
       }
       let response;
       try { response = await request(source, { signal: AbortSignal.timeout(60000) }); }
       catch { throw new PbpAvailabilityError('Current PBP unavailable'); }
-      if (response.status === 404) return { analysis: { status: 'fulfilled', value: null }, drives: { status: 'rejected', reason: new PbpAvailabilityError('Drive PBP not published') } };
+      if (response.status === 404) return { analysis: { status: 'fulfilled', value: null }, drives: { status: 'rejected', reason: new PbpAvailabilityError('Drive PBP not published') },
+        snaps: { status: 'rejected', reason: new PbpAvailabilityError('Replay PBP not published') } };
       if ([408, 425, 429].includes(response.status) || response.status >= 500) throw new PbpAvailabilityError('Current PBP unavailable');
       if (!response.ok) throw new Error('Current PBP rejected');
       const check = signature(source, response);
@@ -164,8 +177,10 @@ export async function refreshAnalysis({ baked, previous = null, football, now = 
         });
         const drives = await attempt(() => extractVerifiedDrives(db, file, football.current));
         if (drives.status === 'fulfilled') drives.value = { ...drives.value, asset: check };
+        // Same query and checks as the daily archive, so both name a game's replay identically.
+        const snaps = await attempt(async () => validateSnapGames(await extractSnapGames(db, file, seasonFinals(football.current)), season));
         if (analysis.status === 'fulfilled' || drives.status === 'fulfilled') providerCheck = check;
-        return { analysis, drives };
+        return { analysis, drives, snaps };
       } finally { if (db) db.closeSync(); instance.closeSync(); }
     })();
     const historyRefresh = async () => validateRuntimeHistory(buildHistory(await fetchText(SCHEDULE_SOURCE, request), { now, previous: baselineHistory }));
@@ -174,6 +189,24 @@ export async function refreshAnalysis({ baked, previous = null, football, now = 
       const asset = await verifiedAsset();
       if (asset.drives.status === 'rejected') throw asset.drives.reason;
       return refreshedDrives(asset.drives.value, baselineDrives, football.current, attemptedAt);
+    };
+    const snapRefresh = async () => {
+      const ready = (games) => ({ checkedAt: attemptedAt, attemptedAt, status: 'ready', games, pendingGameIds: pendingFinals(games, football.current) });
+      if (!seasonFinals(football.current).length) return ready({});
+      const asset = await verifiedAsset();
+      if (asset.cached) return ready(prior.snaps.games);
+      if (asset.snaps.status === 'rejected') throw asset.snaps.reason;
+      const games = {};
+      await pool(asset.snaps.value, 8, async (game) => {
+        const pathname = snapGamePath(game);
+        if (prior?.snaps?.games[game.id]?.path !== pathname) await writeSnap(pathname, game);
+        games[game.id] = { path: pathname, date: game.date, jetsScore: game.final[0], oppScore: game.final[1] };
+      });
+      const retained = retainedSnaps(prior?.snaps, football.current, attemptedAt);
+      if (Object.keys(retained?.games ?? {}).every((id) => Object.hasOwn(games, id))) return ready(games);
+      // A shorter source file cannot take back a replay readers already have.
+      const kept = { ...retained.games, ...games };
+      return { ...retained, games: kept, pendingGameIds: pendingFinals(kept, football.current) };
     };
     const pbp = async () => {
       await Promise.all([jsonWrite(path.join(data, 'games.json'), baselineGames), jsonWrite(path.join(data, 'current.json'), baselineCurrent),
@@ -201,9 +234,9 @@ export async function refreshAnalysis({ baked, previous = null, football, now = 
         analytics: await jsonFile(path.join(data, 'analytics.json')).catch((error) => { if (error.code === 'ENOENT') return null; throw error; }) };
     };
     const results = await Promise.allSettled([pbp(), refreshSeasonRankings({ outDir: ranks, now, fetcher: request, onError: () => {} }),
-      refreshNextGen({ outDir: tracking, now, fetcher: request, onError: () => {} }), historyRefresh(), driveRefresh()]);
-    for (const [index, result] of results.entries()) if (result.status === 'rejected') onError(`${['Analysis', 'Rankings', 'Next Gen', 'History', 'Drives'][index]} refresh failed; preserving verified source history.`,
-      { source: ['pbp', 'rankings', 'nextgen', 'history', 'drives'][index], reason: result.reason instanceof PbpAvailabilityError ? 'not_published' : failureReason(result.reason) });
+      refreshNextGen({ outDir: tracking, now, fetcher: request, onError: () => {} }), historyRefresh(), driveRefresh(), snapRefresh()]);
+    for (const [index, result] of results.entries()) if (result.status === 'rejected') onError(`${['Analysis', 'Rankings', 'Next Gen', 'History', 'Drives', 'Replays'][index]} refresh failed; preserving verified source history.`,
+      { source: ['pbp', 'rankings', 'nextgen', 'history', 'drives', 'snaps'][index], reason: result.reason instanceof PbpAvailabilityError ? 'not_published' : failureReason(result.reason) });
     const analysisResult = results[0].status === 'fulfilled' ? results[0].value : null;
     const games = (analysisResult?.games ?? baselineGames).filter((game) => matching(game, football.current));
     let analytics = analysisResult?.analytics ?? baselineAnalytics;
@@ -228,6 +261,8 @@ export async function refreshAnalysis({ baked, previous = null, football, now = 
     const history = results[3].status === 'fulfilled' ? results[3].value : baselineHistory
       ? validateRuntimeHistory({ ...baselineHistory, status: 'retained', attemptedAt }) : null;
     const drives = results[4].status === 'fulfilled' ? results[4].value : retainedDrives(baselineDrives, football.current, attemptedAt);
+    const snaps = results[5].status === 'fulfilled' ? results[5].value : retainedSnaps(prior?.snaps, football.current, attemptedAt);
+    if (snaps) validateRuntimeSnaps(snaps, season);
     const curves = {};
     await pool(games, 8, async (game) => {
       let points;
@@ -239,9 +274,9 @@ export async function refreshAnalysis({ baked, previous = null, football, now = 
       if (prior?.curves[game.id] !== pathname) await writeCurve(pathname, points);
       curves[game.id] = pathname;
     });
-    return validateAnalysisEnvelope(analysisEnvelope({ season, current, analytics, games, curves, rankings, nextgen, history, drives,
+    return validateAnalysisEnvelope(analysisEnvelope({ season, current, analytics, games, curves, rankings, nextgen, history, drives, snaps,
       sourceChecks: { analysis: checkedSource(current.analysisCheck, attemptedAt), rankings: checkedSource(rankings, attemptedAt), nextgen: checkedSource(nextgen, attemptedAt),
-        history: checkedSource(history, attemptedAt), drives: checkedSource(drives, attemptedAt) },
+        history: checkedSource(history, attemptedAt), drives: checkedSource(drives, attemptedAt), snaps: checkedSource(snaps, attemptedAt) },
       ...(providerCheck ? { providerChecks: { pbp: providerCheck } } : {}) }, { startedAt, completedAt: new Date(now.getTime() + Date.now() - startedWall) }), football.current);
   } finally { await rm(root, { recursive: true, force: true }); }
 }

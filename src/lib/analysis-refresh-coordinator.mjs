@@ -26,7 +26,8 @@ export function analysisSourceChecks(envelope) {
     ? { status: payload.status ?? 'ready', checkedAt: payload.checkedAt ?? null, attemptedAt: payload.attemptedAt ?? payload.checkedAt }
     : envelope.sourceChecks?.[name] ?? { status: 'unavailable', checkedAt: null, attemptedAt: envelope.updatedAt };
   return { analysis: check('analysis', envelope.current.analysisCheck), rankings: check('rankings', envelope.rankings), nextgen: check('nextgen', envelope.nextgen),
-    ...(Object.hasOwn(envelope, 'history') || Object.hasOwn(envelope, 'drives') ? { history: check('history', envelope.history), drives: check('drives', envelope.drives) } : {}) };
+    ...(Object.hasOwn(envelope, 'history') || Object.hasOwn(envelope, 'drives') ? { history: check('history', envelope.history), drives: check('drives', envelope.drives) } : {}),
+    ...(Object.hasOwn(envelope, 'snaps') ? { snaps: check('snaps', envelope.snaps) } : {}) };
 }
 export const analysisFailedSourceIds = (envelope) => Object.entries(analysisSourceChecks(envelope))
   .filter(([, source]) => source.status !== 'ready' || !source.checkedAt).map(([id]) => id);
@@ -66,7 +67,7 @@ export async function coordinateAnalysisRefresh({ read, write, isConflict, refre
   if (!acquired) return { status: 'busy' };
   try {
     const baseline = await get(collectionPath), previous = baseline ? validated(baseline.value) : null;
-    if (previous && Object.hasOwn(previous, 'history') && Object.hasOwn(previous, 'drives') && !baseline.refreshRequired && !analysisFailedSourceIds(previous).length) {
+    if (previous && ['history', 'drives', 'snaps'].every((name) => Object.hasOwn(previous, name)) && !baseline.refreshRequired && !analysisFailedSourceIds(previous).length) {
       const ages = Object.values(analysisSourceChecks(previous)).map((source) => started.getTime() - stamp(source.checkedAt));
       if (ages.every((age) => age >= 0 && age < MIN_ANALYSIS_REFRESH_INTERVAL_MS)) return { status: 'fresh', updatedAt: previous.updatedAt, season: previous.season };
     }
