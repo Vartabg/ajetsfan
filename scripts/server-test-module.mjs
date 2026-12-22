@@ -18,6 +18,6 @@ export function serverModule(name, stubs, env = {}, log = console) {
     if (key.startsWith('./') && !path.extname(key)) return serverModule(key, stubs, env, log);
     return nativeRequire(key);
   };
-  runInNewContext(source, { exports, require, console: log, Date, process: { env, cwd: process.cwd } }, { filename });
+  runInNewContext(source, { exports, require, console: log, Date, URL, URLSearchParams, process: { env, cwd: process.cwd } }, { filename });
   return exports;
 }
