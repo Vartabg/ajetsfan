@@ -86,6 +86,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     showNext ? "next" : null,
     data.season ? "season" : null,
     data.division ? "division" : null,
+    data.playoffs ? "playoffs" : null,
     team.stats.leaders.length ? "leaders" : null,
     team.news.lead ? "headlines" : null,
     data.media ? "media" : null,

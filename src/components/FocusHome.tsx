@@ -12,6 +12,7 @@ import type { FocusData } from "@/lib/focus";
 import type { HomeField } from "@/lib/home-play";
 import { dayOf, halfGames, on, ORDINAL, record } from "@/lib/focus-format";
 import { formatMediaDate } from "@/lib/media";
+import { playoffLine } from "@/lib/playoff-line";
 import { useMinuteClock } from "@/lib/use-minute-clock";
 import shared from "./Focus.module.css";
 import styles from "./FocusHome.module.css";
@@ -128,6 +129,20 @@ function Division({ division, first }: { division: NonNullable<FocusData["divisi
   </FocusMoment>;
 }
 
+function Playoffs({ race, first }: { race: NonNullable<FocusData["playoffs"]>; first: boolean }) {
+  const line = playoffLine(race);
+  const teams = race.seed ? race.spots : [...race.spots, { team: "NYJ", place: "outside them, the Jets", record: race.record }];
+  return <FocusMoment id="playoffs" first={first} label="AFC playoff picture" heading={<>{line.lead} <em>{line.rest}</em></>}
+    actions={<Go href="/game-day#playoffs">Full AFC table</Go>}>
+    <figure className={shared.shape}>
+      <div className={styles.seeds} role="img" aria-label={teams.map((team) => `${team.place} ${team.record}`).join(", ")}>
+        {teams.map((team, index) => <span key={team.team} className={team.team === "NYJ" ? styles.us : undefined}>{index < 7 ? index + 1 : race.eliminated ? "Out" : "–"}<b>{team.team}</b>{team.record}</span>)}
+      </div>
+      <figcaption>{race.over ? "The seven AFC playoff teams, by seed." : "The seven AFC playoff teams if the season ended today, by seed."}{race.eliminated && !race.over ? " Even by winning out, the Jets can’t join them." : ""}{race.counted ? "" : " The Jets’ latest result isn’t counted yet."}</figcaption>
+    </figure>
+  </FocusMoment>;
+}
+
 function Media({ media, first }: { media: NonNullable<FocusData["media"]>; first: boolean }) {
   return <FocusMoment id="media" first={first} label={`Watch & read · ${media.outlet}`} heading={<>{media.title}</>}
     actions={<Go href="/media">Browse the Media Room</Go>}>
@@ -171,6 +186,7 @@ export default function FocusHome({
     showNext && data.next ? { id: "next", title: "Next game", answer: `${data.next.home ? "Vs" : "At"} ${data.next.place}, ${on(data.next.kickoff ?? `${data.next.date}T17:00:00Z`, { weekday: "short" })}` } : null,
     data.season ? { id: "season", title: `${data.season.year} season`, answer: record(data.season.wins, data.season.losses, data.season.ties) } : null,
     data.division ? { id: "division", title: data.division.name, answer: data.division.place === 1 ? "First" : `${ORDINAL[data.division.place - 1] ?? data.division.place}, ${halfGames(data.division.back)} back` } : null,
+    data.playoffs ? { id: "playoffs", title: "Playoff picture", answer: playoffLine(data.playoffs).answer } : null,
     leadersMoment ? { id: "leaders", title: leadersMoment.title, answer: leadersMoment.answer } : null,
     newsMoment ? { id: "headlines", title: newsMoment.title, answer: newsMoment.answer } : null,
     data.media ? { id: "media", title: "Watch & read", answer: data.media.outlet } : null,
@@ -188,6 +204,7 @@ export default function FocusHome({
     {showNext && data.next ? <FocusNext next={data.next} initialTime={renderedAt} matchup={stale ? null : data.next.matchup} first={firstId === "next"} go={{ href: "/game-day", label: "Game Day" }} /> : null}
     {data.season ? <HomeSeason season={data.season} first={firstId === "season"} detail={seasonWeek} /> : null}
     {data.division ? <Division division={data.division} first={firstId === "division"} /> : null}
+    {data.playoffs ? <Playoffs race={data.playoffs} first={firstId === "playoffs"} /> : null}
     {leadersMoment?.content}
     {newsMoment?.content}
     {data.media ? <Media media={data.media} first={firstId === "media"} /> : null}
