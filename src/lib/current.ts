@@ -55,6 +55,18 @@ export type DraftOrder = {
   teams: { team: string; wins: number; losses: number; ties: number; /** Opponents' combined win percentage. */ schedule: number; pick: number; through: number }[];
 };
 
+export type InjuredPlayer = {
+  id: string; name: string; position: string;
+  /** The listed body part or illness; "Not an injury" when the team gives another reason. */
+  injury: string | null;
+  /** The game status, named shortly before kickoff. */
+  status: "out" | "doubtful" | "questionable" | null;
+  practice: "none" | "limited" | "full" | null;
+};
+
+/** Both teams' official reports for the next game. No players means that team has not been listed yet. */
+export type InjuryReport = { gameId: string; /** When the source file last changed. */ reportedAt: string; checkedAt: string; teams: { team: string; players: InjuredPlayer[] }[] };
+
 export type CurrentSnapshot = {
   schemaVersion: 1;
   season: number;
@@ -74,6 +86,7 @@ export type CurrentSnapshot = {
   /** Published from midseason. */
   playoffs?: PlayoffPicture;
   draft?: DraftOrder;
+  injuries?: InjuryReport;
 };
 
 export type ResultGame = Pick<Game,

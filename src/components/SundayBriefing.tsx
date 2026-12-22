@@ -53,11 +53,12 @@ function Unit({ side, name, us, measure, epa, plays, games, unit }: {
 }
 
 /** The matchup as a focus moment: one plain sentence, each unit pairing as two bars ranked against the league, then where to watch. */
-export default function SundayBriefing({ game, overdue, snapshot, analytics }: {
+export default function SundayBriefing({ game, overdue, snapshot, analytics, tv }: {
   game: ScheduledGame;
   overdue: boolean;
   snapshot: CurrentSnapshot;
   analytics: SeasonAnalytics | null;
+  tv?: { phrase: string; regional: boolean } | null;
 }) {
   const questions = overdue ? [] : previewQuestions(game, analytics);
   const report = overdue ? null : selectMatchdayReport(game);
@@ -87,6 +88,6 @@ export default function SundayBriefing({ game, overdue, snapshot, analytics }: {
       <figcaption>A longer bar is a better rank among the teams with analyzed games{analytics.throughWeek != null ? `, through Week ${analytics.throughWeek}` : ""}{analytics.throughDate ? ` (${formatDate(analytics.throughDate)})` : ""}. Offenses rank by points added per play, defenses by points allowed. Each unit faced its own opponents; these rates do not predict this game’s result. <Link href="/how-made#efficiency">EPA, sample rules &amp; sources <span aria-hidden="true">↗</span></Link></figcaption>
     </figure> : <p className={shared.caption}>{overdue ? "Kickoff has passed as of the results check. The final appears here once it is recorded." : "Validated offensive and defensive play samples are not available for this fixture."}</p>}
     {regular ? <p className={shared.reveal}>A win makes them {record(summary.wins + 1, summary.losses, summary.ties)}. A loss makes them {record(summary.wins, summary.losses + 1, summary.ties)}.</p> : null}
-    <MatchdayDesk report={report} />
+    <MatchdayDesk report={report} tv={overdue ? null : tv} />
   </section>;
 }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { refreshLiveFootball, validateLiveFootball, footballScheduleSource, footballSummarySource } from './football-live.mjs';
+import { refreshLiveFootball, validateLiveFootball, footballScheduleSource, footballSummarySource, networksFrom } from './football-live.mjs';
+import { whereToWatch } from '../src/lib/football-live.ts';
 import { mergeConfirmedFootballSchedule } from './refresh-football.mjs';
 
 const now = new Date('2026-10-13T17:00:00.000Z');
@@ -300,4 +301,38 @@ test('a failed refresh names its step and cause with fixed codes and no provider
     assert.deepEqual(calls.map(([, detail]) => detail), [expected]);
     assert.ok(!JSON.stringify(calls).includes('private-provider'));
   }
+});
+
+const listing = (shortName, type = 'TV', extra = {}) => ({ type: { shortName: type }, market: { type: 'National' }, media: { shortName }, lang: 'en', region: 'us', ...extra });
+test('a scheduled game names its television channels, or its streaming service when there are none', async () => {
+  assert.deepEqual(networksFrom([listing('CBS')]), ['CBS']);
+  assert.deepEqual(networksFrom([listing('ESPN'), listing('ABC'), listing('Disney+', 'Streaming')]), ['ESPN', 'ABC']);
+  assert.deepEqual(networksFrom([listing('Prime Video', 'Streaming')]), ['Prime Video']);
+  assert.deepEqual(networksFrom([listing('NFL Net'), listing('NFL+', 'Streaming')]), ['NFL Network']);
+  assert.deepEqual(networksFrom([listing('CBS'), listing('NFL Sunday Ticket', 'Subscription Package', { market: { type: 'Away' } }), listing('CBS')]), ['CBS']);
+  // Local, foreign and unreadable listings are skipped, never guessed at.
+  for (const odd of [undefined, null, {}, [], [null], [listing('TSN', 'TV', { region: 'ca' })], [listing('WCBS', 'TV', { market: { type: 'Home' } })], [listing('<b>CBS</b>')], [{ media: { shortName: 'CBS' } }]]) assert.deepEqual(networksFrom(odd), []);
+  const input = fixtures();
+  input.body.events.forEach((entry) => { entry.competitions[0].broadcasts = [listing('CBS')]; });
+  const { feed } = await refresh(input);
+  assert.equal(feed.games[0].networks, undefined, 'a finished game needs no channel');
+  assert.deepEqual(feed.games[1].networks, ['CBS']);
+  input.body.events[1].competitions[0].broadcasts = { surprise: true };
+  const odd = (await refresh(input)).feed;
+  assert.equal(odd.status, 'ready', 'an unfamiliar listing never holds back a score'); assert.equal(odd.games[1].networks, undefined);
+  for (const networks of [[], ['<i>'], 'CBS', ['A', 'B', 'C', 'D']]) assert.throws(() => validateLiveFootball({ ...feed, games: [feed.games[0], { ...feed.games[1], networks }] }), /Invalid live football edition/);
+  assert.throws(() => validateLiveFootball({ ...feed, featured: null, games: [{ ...feed.games[0], networks: ['CBS'] }, feed.games[1]] }), /Invalid live football edition/);
+});
+
+test('regional networks are placed in the Jets market, and an old or silent feed says nothing', async () => {
+  const input = fixtures(); input.body.events[1].competitions[0].broadcasts = [listing('CBS')];
+  const { feed } = await refresh(input), asOf = now.toISOString(), id = feed.games[1].gameId;
+  const on = (...networks) => whereToWatch({ ...feed, games: [{ ...feed.games[1], networks }] }, id, asOf);
+  assert.deepEqual(whereToWatch(feed, id, asOf), { phrase: 'on CBS in the New York area', regional: true });
+  assert.deepEqual(on('ESPN', 'ABC'), { phrase: 'on ESPN and ABC', regional: false });
+  assert.deepEqual(on('Prime Video'), { phrase: 'on Prime Video', regional: false });
+  assert.equal(whereToWatch(feed, feed.games[0].gameId, asOf), null);
+  assert.equal(whereToWatch(feed, '2026_18_NYJ_BUF', asOf), null);
+  assert.equal(whereToWatch(feed, id, new Date(now.getTime() + 2 * 86_400_000).toISOString()), null);
+  assert.equal(whereToWatch(null, id, asOf), null);
 });

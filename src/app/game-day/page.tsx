@@ -15,6 +15,8 @@ import shared from "@/components/Focus.module.css";
 import { completedGames, currentSeasonSummary, divisionPicture, formatCheckedAt, formatDate, nextScheduledGame, recordLabel } from "@/lib/current";
 import { betterOfNote, draftLine, draftView } from "@/lib/draft-picks";
 import { placeName, playoffRace, seasonWeeks } from "@/lib/focus";
+import { whereToWatch } from "@/lib/football-live";
+import { injuryDetail, injuryLine, injuryOthers, injuryStatus, injuryView } from "@/lib/injuries";
 import { halfGames, ORDINAL, on, record } from "@/lib/focus-format";
 import { loadAnalytics, loadCurrent, loadGames } from "@/lib/load-games";
 import { loadLeagueHistory } from "@/lib/load-league-history";
@@ -58,7 +60,10 @@ export default async function GameDayPage() {
   const latestDrives = latestFinal && driveReports.has(latestFinal.id) ? latestFinal : null;
   const played = summary.wins + summary.losses + summary.ties;
   const schedule = snapshot?.schedule.filter((game) => game.seasonType === "REG") ?? [];
-  const nextGame = next ? { week: next.game.week, postseason: next.game.seasonType === "POST", place: placeName(next.game.opponentDisplay), home: next.game.atHome, date: next.game.date, kickoff: next.game.kickoff, overdue: next.overdue } : null;
+  const tv = snapshot && next && !next.overdue ? whereToWatch(live, next.game.id, snapshot.checkedAt) : null;
+  const nextGame = next ? { week: next.game.week, postseason: next.game.seasonType === "POST", place: placeName(next.game.opponentDisplay), home: next.game.atHome, date: next.game.date, kickoff: next.game.kickoff, overdue: next.overdue, tv: tv?.phrase } : null;
+  const injuries = next && !next.overdue ? injuryView(snapshot, next.game.id) : null;
+  const injurySay = injuries ? injuryLine(injuries) : null;
   const place = picture && standings ? standings.teams.findIndex((row) => row.team === "NYJ") + 1 : 0;
   // Play it out while regular-season games remain and the playoff counts are published.
   const weeks = seasonWeeks(snapshot);
@@ -69,6 +74,7 @@ export default async function GameDayPage() {
     liveGame ? { id: "kickoff", title: liveGame.state === "live" && live?.status === "ready" ? "Live game" : "Game update", answer: liveGame.jetsScore !== null && liveGame.oppScore !== null ? `Jets ${liveGame.jetsScore}–${liveGame.oppScore}` : liveGame.detail }
       : nextGame ? { id: "kickoff", title: "Next game", answer: `${nextGame.home ? "Vs" : "At"} ${nextGame.place}, ${on(nextGame.kickoff ?? `${nextGame.date}T17:00:00Z`, { weekday: "short" })}` } : { id: "kickoff", title: "Next game", answer: "None scheduled" },
     next && snapshot ? { id: "briefing", title: "The matchup", answer: "Unit by unit" } : null,
+    injurySay ? { id: "injuries", title: "Injuries", answer: injurySay.answer } : null,
     snapshot ? { id: "ticket", title: "Your call", answer: "Call the score" } : null,
     snapshot ? { id: "standings", title: standings?.division ?? "Standings", answer: picture ? (place === 1 ? (picture.atTop > 1 ? "Tied for first" : "First") : `${ORDINAL[place - 1] ?? place}, ${halfGames(picture.back)} back`) : "Pending" } : null,
     raceLine ? { id: "playoffs", title: "Playoff picture", answer: raceLine.answer } : null,
@@ -89,8 +95,20 @@ export default async function GameDayPage() {
       : <FocusMoment id="kickoff" first label="Next game" heading="No game on the schedule."><p className={shared.caption}>{snapshot ? "No remaining fixture is listed in this edition." : "The next fixture is unavailable in this edition."}</p></FocusMoment>}
 
     {next && snapshot ? <FocusMoment id="briefing" hosts>
-      <SundayBriefing game={next.game} overdue={next.overdue} snapshot={snapshot} analytics={analytics} />
+      <SundayBriefing game={next.game} overdue={next.overdue} snapshot={snapshot} analytics={analytics} tv={tv} />
       <details className={shared.unfold}><summary className="disclosure"><span><span className="when-closed">See every unit number</span><span className="when-open">Hide the unit numbers</span></span></summary><div><Matchup game={next.game} overdue={next.overdue} analytics={analytics} /></div></details>
+    </FocusMoment> : null}
+
+    {injuries && injurySay && next ? <FocusMoment id="injuries" label={`Injury report · ${next.game.seasonType === "POST" ? "Playoffs" : `Week ${next.game.week}`}`} heading={<>{injurySay.lead} <em>{injurySay.rest}</em></>}
+      actions={<a className={shared.go} href="https://www.newyorkjets.com/team/injury-report/" target="_blank" rel="noopener noreferrer">Latest official report <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>}>
+      <div className={styles.injuries} data-injuries>
+        {injuries.teams.map((entry) => { const { team, players } = entry, name = teamIdentity(team)?.nickname ?? placeName(team), others = injuryOthers(entry, injuries.statuses); return <section key={team} aria-label={`${name} injuries`}>
+          <h3>{name}</h3>
+          {players.length ? <ul>{players.map((player) => <li key={player.id} data-status={player.status ?? undefined}><strong>{player.name}</strong><b>{injuryStatus(player)}</b><span>{injuryDetail(player)}</span></li>)}</ul> : null}
+          {others ? <p className={shared.note}>{others}</p> : null}
+        </section>; })}
+      </div>
+      <p className={shared.caption}>{injuries.statuses ? "Doubtful means unlikely to play; questionable means uncertain." : "This is practice so far. Teams name who is out or questionable closer to the game."} Updated {formatCheckedAt(injuries.reportedAt)} from the <a href="https://github.com/nflverse/nflverse-data/releases/tag/injuries">NFL’s official reports, collected by nflverse</a> about once a day.</p>
     </FocusMoment> : null}
 
     {snapshot ? <FocusMoment id="ticket" hosts>

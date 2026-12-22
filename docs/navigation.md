@@ -6,8 +6,8 @@ their filters and place intact.
 
 | Destination | Main job |
 | --- | --- |
-| `/` | One thing at a time for this week and this season: live or latest result, next game, season, division, AFC playoff picture and the Jets' first-round draft picks from midseason, stat leaders, official team news, current media coverage, then every section |
-| `/game-day` | Focus view: the next game, the matchup as one plain sentence and each unit pairing as league-ranked bars, with every unit number opening in place, your score call, AFC East standings, all 16 AFC teams by playoff seed and the first 18 draft picks from midseason, the season in margins with the full schedule, league context |
+| `/` | One thing at a time for this week and this season: live or latest result, next game with its TV network and the Jets' injury report in one line, season, division, AFC playoff picture and the Jets' first-round draft picks from midseason, stat leaders, official team news, current media coverage, then every section |
+| `/game-day` | Focus view: the next game and its TV network, the matchup as one plain sentence and each unit pairing as league-ranked bars, with every unit number opening in place, both teams' injury reports once they are filed, your score call, AFC East standings, all 16 AFC teams by playoff seed and the first 18 draft picks from midseason, the season in margins with the full schedule, league context |
 | `/team` | Focus view: who leads the passing, rushing and receiving yards, the roster by position (each position opens the roster filtered to it), the newest official headlines |
 | `/team/roster` | Find a player and inspect the roster |
 | `/team/stats` | Recorded player production |

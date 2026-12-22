@@ -30,7 +30,7 @@ export type FocusData = {
     href: string; hrefLabel: string; line: FocusPoint[]; turningPoint: FocusTurningPoint | null; play?: HomePlay;
     recap?: HomeGameRecap; replayHref?: string;
   } | null;
-  next: { id: string; week: number; postseason: boolean; opponent: string; place: string; home: boolean; date: string; kickoff: string | null; overdue: boolean; matchup: { href: string; label: string } | null } | null;
+  next: { id: string; week: number; postseason: boolean; opponent: string; place: string; home: boolean; date: string; kickoff: string | null; overdue: boolean; matchup: { href: string; label: string } | null; injuries?: string; tv?: string } | null;
   season: { year: number; wins: number; losses: number; ties: number; byeWeek: number | null; weeks: { week: number; opponent: string | null; home: boolean | null; state: WeekState; score: string | null; date?: string }[] } | null;
   division: { name: string; place: number; back: number; leader: string; tiedAtTop: number; teams: { team: string; place: string; wins: number; losses: number; ties: number; games: number; pointsFor: number; pointsAgainst: number; us: boolean }[] } | null;
   playoffs: PlayoffRace | null;
