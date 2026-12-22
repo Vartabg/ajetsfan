@@ -88,8 +88,9 @@ test("published case and player are readable with JavaScript disabled and retain
   await expect(page.locator("#final")).toContainText("2002 · Playoffs");
   await expect(page.locator("main time").first()).toHaveAttribute("datetime", "2003-01-04");
   await expect(page.locator("#more").getByRole("link", { name: /Seasons/ })).toHaveAttribute("href", "/seasons");
-  await expect(page).toHaveTitle(/Jets 41–0 IND/);
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /Jets 41–0 IND/);
+  await expect(page).toHaveTitle("Jets 41, Colts 0 · Jan 4, 2003");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Jets 41, Colts 0 · Jan 4, 2003");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /^The Jets beat the Colts 41–0\. /);
   await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /\/games\/2002_18_IND_NYJ\/opengraph-image/);
   await page.goto(playerPath);
   await expect(page.getByRole("heading", { level: 1, name: player.name })).toBeVisible();

@@ -5,6 +5,7 @@ import path from "node:path";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { formatDate, type CurrentSnapshot, type FinalGame } from "../src/lib/current";
+import { teamIdentity, teamShortName } from "../src/lib/teams";
 import { readDrives, type RuntimeDrives } from "../src/lib/drives";
 import { pageMetadata } from "../src/lib/site";
 import { confirmedDriveGame } from "../src/lib/drive-game-page.mjs";
@@ -55,7 +56,7 @@ test("the real loader, game page, metadata and share image publish a new final w
   expect(actual?.game).toEqual(final);
   expect(await loader("unknown")).toBeNull();
   expect(await loader(current.schedule.find((game) => game.status === "scheduled")!.id)).toBeNull();
-  const imports = { "@/lib/load-game-page": { loadGamePage: loader }, "@/lib/current": { formatDate },
+  const imports = { "@/lib/load-game-page": { loadGamePage: loader }, "@/lib/current": { formatDate }, "@/lib/teams": { teamIdentity, teamShortName },
     "@/lib/site": { pageMetadata }, "./DriveGameReport": { default: "drive-game-report" },
     "@/lib/load-games": { loadCurve: async () => { curvesRead++; throw Error("No published WP analysis"); } } };
   const route = serverModule("src/app/games/[id]/page.tsx", imports);
@@ -66,7 +67,7 @@ test("the real loader, game page, metadata and share image publish a new final w
   expect(rendered.props.drives).toEqual(edition.drives);
   expect(curvesRead).toBe(0);
   const metadata = await (route.generateMetadata as (props: RouteProps) => Promise<{ title: string; description: string }>)(props);
-  expect(metadata.title).toContain("Jets 20–17");
+  expect(metadata.title).toContain(`Jets 20, ${teamShortName(final.opponentDisplay)} 17`);
   expect(metadata.description).toContain("Confirmed final score and verified drive chart");
   expect(metadata.description).toContain("analysis are pending");
   expect(metadata.description).not.toContain("model win-probability curve");
@@ -87,7 +88,7 @@ const modules = {
   "@/components/FocusShell": compile("src/components/FocusShell.tsx"), "@/components/FocusMoment": compile("src/components/FocusMoment.tsx"),
   "@/components/DriveChart": compile("src/components/DriveChart.tsx"), "@/lib/current": compile("src/lib/current.ts"),
   "@/lib/drives": compile("src/lib/drives.ts"), "@/lib/teams": compile("src/lib/teams.ts"),
-  "@/lib/site-sections": compile("src/lib/site-sections.ts"), "@/lib/focus-format": compile("src/lib/focus-format.ts"),
+  "@/lib/site-sections": compile("src/lib/site-sections.ts"), "@/lib/focus-format": compile("src/lib/focus-format.ts"), "./focus-format": compile("src/lib/focus-format.ts"),
   "next/navigation": 'exports.usePathname=()=>"/games/new-final";',
   "@/components/IntentLink": 'exports.default=({href,children,className,onClick})=>require("react").createElement("a",{href,className,onClick},children);',
   "./IntentLink": 'exports.default=({href,children,className,onClick,...rest})=>require("react").createElement("a",{href,className,onClick,"aria-current":rest["aria-current"]},children);',

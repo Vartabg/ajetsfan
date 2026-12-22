@@ -50,6 +50,15 @@ test.describe("a game page", () => {
     await expect(page.locator("#play").getByText("About this analysis", { exact: true })).toHaveCount(1);
   });
 
+  test("the summary tells how the game went, and keeps to the result when the scoring record has gaps", async ({ page }) => {
+    const account = page.locator("#game-report").getByText(/^The Jets (?:won|lost) \d/);
+    await page.goto("/games/2025_08_NYJ_CIN");
+    await expect(account).toHaveText("The Jets won 39–38 on the road against the Cincinnati Bengals. The Bengals led 24–13 at halftime. The Jets kicked the extra point with 1:54 left in the fourth quarter to put the Jets ahead for good.");
+    // A 1999 file has no complete running score, and Washington has no nickname in the archive.
+    await page.goto("/games/1999_03_WAS_NYJ");
+    await expect(account).toHaveText(/^The Jets lost \d+–\d+ at home against Washington\.$/);
+  });
+
   for (const width of [1280, 390, 320]) {
     test(`passes automated accessibility and reflows at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
