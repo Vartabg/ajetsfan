@@ -31,8 +31,10 @@ test("game statuses make the sentence, and a missing Jets report is never read a
 
 test("before statuses the report is about practice", () => {
   const rivals = [player(null, "limited")];
-  expect(say([player(null, "none"), player(null, "none"), player(null, "limited"), player(null)], rivals)).toBe("Two Jets missed practice, one limited.");
-  expect(say([player(null)], rivals)).toBe("No Jets missed practice so far this week.");
+  expect(say([player(null, "none"), player(null, "none"), player(null, "limited"), player(null)], rivals)).toBe("Two Jets missed practice hurt or sick, one limited.");
+  expect(say([player(null)], rivals)).toBe("No Jets missed practice hurt or sick so far this week.");
+  // A resting player is dropped before this point, so without the reason this would claim full attendance.
+  expect(say([player(null, "limited")], rivals)).toBe("No Jets missed practice hurt or sick, one limited.");
   const early = view([player(null, "none"), player(null)], rivals)!;
   expect(early.teams[0].players).toHaveLength(1);
   expect(early.teams.map((team) => injuryOthers(team, early.statuses))).toEqual(["1 more practiced fully.", ""]);

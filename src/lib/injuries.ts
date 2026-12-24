@@ -28,7 +28,8 @@ export function injuryLine({ statuses, teams }: InjuryView): { lead: string; res
   const say = (count: number) => `${COUNT[count] ?? count} Jet${count === 1 ? "" : "s"}`;
   if (!statuses) {
     const missed = players.filter((player) => player.practice === "none").length, limited = players.filter((player) => player.practice === "limited").length;
-    return { lead: `${say(missed)} missed practice${limited ? "," : ""}`, rest: limited ? `${lower(limited)} limited.` : "so far this week.", answer: `${missed} missed practice` };
+    // Rest days and personal absences never reach this list, so the sentence says which absences it counts.
+    return { lead: `${say(missed)} missed practice hurt or sick${limited ? "," : ""}`, rest: limited ? `${lower(limited)} limited.` : "so far this week.", answer: `${missed} missed practice` };
   }
   const out = number("out"), doubtful = number("doubtful"), questionable = number("questionable");
   const others = [doubtful ? `${lower(doubtful)} doubtful` : "", questionable ? `${lower(questionable)} questionable` : ""].filter(Boolean).join(" and ");
