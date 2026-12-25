@@ -1,6 +1,7 @@
 import Link from "@/components/IntentLink";
 import LivePlays from "@/components/LivePlays";
 import CalendarSubscribe from "@/components/CalendarSubscribe";
+import { DraftPicks } from "@/components/DraftMoment";
 import FocusMoment from "@/components/FocusMoment";
 import FocusNext from "@/components/FocusNext";
 import FocusShell, { type FocusEntry } from "@/components/FocusShell";
@@ -12,8 +13,8 @@ import PlayOut from "@/components/PlayOut";
 import SeasonTrend from "@/components/SeasonTrend";
 import SundayBriefing from "@/components/SundayBriefing";
 import shared from "@/components/Focus.module.css";
-import { completedGames, currentSeasonSummary, divisionPicture, formatCheckedAt, formatDate, nextScheduledGame, recordLabel } from "@/lib/current";
-import { betterOfNote, draftLine, draftView } from "@/lib/draft-picks";
+import { completedGames, currentSeasonSummary, divisionPicture, formatCheckedAt, formatDate, nextScheduledGame, recordLabel, seasonOver } from "@/lib/current";
+import { betterOfNote, draftLabel, draftLine, draftView } from "@/lib/draft-picks";
 import { placeName, playoffRace, seasonWeeks } from "@/lib/focus";
 import { whereToWatch } from "@/lib/football-live";
 import { injuryDetail, injuryLine, injuryOthers, injuryStatus, injuryView } from "@/lib/injuries";
@@ -40,6 +41,7 @@ export default async function GameDayPage() {
   const analytics = rawAnalytics?.season === snapshot?.season ? rawAnalytics : null;
   const next = nextScheduledGame(snapshot);
   const summary = currentSeasonSummary(snapshot);
+  const over = seasonOver(snapshot);
   const liveGame = live && showFootballMoment(live, summary.finals.at(-1)?.id) ? live.featured : null;
   const standings = snapshot?.standings ?? null;
   const picture = divisionPicture(standings);
@@ -70,29 +72,62 @@ export default async function GameDayPage() {
   const toPlay = weeks?.weeks.filter((week) => week.state === "next" || week.state === "upcoming").length ?? 0;
   const playOut = weeks && toPlay && history?.playoffsByWins.seasons.length ? { season: weeks, ...history.playoffsByWins } : null;
 
+  const draftEntry = draft ? { id: "draft", title: "Draft order", answer: draftLine(draft).answer } : null;
+  const ticketEntry = snapshot ? { id: "ticket", title: "Your call", answer: over ? "This season’s calls" : "Call the score" } : null;
   const entries = [
     liveGame ? { id: "kickoff", title: liveGame.state === "live" && live?.status === "ready" ? "Live game" : "Game update", answer: liveGame.jetsScore !== null && liveGame.oppScore !== null ? `Jets ${liveGame.jetsScore}–${liveGame.oppScore}` : liveGame.detail }
-      : nextGame ? { id: "kickoff", title: "Next game", answer: `${nextGame.home ? "Vs" : "At"} ${nextGame.place}, ${on(nextGame.kickoff ?? `${nextGame.date}T17:00:00Z`, { weekday: "short" })}` } : { id: "kickoff", title: "Next game", answer: "None scheduled" },
+      : nextGame ? { id: "kickoff", title: "Next game", answer: `${nextGame.home ? "Vs" : "At"} ${nextGame.place}, ${on(nextGame.kickoff ?? `${nextGame.date}T17:00:00Z`, { weekday: "short" })}` } : !over ? { id: "kickoff", title: "Next game", answer: "None scheduled" } : draft ? null : { id: "kickoff", title: "Next game", answer: `After the ${snapshot!.season} season` },
+    over ? draftEntry : null,
     next && snapshot ? { id: "briefing", title: "The matchup", answer: "Unit by unit" } : null,
     injurySay ? { id: "injuries", title: "Injuries", answer: injurySay.answer } : null,
-    snapshot ? { id: "ticket", title: "Your call", answer: "Call the score" } : null,
+    !over ? ticketEntry : null,
     snapshot ? { id: "standings", title: standings?.division ?? "Standings", answer: picture ? (place === 1 ? (picture.atTop > 1 ? "Tied for first" : "First") : `${ORDINAL[place - 1] ?? place}, ${halfGames(picture.back)} back`) : "Pending" } : null,
     raceLine ? { id: "playoffs", title: "Playoff picture", answer: raceLine.answer } : null,
-    draft ? { id: "draft", title: "Draft order", answer: draftLine(draft).answer } : null,
+    !over ? draftEntry : null,
     snapshot ? { id: "season", title: `${snapshot.season} season`, answer: record(summary.wins, summary.losses, summary.ties) } : null,
     playOut ? { id: "play-out", title: "Play it out", answer: `Pick the last ${toPlay}` } : null,
     analytics ? { id: "league", title: "League context", answer: "Where the Jets sit" } : null,
+    over ? ticketEntry : null,
   ].filter((entry): entry is FocusEntry => entry !== null);
 
+  // In season these follow the matchup. Once the season is over the draft leads and saved calls close the page.
+  const draftMoment = draft && snapshot?.draft ? <FocusMoment id="draft" first={over && !liveGame} label={draftLabel(draft)} heading={<>{draftLine(draft).lead} <em>{draftLine(draft).rest}</em></>}
+    actions={<Link href="/history/trades" className={shared.go}>How the Jets got them <span aria-hidden="true">→</span></Link>}>
+    {over ? <figure className={shared.shape}>
+      <DraftPicks view={draft} />
+      <figcaption>The Jets’ next game appears here when the {draft.season} schedule is published.</figcaption>
+    </figure> : null}
+    <div className={styles.standings} data-draft>
+      <div className={styles.standingsHead}><h3>First round</h3><span>{draft.final ? "Final records" : "If the season ended today"} · checked {formatCheckedAt(snapshot.draft.checkedAt)}</span></div>
+      <div className={styles.standingsScroll}><table>
+        <thead><tr><th scope="col">Team</th><th scope="col">Pick</th><th scope="col">Record</th><th scope="col">Opponents</th></tr></thead>
+        <tbody>{draftTeams.map((row) => <tr key={row.team} className={jetsPicks.has(row.team) ? styles.us : undefined}>
+          <th scope="row">{teamIdentity(row.team)?.nickname ?? placeName(row.team)}{jetsPicks.has(row.team) && row.team !== "NYJ" ? <small> to the Jets</small> : null}</th>
+          <td>{row.pick}{row.through > row.pick ? `–${row.through}` : ""}</td><td>{recordLabel(row, draftTies)}</td><td>{(row.schedule * 100).toFixed(1)}%</td></tr>)}</tbody>
+      </table></div>
+      <p className={shared.caption}>Teams outside the playoffs pick first, worst record first. The tiebreak is the easier schedule: the opponents’ combined win percentage. Teams level on both share a range. Picks 19 to 32 depend on the playoffs.{betterOfNote(draft.picks)} Only the Jets’ trades are marked.{draft.counted ? "" : " The Jets’ latest result isn’t counted yet."} Records: <a href="https://github.com/nflverse/nfldata/blob/master/data/standings.csv">nflverse standings</a>.</p>
+    </div>
+  </FocusMoment> : null;
+  const ticketMoment = snapshot ? <FocusMoment id="ticket" hosts>
+    <GameDayTicket game={next?.game ?? null} overdue={next?.overdue ?? false} finals={summary.finals} season={snapshot.season} over={over} />
+  </FocusMoment> : null;
+
   return <FocusShell page="game-day" entries={entries} checkedAt={snapshot?.checkedAt ?? null} className={focusFonts}>
-    <div className={styles.followEntrance}><a href="/game-day/follow" className={shared.go}>Watching on delay? Follow at my TV clock <span aria-hidden="true">→</span></a></div>
+    {over ? null : <div className={styles.followEntrance}><a href="/game-day/follow" className={shared.go}>Watching on delay? Follow at my TV clock <span aria-hidden="true">→</span></a></div>}
     {liveGame && live ? <FocusMoment id="kickoff" first label={`${live.status === "retained" ? "Last verified game update" : liveGame.state === "live" ? "Live game" : "Latest game update"} · ${liveGame.seasonType === "POST" ? "Playoffs" : `Week ${liveGame.week}`}`}
       heading={<>Jets {liveGame.atHome ? "vs" : "at"} {footballOpponent(liveGame)}.</>}
       actions={<Link href="/team/stats" className={shared.go}>Game &amp; player numbers <span aria-hidden="true">→</span></Link>}>
       <figure className={shared.shape}>{liveGame.state === "live" ? <LivePlays event={liveGame.eventId} nickname={footballOpponent(liveGame)} us={liveGame.jetsScore} them={liveGame.oppScore} clock={editionClock(liveGame)} />
         : <FootballLiveCard feed={live} id="game-day-football-score" />}</figure>
     </FocusMoment> : nextGame && next ? <FocusNext id="kickoff" first next={nextGame} go={{ href: "#ticket", label: "Make your call" }} />
+      : over && draft ? null
+      : over && snapshot ? <FocusMoment id="kickoff" first label="Next game" heading={<>The {snapshot.season} season is over. <em>The Jets finished {record(summary.wins, summary.losses, summary.ties)}.</em></>}
+        actions={<><Link href="/team/news" className={shared.go}>Team news <span aria-hidden="true">→</span></Link><Link href={`/seasons/${snapshot.season}`} className={shared.go}>Season page <span aria-hidden="true">→</span></Link></>}>
+        <p className={shared.caption}>Their next game appears here when the {snapshot.season + 1} schedule is published.</p>
+      </FocusMoment>
       : <FocusMoment id="kickoff" first label="Next game" heading="No game on the schedule."><p className={shared.caption}>{snapshot ? "No remaining fixture is listed in this edition." : "The next fixture is unavailable in this edition."}</p></FocusMoment>}
+
+    {over ? draftMoment : null}
 
     {next && snapshot ? <FocusMoment id="briefing" hosts>
       <SundayBriefing game={next.game} overdue={next.overdue} snapshot={snapshot} analytics={analytics} tv={tv} />
@@ -111,9 +146,7 @@ export default async function GameDayPage() {
       <p className={shared.caption}>{injuries.statuses ? "Doubtful means unlikely to play; questionable means uncertain." : "This is practice so far. Teams name who is out or questionable closer to the game."} Updated {formatCheckedAt(injuries.reportedAt)} from the <a href="https://github.com/nflverse/nflverse-data/releases/tag/injuries">NFL’s official reports, collected by nflverse</a> about once a day.</p>
     </FocusMoment> : null}
 
-    {snapshot ? <FocusMoment id="ticket" hosts>
-      <GameDayTicket game={next?.game ?? null} overdue={next?.overdue ?? false} finals={summary.finals} season={snapshot.season} />
-    </FocusMoment> : null}
+    {!over ? ticketMoment : null}
 
     {snapshot ? <FocusMoment id="standings" label={standings?.division ?? "Standings"}
       heading={!picture ? "Standings are pending." : place === 1 ? <>{picture.atTop > 1 ? "Tied for first" : "First"} <em>in the {picture.division}.</em></> : <>{ORDINAL[place - 1] ?? `No. ${place}`} <em>in the {picture.division}, {halfGames(picture.back)} behind {placeName(picture.leader.team)}.</em></>}>
@@ -142,19 +175,7 @@ export default async function GameDayPage() {
       </div>
     </FocusMoment> : null}
 
-    {draft && snapshot?.draft ? <FocusMoment id="draft" label={`${draft.season} NFL draft`} heading={<>{draftLine(draft).lead} <em>{draftLine(draft).rest}</em></>}
-      actions={<Link href="/history/trades" className={shared.go}>How the Jets got them <span aria-hidden="true">→</span></Link>}>
-      <div className={styles.standings} data-draft>
-        <div className={styles.standingsHead}><h3>First round</h3><span>{draft.final ? "Final records" : "If the season ended today"} · checked {formatCheckedAt(snapshot.draft.checkedAt)}</span></div>
-        <div className={styles.standingsScroll}><table>
-          <thead><tr><th scope="col">Team</th><th scope="col">Pick</th><th scope="col">Record</th><th scope="col">Opponents</th></tr></thead>
-          <tbody>{draftTeams.map((row) => <tr key={row.team} className={jetsPicks.has(row.team) ? styles.us : undefined}>
-            <th scope="row">{teamIdentity(row.team)?.nickname ?? placeName(row.team)}{jetsPicks.has(row.team) && row.team !== "NYJ" ? <small> to the Jets</small> : null}</th>
-            <td>{row.pick}{row.through > row.pick ? `–${row.through}` : ""}</td><td>{recordLabel(row, draftTies)}</td><td>{(row.schedule * 100).toFixed(1)}%</td></tr>)}</tbody>
-        </table></div>
-        <p className={shared.caption}>Teams outside the playoffs pick first, worst record first. The tiebreak is the easier schedule: the opponents’ combined win percentage. Teams level on both share a range. Picks 19 to 32 depend on the playoffs.{betterOfNote(draft.picks)} Only the Jets’ trades are marked.{draft.counted ? "" : " The Jets’ latest result isn’t counted yet."} Records: <a href="https://github.com/nflverse/nfldata/blob/master/data/standings.csv">nflverse standings</a>.</p>
-      </div>
-    </FocusMoment> : null}
+    {!over ? draftMoment : null}
 
     {snapshot ? <FocusMoment id="season" label={`${snapshot.season} season`} heading={<>{record(summary.wins, summary.losses, summary.ties)} <em>{played ? `after ${played} game${played === 1 ? "" : "s"}.` : "before the opener."}</em></>}
       actions={<><CalendarSubscribe season={snapshot.season} />{latestDrives ? <Link href={`/games/${encodeURIComponent(latestDrives.id)}#drives`} className={shared.go}>Latest game drives <span aria-hidden="true">→</span></Link> : null}</>}>
@@ -174,5 +195,7 @@ export default async function GameDayPage() {
     {analytics ? <FocusMoment id="league" hosts>
       <LeagueContext analytics={analytics} opponent={next?.game.opponent ?? ""} />
     </FocusMoment> : null}
+
+    {over ? ticketMoment : null}
   </FocusShell>;
 }

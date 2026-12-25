@@ -37,7 +37,8 @@ async function checkLayout(page: Page, route: string, enlarged = false) {
   await expect(page.locator("#top")).toHaveCount(0);
   expect(isFocusRoute(route), `${route}: the published template owns its focus shell`).toBe(true);
   if (route === "/game-day") {
-    await page.locator("summary").filter({ hasText: "See every unit number" }).click();
+    const units = page.locator("summary").filter({ hasText: "See every unit number" });
+    if (await units.count()) await units.click();
     await expect(page.getByText("The season in margins.", { exact: true })).toBeVisible();
   }
   const navigation = page.getByRole("navigation", { name: "Site sections" });

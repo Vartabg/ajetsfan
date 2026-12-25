@@ -209,7 +209,8 @@ test("native disclosures toggle visible and accessible labels with Space and Ent
   // The ticket form renders after hydration, ahead of the schedule: wait for it, then find each summary by its own label.
   await expect(page.getByText("Checking this fixture’s ticket window…")).toHaveCount(0);
   const closedLabels = (await page.locator("summary.disclosure").filter({ visible: true }).locator(".when-closed").allTextContents()).map((label) => label.trim());
-  expect(closedLabels.length).toBeGreaterThanOrEqual(3);
+  // The unit numbers and the ticket form need a game to come; the schedule is always there.
+  expect(closedLabels.length).toBeGreaterThanOrEqual(1);
   for (const closedLabel of closedLabels) {
     const summary = page.locator("summary.disclosure").filter({ hasText: closedLabel });
     const details = summary.locator("..");
