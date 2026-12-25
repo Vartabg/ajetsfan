@@ -147,6 +147,26 @@ test('newer runtime media verifies without relaxing the exact football edition o
   await assert.rejects(verifyPublishedData({ ...options, expected: fullExpected, attempts: 1, fetcher: async () => response(health) }), /source snapshot differs/);
 });
 
+test('one outlet blocking the live site does not fail a publication, while an outage or another old outlet does', async () => {
+  const earlier = '2026-09-29T12:00:00.000Z', later = '2026-09-30T12:10:00.000Z';
+  const fullExpected = { ...expected, feeds: { media: expected.checkedAt },
+    mediaSources: { 'jets-x-factor': expected.checkedAt, 'wfan-videos': expected.checkedAt } };
+  const health = { ...healthy(), mediaScheduler: { mode: 'runtime', status: 'ready', updatedAt: later },
+    mediaSources: { 'jets-x-factor': { status: 'overdue', checkedAt: earlier }, 'wfan-videos': { status: 'ready', checkedAt: later } } };
+  health.feeds.media.checkedAt = earlier;
+  const verify = (status = 200) => verifyPublishedData({ ...options, expected: fullExpected, attempts: 1, fetcher: async () => response(health, status) });
+  const result = await verify();
+  assert.deepEqual(result.degradedFeeds, []);
+  assert.equal(result.lateOutlet, 'jets-x-factor');
+  health.mediaSources['wfan-videos'].checkedAt = earlier;
+  await assert.rejects(verify(), /source snapshot differs/);
+  health.mediaSources['wfan-videos'].status = 'overdue';
+  health.feeds.media.status = 'overdue';
+  health.mediaScheduler.status = 'degraded';
+  health.status = 'degraded';
+  await assert.rejects(verify(503), /runtime media delivery/);
+});
+
 test('a fresh baked fallback cannot falsely verify an unavailable runtime scheduler', async () => {
   const health = { ...healthy(), status: 'degraded', mediaScheduler: { mode: 'fallback', status: 'unavailable', updatedAt: null } };
   await assert.rejects(verifyPublishedData({ ...options, attempts: 1, fetcher: async () => response(health, 503) }), /runtime media delivery/);

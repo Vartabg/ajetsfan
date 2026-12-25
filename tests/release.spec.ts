@@ -112,10 +112,25 @@ test("fresh scores cannot hide stale media, league comparisons, tracking or trad
   const media = editionHealth(freshCurrent, freshCoverage, null, now, { ...freshAutomation, media: [
     ...freshAutomation.media, { id: "old-publisher", status: "retained", checkedAt: old },
   ] });
-  expect(media.feeds.media.status).toBe("overdue");
+  // One late publisher is named without failing the site.
+  expect(media.status).toBe("healthy");
+  expect(media.feeds.media.status).toBe("ready");
   expect(media.feeds.media.checkedAt).toBe(old);
   expect(media.mediaSources["jets-news"].status).toBe("ready");
   expect(media.mediaSources["old-publisher"].status).toBe("overdue");
+  const outage = editionHealth(freshCurrent, freshCoverage, null, now, { ...freshAutomation, media: [
+    ...freshAutomation.media, { id: "late-one", status: "retained", checkedAt: old }, { id: "late-two", status: "retained", checkedAt },
+  ] });
+  expect(outage.status).toBe("degraded");
+  expect(outage.feeds.media.status).toBe("overdue");
+  const nothingReady = editionHealth(freshCurrent, freshCoverage, null, now, { ...freshAutomation, media: [{ id: "only", status: "ready", checkedAt: old }] });
+  expect(nothingReady.status).toBe("degraded");
+  expect(nothingReady.feeds.media.status).toBe("overdue");
+  const neverChecked = editionHealth(freshCurrent, freshCoverage, null, now, { ...freshAutomation, media: [
+    ...freshAutomation.media, { id: "missing", status: "unavailable", checkedAt: null },
+  ] });
+  expect(neverChecked.status).toBe("degraded");
+  expect(neverChecked.feeds.media.status).toBe("unavailable");
   const unavailable = editionHealth(freshCurrent, freshCoverage, null, now, { ...freshAutomation, media: [
     { id: "retained", status: "retained", checkedAt }, { id: "missing", status: "unavailable", checkedAt: null },
   ] });

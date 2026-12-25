@@ -1,6 +1,7 @@
 import { appendFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as pause } from 'node:timers/promises';
+import { singleLateOutlet } from '../src/lib/media-outlet-health.mjs';
 import { FOOTBALL_QUIET_REFRESH_MINUTES, MINUTE_MS as minute, analysisOverdueMinutes, footballOverdueMinutes } from '../src/lib/publishing-cadence.mjs';
 
 const origin = 'https://ajetsfan.com';
@@ -108,20 +109,26 @@ async function checkHealth(request, now) {
       }
     }
   }
+  const outlets = record(health.mediaSources) ? health.mediaSources : {};
+  const behind = health.feeds?.media?.status === 'ready' ? singleLateOutlet(outlets) : null;
+  const lateOutlet = behind && validClock(outlets[behind].checkedAt, now) ? behind : null;
+  const notices = lateOutlet
+    ? [`media source ${label(lateOutlet)}: ${outlets[lateOutlet].status}, last successful check ${outlets[lateOutlet].checkedAt}`] : [];
   const groups = [
     ['feed', record(health.feeds) ? health.feeds : {}, feeds],
-    ['media source', record(health.mediaSources) ? health.mediaSources : {}, []],
+    ['media source', outlets, []],
   ];
   if (!Object.keys(groups[1][1]).length) issues.push('Missing media source checks');
   for (const [group, entries, required] of groups) {
     for (const name of new Set([...required, ...Object.keys(entries)])) {
       const feed = entries[name];
       const key = `${group} ${label(name)}`;
+      if (group === 'media source' && name === lateOutlet) continue;
       if (feed?.status !== 'ready') issues.push(`${key}: ${label(feed?.status)}`);
       else if (!validClock(feed.checkedAt, now)) issues.push(`${key}: missing or invalid successful check time`);
     }
   }
-  return { path, issues, diagnostic, archiveIncident: tradeArchiveIncident(response, health, now)?.id };
+  return { path, issues, notices, diagnostic, archiveIncident: tradeArchiveIncident(response, health, now)?.id };
 }
 
 export async function checkSite({ fetcher = fetch, now = Date.now, sleep = pause } = {}) {
@@ -143,9 +150,10 @@ export async function checkSite({ fetcher = fetch, now = Date.now, sleep = pause
 }
 
 export function formatReport(results) {
-  return ['## ajetsfan.com production health', '', ...results.flatMap(({ path, issues, diagnostic }) => [
+  return ['## ajetsfan.com production health', '', ...results.flatMap(({ path, issues, notices = [], diagnostic }) => [
     `- **\`${path}\`** ${issues.length ? 'failed' : 'passed'}`,
     ...issues.map((issue) => `  - ${issue}`),
+    ...notices.map((notice) => `  - Reported, not failing: ${notice}`),
     ...(diagnostic ? ['', '~~~text', diagnostic.replaceAll('~~~', '~ ~ ~'), '~~~', ''] : []),
   ]), ''].join('\n');
 }
@@ -155,7 +163,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const report = formatReport(results);
   if (process.env.GITHUB_STEP_SUMMARY) {
     // Keep response bodies in the summary, outside the runner's workflow command stream.
-    console.log(formatReport(results.map(({ path, issues }) => ({ path, issues }))));
+    console.log(formatReport(results.map(({ path, issues, notices }) => ({ path, issues, notices }))));
+    // Notices hold only validated names, states and clocks, so they can annotate a passing run.
+    for (const notice of results.flatMap(({ notices = [] }) => notices)) console.log(`::warning title=One media outlet is behind::${notice}`);
     await appendFile(process.env.GITHUB_STEP_SUMMARY, report);
   } else {
     console.log(report);
