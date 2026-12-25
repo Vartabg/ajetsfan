@@ -96,6 +96,36 @@ test('reports a retained feed, a retained publisher, a missing feed and a schedu
   ]);
 });
 
+test('names one late outlet on a passing check and fails when a second is late', async () => {
+  const health = healthyEdition();
+  health.mediaSources['jets-x-factor'] = { status: 'overdue', checkedAt: '2026-11-23T12:00:00Z' };
+  const passing = await fixture({ health }).result;
+  assert.deepEqual(passing.at(-1).issues, []);
+  assert.deepEqual(passing.at(-1).notices, ['media source jets-x-factor: overdue, last successful check 2026-11-23T12:00:00Z']);
+  assert.match(formatReport(passing), /`\/api\/health`\*\* passed\n  - Reported, not failing: media source jets-x-factor: overdue/);
+
+  health.mediaSources['another-publisher'] = { status: 'retained', checkedAt };
+  health.feeds.media.status = 'overdue';
+  health.mediaScheduler.status = 'degraded';
+  health.status = 'degraded';
+  const failing = await fixture({ health, healthStatus: 503 }).result;
+  assert.deepEqual(failing.at(-1).issues, [
+    'HTTP 503',
+    'Site health is degraded',
+    'mediaScheduler: mode runtime, status degraded',
+    'feed media: overdue',
+    'media source jets-x-factor: overdue',
+    'media source another-publisher: retained',
+  ]);
+  assert.deepEqual(failing.at(-1).notices, []);
+});
+
+test('does not excuse a late outlet that has never been checked', async () => {
+  const health = healthyEdition();
+  health.mediaSources['jets-x-factor'] = { status: 'unavailable', checkedAt: null };
+  assert.deepEqual((await fixture({ health }).result).at(-1).issues, ['media source jets-x-factor: unavailable']);
+});
+
 test('includes the 503 diagnostic body alongside the specific overdue trade feed', async () => {
   const health = overdueArchive();
   const { result, delays } = fixture({ health, healthStatus: 503 });
