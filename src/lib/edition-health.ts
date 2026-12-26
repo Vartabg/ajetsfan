@@ -2,6 +2,7 @@ import type { CurrentSnapshot } from "./current";
 import type { CoverageSnapshot, FeedState } from "./coverage";
 import type { SeasonAnalytics } from "./analytics";
 import type { FootballEdition } from "./load-football";
+import { singleLateOutlet } from "./media-outlet-health.mjs";
 import { ANALYSIS_WAKE_MINUTES, MINUTE_MS, analysisOverdueMinutes, footballOverdueMinutes } from "./publishing-cadence.mjs";
 
 export type HealthFeed = { status: "ready" | "retained" | "unavailable" | "overdue" | "unknown"; checkedAt: string | null; ageMinutes: number | null };
@@ -34,7 +35,8 @@ export function editionHealth(current: CurrentSnapshot | null, coverage: Coverag
   const mediaSources = Object.fromEntries((automation.media ?? []).map((source) => [source.id, sourceHealth(source, now, 30 * 60_000)]));
   const mediaChecks = Object.values(mediaSources);
   const media: HealthFeed = !mediaChecks.length ? sourceHealth(undefined, now) : {
-    status: (["unavailable", "unknown", "overdue", "retained", "ready"] as const).find((status) => mediaChecks.some((feed) => feed.status === status))!,
+    // The late outlet keeps its own status in mediaSources, and checkedAt stays the oldest check.
+    status: singleLateOutlet(mediaSources) ? "ready" : (["unavailable", "unknown", "overdue", "retained", "ready"] as const).find((status) => mediaChecks.some((feed) => feed.status === status))!,
     checkedAt: mediaChecks.some((feed) => !feed.checkedAt) ? null : mediaChecks.map((feed) => feed.checkedAt!).sort()[0],
     ageMinutes: mediaChecks.some((feed) => feed.ageMinutes === null) ? null : Math.max(...mediaChecks.map((feed) => feed.ageMinutes!)),
   };

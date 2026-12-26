@@ -37,6 +37,41 @@ export function injuryLine({ statuses, teams }: InjuryView): { lead: string; res
   return { lead: others ? `${lead},` : lead, rest: others ? `${others}.` : "for this game.", answer: `${out} out${questionable + doubtful ? `, ${questionable + doubtful} in doubt` : ""}` };
 }
 
+const POSITION: Record<string, string> = { QB: "quarterback", RB: "running back", FB: "fullback", WR: "wide receiver", TE: "tight end", T: "tackle", G: "guard", C: "center",
+  DT: "defensive tackle", DE: "defensive end", LB: "linebacker", CB: "cornerback", S: "safety", K: "kicker", P: "punter", LS: "long snapper" };
+/** The most absences named one by one. */
+const NAMED = 3;
+const join = (parts: string[]) => parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] ?? "";
+const called = ({ name, position }: InjuredPlayer) => POSITION[position] ? `${POSITION[position]} ${name}` : name;
+const areOrIs = (count: number) => count === 1 ? "is" : "are";
+
+/**
+ * The opponent's report for a reader who knows the Jets better: the absences by name. The report doesn't say who matters
+ * most, so a long list is counted and only its quarterbacks are named.
+ */
+export function opponentInjuryLine({ statuses, teams }: InjuryView, place: string): string {
+  const { players, reported } = teams[1];
+  // A team with nothing filed and a team that only rested players look the same here, so neither is claimed.
+  if (!reported) return `For ${place}, no injuries are listed yet.`;
+  const quarterbacks = (group: InjuredPlayer[]) => group.filter((player) => player.position === "QB").map(called);
+  const absent = players.filter((player) => statuses ? player.status === "out" : player.practice === "none");
+  const verb = statuses ? `${areOrIs(absent.length)} out` : "missed practice hurt or sick";
+  const including = join(quarterbacks(absent));
+  const lead = !absent.length ? (statuses ? "no one is listed as out" : "no one missed practice hurt or sick")
+    : absent.length <= NAMED ? `${join(absent.map(called))} ${verb}`
+    : `${lower(absent.length)} ${verb}${including ? `, including ${including}` : ""}`;
+  const rest = statuses ? (["doubtful", "questionable"] as const).map((status) => {
+    const group = players.filter((player) => player.status === status), named = quarterbacks(group), others = group.length - named.length;
+    const who = join([...named, ...(others ? [`${lower(others)}${named.length ? ` other${others === 1 ? "" : "s"}` : ""}`] : [])]);
+    return who ? `${who} ${areOrIs(group.length)} ${status}` : "";
+  }).filter(Boolean).join(", and ") : (() => {
+    const limited = players.filter((player) => player.practice === "limited").length;
+    return limited ? `${lower(limited)} ${limited === 1 ? "was" : "were"} limited` : "";
+  })();
+  // A name can end in "Jr.", which already closes the sentence.
+  return [`For ${place}, ${lead}`, rest.replace(/^./, (letter) => letter.toUpperCase())].filter(Boolean).map((part) => part.endsWith(".") ? part : `${part}.`).join(" ");
+}
+
 /** "LB · Ankle · full practice" */
 export const injuryDetail = ({ position, injury, practice, status }: InjuredPlayer): string =>
   [position, injury, status && practice ? PRACTICE[practice] : null].filter(Boolean).join(" · ");

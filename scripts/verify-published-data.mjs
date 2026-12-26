@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 import { freshAnalysisScheduler, verifiedRetainedNextGen } from './verify-analysis-source.mjs';
+import { singleLateOutlet } from '../src/lib/media-outlet-health.mjs';
 import { isNextGenCollection } from '../src/lib/nextgen-stats.ts';
 
 const runCommand = promisify(execFile);
@@ -103,6 +104,9 @@ export async function verifyPublishedData({
         && timestamp(health.mediaScheduler?.updatedAt);
       const mediaMatches = (actual, checkedAt) => actual === checkedAt || runtimeMedia
         && timestamp(actual) && timestamp(checkedAt) && Date.parse(actual) >= Date.parse(checkedAt);
+      // An outlet that blocks the site can still answer this runner, so its committed check may be
+      // newer than the live one. Every other outlet must still meet its own minimum.
+      const lateOutlet = runtimeMedia && health.feeds.media.status === 'ready' ? singleLateOutlet(health.mediaSources) : null;
       const runtimeAnalysis = freshAnalysisScheduler(health.analysisScheduler, now());
       if (health.analysisScheduler && !runtimeAnalysis && !(health.analysisScheduler.mode === 'snapshot' && health.analysisScheduler.status === 'not_configured')) {
         issue = 'runtime analysis delivery is unavailable or overdue';
@@ -125,8 +129,8 @@ export async function verifyPublishedData({
         return actual === minimum || ['results', 'news', 'roster', 'stats'].includes(name) && runtimeFootball && newer(actual, minimum);
       };
       if (expected.feeds && Object.entries(expected.feeds).some(([name, checkedAt]) => name === 'media'
-        ? !mediaMatches(health.feeds[name]?.checkedAt, checkedAt) : !matches(name, health.feeds[name]?.checkedAt, checkedAt))
-        || expected.mediaSources && Object.entries(expected.mediaSources).some(([name, checkedAt]) => !mediaMatches(health.mediaSources?.[name]?.checkedAt, checkedAt))) {
+        ? !(lateOutlet && expected.mediaSources) && !mediaMatches(health.feeds[name]?.checkedAt, checkedAt) : !matches(name, health.feeds[name]?.checkedAt, checkedAt))
+        || expected.mediaSources && Object.entries(expected.mediaSources).some(([name, checkedAt]) => name !== lateOutlet && !mediaMatches(health.mediaSources?.[name]?.checkedAt, checkedAt))) {
         issue = 'a deployed source snapshot differs from the local publication';
         onAttempt({ attempt, attempts, issue });
         if (attempt < attempts) await pause(intervalMs);
@@ -134,7 +138,8 @@ export async function verifyPublishedData({
       }
       if (health.feeds.results.status === 'ready' && matches('results', health.feeds.results.checkedAt, expected.checkedAt)) {
         return { attempts: attempt, season: health.season, checkedAt: health.checkedAt, status: health.status,
-          degradedFeeds: FEEDS.filter((name) => health.feeds[name].status !== 'ready').map((name) => ({ name, status: health.feeds[name].status })) };
+          degradedFeeds: FEEDS.filter((name) => health.feeds[name].status !== 'ready').map((name) => ({ name, status: health.feeds[name].status })),
+          lateOutlet: singleLateOutlet(health.mediaSources) };
       }
       issue = 'the expected edition has unavailable or overdue results';
     }
@@ -166,8 +171,9 @@ async function main() {
   });
   const sourceHealth = result.degradedFeeds.length
     ? `Source health is degraded: ${result.degradedFeeds.map(({ name, status }) => `${name} ${status}`).join(', ')}.`
-    : 'All source checks are ready.';
-  const message = `Published ${result.season} edition verified at ${result.checkedAt}. ${sourceHealth}`;
+    : 'All feeds are ready.';
+  const outlet = result.lateOutlet ? ` One media outlet is behind: ${result.lateOutlet}.` : '';
+  const message = `Published ${result.season} edition verified at ${result.checkedAt}. ${sourceHealth}${outlet}`;
   console.log(message);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${message}\n`);
   if (result.degradedFeeds.some(({ name, status }) => status === 'overdue' || ['media', 'rankings', 'nextgen', 'trades'].includes(name) && ['unavailable', 'unknown'].includes(status))) {
