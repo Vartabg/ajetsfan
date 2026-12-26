@@ -76,10 +76,12 @@ test.describe("game evidence helper", () => {
   });
 });
 
+const read = <T,>(file: string) => JSON.parse(readFileSync(path.join(process.cwd(), "public", "data", file), "utf8")) as T;
+
 test("the latest game's visible evidence names both offenses and gives source values with sample counts", async ({ page }) => {
-  const read = <T,>(file: string) => JSON.parse(readFileSync(path.join(process.cwd(), "public", "data", file), "utf8")) as T;
   const games = read<Game[]>("games.json"), current = read<CurrentSnapshot>("current.json"), analytics = read<SeasonAnalytics>("analytics.json");
   const lead = selectLead(games, current).analysis!;
+  test.skip(!lead, "The latest game has not been analyzed yet");
   const stats = analytics.games.find((row) => row.id === lead.id)!;
   await page.goto("/#game-evidence");
   const section = page.getByRole("region", { name: "What each offense produced." });
@@ -103,6 +105,7 @@ test("the latest game's visible evidence names both offenses and gives source va
 });
 
 test("game evidence reflows at 320px with 200% text and keeps all readouts visible", async ({ page }) => {
+  test.skip(!selectLead(read<Game[]>("games.json"), read<CurrentSnapshot>("current.json")).analysis, "The latest game has not been analyzed yet");
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/#game-evidence");
   await page.addStyleTag({ content: "html { font-size: 200%; }" });

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { CurrentSnapshot } from "../src/lib/current";
-import { divisionPicture, nextScheduledGame } from "../src/lib/current";
+import { divisionPicture, nextScheduledGame, seasonOver } from "../src/lib/current";
 import type { TradeLedger } from "../src/lib/draft-trades";
 import { draftView, heldFirsts } from "../src/lib/draft-picks";
 import { injuryView } from "../src/lib/injuries";
@@ -20,14 +20,18 @@ test.beforeEach(async ({ page }) => {
   await page.route((url) => url.pathname === "/_next/image", (route) => route.fulfill({ status: 200, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"/>' }));
 });
 
-test("Game Day is a focus page: the next game first, then the matchup, any injury report, your call, standings, any playoff picture and draft order, the season, the rest of it and the league", async ({ page }) => {
+test("Game Day is a focus page: the next game first in season, then the matchup, any injury report, your call, standings, any playoff picture and draft order, the season, the rest of it and the league", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto("/game-day");
   await expect(page.locator("#top")).toHaveCount(0);
   const ids = await page.locator("[data-focus-moment]").evaluateAll((moments) => moments.map((moment) => moment.id));
   // Play it out appears while regular-season games remain to be played.
   const toPlay = regular.some((game) => game.season === snapshot.season && game.status !== "final");
-  expect(ids).toEqual(["kickoff", ...(next ? ["briefing"] : []), ...(next && !next.overdue && injuryView(snapshot, next.game.id) ? ["injuries"] : []), "ticket", "standings", ...(playoffRace(snapshot) ? ["playoffs"] : []), ...(draft ? ["draft"] : []), "season", ...(toPlay ? ["play-out"] : []), ...(await page.locator("#league").count() ? ["league"] : []), "more"]);
+  if (seasonOver(snapshot)) {
+    // tests/offseason.spec.ts covers this state in full.
+    expect(ids[0]).toBe(draft ? "draft" : "kickoff");
+    expect(ids.at(-2)).toBe("ticket");
+  } else expect(ids).toEqual(["kickoff", ...(next ? ["briefing"] : []), ...(next && !next.overdue && injuryView(snapshot, next.game.id) ? ["injuries"] : []), "ticket", "standings", ...(playoffRace(snapshot) ? ["playoffs"] : []), ...(draft ? ["draft"] : []), "season", ...(toPlay ? ["play-out"] : []), ...(await page.locator("#league").count() ? ["league"] : []), "more"]);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   if (next) await expect(page.getByRole("heading", { level: 1 })).toContainText(next.game.atHome ? leadPlace(placeName(next.game.opponentDisplay)) : `At ${placeName(next.game.opponentDisplay)}`);
   const index = page.getByRole("navigation", { name: "On this page" });

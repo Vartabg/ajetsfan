@@ -96,6 +96,9 @@ export type ResultGame = Pick<Game,
 
 export type FinalGame = ScheduledGame & { jetsScore: number; oppScore: number; outcome: Outcome };
 
+const REGULAR_SEASON_GAMES = 17;
+const SUPER_BOWL_WEEK = 22;
+
 const byDate = (a: ResultGame | ScheduledGame, b: ResultGame | ScheduledGame) =>
   a.date.localeCompare(b.date) || a.week - b.week || a.id.localeCompare(b.id);
 
@@ -150,6 +153,18 @@ export function nextScheduledGame(snapshot: CurrentSnapshot | null) {
     ? Date.parse(game.kickoff) <= Date.parse(snapshot.checkedAt)
     : game.date < snapshot.checkedAt.slice(0, 10);
   return { game, overdue };
+}
+
+/**
+ * The Jets have no football left this season. An empty schedule alone is not proof: a playoff team waits for its next
+ * opponent, so the regular season must be complete and the Jets out, beaten in the playoffs or past the Super Bowl.
+ */
+export function seasonOver(snapshot: CurrentSnapshot | null): boolean {
+  if (!snapshot || nextScheduledGame(snapshot)) return false;
+  const finals = completedGames(snapshot).filter((game) => game.season === snapshot.season);
+  const last = finals.at(-1);
+  if (last?.seasonType === "POST") return last.outcome === "loss" || last.week === SUPER_BOWL_WEEK;
+  return finals.length === REGULAR_SEASON_GAMES && snapshot.playoffs?.eliminated === true;
 }
 
 export type LeadSelection = {

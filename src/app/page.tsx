@@ -10,7 +10,8 @@ import Link from "@/components/IntentLink";
 import LivePlays from "@/components/LivePlays";
 import DraftMoment from "@/components/DraftMoment";
 import { TeamLeadersMoment, TeamNewsMoment } from "@/components/TeamMoments";
-import { selectLead } from "@/lib/current";
+import { seasonOver, selectLead } from "@/lib/current";
+import { homeOrder, type HomeMomentId } from "@/lib/home-order";
 import { draftLine, draftView } from "@/lib/draft-picks";
 import { buildFocus } from "@/lib/focus";
 import { whereToWatch } from "@/lib/football-live";
@@ -88,20 +89,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   if (snapshot && data.next && !data.next.overdue) data.next.tv = whereToWatch(live, data.next.id, snapshot.checkedAt)?.phrase;
   const showNext = Boolean(data.next && !(livePlacement && candidate?.gameId === data.next.id));
 
-  const activeIds = [
-    livePlacement === "lead" ? "live" : null,
-    data.last ? "last" : null,
-    livePlacement === "postgame" ? "live" : null,
-    showNext ? "next" : null,
-    data.season ? "season" : null,
-    data.division ? "division" : null,
-    data.playoffs ? "playoffs" : null,
-    draft ? "draft" : null,
-    team.stats.leaders.length ? "leaders" : null,
-    team.news.lead ? "headlines" : null,
-    data.media ? "media" : null,
-  ].filter((id): id is string => id !== null);
-  const firstId = activeIds[0] ?? null;
+  const available = new Set<HomeMomentId>();
+  const show = (id: HomeMomentId, present: unknown) => { if (present) available.add(id); };
+  show("live", livePlacement); show("last", data.last); show("next", showNext); show("season", data.season); show("division", data.division);
+  show("playoffs", data.playoffs); show("draft", draft); show("leaders", team.stats.leaders.length); show("headlines", team.news.lead); show("media", data.media);
+  const order = homeOrder({ available, live: livePlacement, over: seasonOver(snapshot), lastDate: data.last?.date ?? null, checkedAt: snapshot?.checkedAt ?? null });
+  const firstId = order[0] ?? null;
 
   const liveMoment = livePlacement && candidate && live ? {
     title: candidate.state === "live" && live.status === "ready" ? "Live game" : "Game update",
@@ -133,7 +126,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   const latestReport = result && publishedGames(games, snapshot).some((game) => game.id === result.id) ? `/games/${encodeURIComponent(result.id)}` : `/seasons/${snapshot?.season ?? result?.season ?? 2026}`;
   return <LiveLayout>
     <LegacyNavigation latestReport={latestReport} />
-    <FocusHome data={data} renderedAt={requestMinute()} firstId={firstId} showNext={showNext} livePlacement={livePlacement}
+    <FocusHome data={data} renderedAt={requestMinute()} order={order}
       seasonWeek={seasonWeek} liveMoment={liveMoment} draftMoment={draftMoment} leadersMoment={leadersMoment} newsMoment={newsMoment} className={focusFonts} />
   </LiveLayout>;
 }

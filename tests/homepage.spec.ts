@@ -268,7 +268,7 @@ test("old section bookmarks open the new destination and preserve unrelated URL 
   for (const [hash, target, anchor] of [
     ["postgame", "/games/", "#game-report-heading"],
     ["game-evidence", "/games/", "#game-evidence"],
-    ["sunday-briefing", "/game-day", "#sunday-briefing"],
+    ...(focus.next ? [["sunday-briefing", "/game-day", "#sunday-briefing"]] : []),
     ["visual-story", "/stories", "#visual-story"],
     ["fan-stand", "/history", "#fan-stand"],
     ["remembered-cases", "/history", "#remembered-cases"],
