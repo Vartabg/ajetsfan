@@ -14,7 +14,7 @@ import { selectLead } from "@/lib/current";
 import { draftLine, draftView } from "@/lib/draft-picks";
 import { buildFocus } from "@/lib/focus";
 import { whereToWatch } from "@/lib/football-live";
-import { injuryLine, injuryView } from "@/lib/injuries";
+import { injuryLine, injuryView, opponentInjuryLine } from "@/lib/injuries";
 import { homePlay } from "@/lib/home-play";
 import { homeGameRecap } from "@/lib/home-game-recap";
 import { replayHref } from "@/lib/game-replay";
@@ -84,7 +84,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     : !data.last || progress(candidate.seasonType === "POST", candidate.week) > progress(data.last.postseason, data.last.week) ? "lead"
     : null;
   const injuries = data.next && !data.next.overdue ? injuryView(snapshot, data.next.id) : null;
-  if (data.next && injuries) data.next.injuries = Object.values(injuryLine(injuries)).slice(0, 2).join(" ");
+  if (data.next && injuries) data.next.injuries = `${Object.values(injuryLine(injuries)).slice(0, 2).join(" ")} ${opponentInjuryLine(injuries, data.next.place)}`;
   if (snapshot && data.next && !data.next.overdue) data.next.tv = whereToWatch(live, data.next.id, snapshot.checkedAt)?.phrase;
   const showNext = Boolean(data.next && !(livePlacement && candidate?.gameId === data.next.id));
 

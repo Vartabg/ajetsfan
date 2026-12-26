@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { nextScheduledGame, type CurrentSnapshot, type InjuredPlayer } from "../src/lib/current";
-import { injuryDetail, injuryLine, injuryOthers, injuryStatus, injuryView } from "../src/lib/injuries";
+import { injuryDetail, injuryLine, injuryOthers, injuryStatus, injuryView, opponentInjuryLine } from "../src/lib/injuries";
+import { placeName } from "../src/lib/focus";
 
 const snapshot = JSON.parse(readFileSync("public/data/current.json", "utf8")) as CurrentSnapshot;
 let id = 0;
@@ -43,6 +44,28 @@ test("before statuses the report is about practice", () => {
   expect(injuryOthers(view([player(null)])!.teams[0], true)).toBe("1 listed with no game status.");
 });
 
+const rival = (name: string, position: string, status: InjuredPlayer["status"], practice: InjuredPlayer["practice"] = null): InjuredPlayer => ({ ...player(status, practice), name, position });
+const sayRival = (rivals: InjuredPlayer[], jets: InjuredPlayer[] = [player(null, "limited")]) => opponentInjuryLine(view(jets, rivals)!, "New England");
+
+test("the opponent's absences are named, and a long list names only its quarterbacks", () => {
+  const maye = rival("Drake Maye", "QB", "out"), back = rival("TreVeyon Henderson", "RB", "out"), full = rival("Reggie Gilliam", "FB", "out");
+  expect(sayRival([maye])).toBe("For New England, quarterback Drake Maye is out.");
+  expect(sayRival([maye, back, full, player("doubtful"), player("questionable"), player("questionable")])).toBe("For New England, quarterback Drake Maye, running back TreVeyon Henderson and fullback Reggie Gilliam are out. One is doubtful, and two are questionable.");
+  expect(sayRival([player("out"), player("out"), maye, player("out")])).toBe("For New England, four are out, including quarterback Drake Maye.");
+  expect(sayRival([player("out"), player("out"), player("out"), player("out")])).toBe("For New England, four are out.");
+  expect(sayRival([{ ...maye, status: "questionable" }, player("questionable")])).toBe("For New England, no one is listed as out. Quarterback Drake Maye and one other are questionable.");
+  expect(sayRival([player("out"), player("out"), player("out"), rival("Michael Penix Jr.", "QB", "out"), player("questionable")])).toBe("For New England, four are out, including quarterback Michael Penix Jr. One is questionable.");
+  expect(sayRival([player(null)], [player("out")])).toBe("For New England, no one is listed as out.");
+});
+
+test("before statuses the opponent's line is about practice, and an empty report claims nothing", () => {
+  const early = [rival("Drake Maye", "QB", null, "none"), rival("TreVeyon Henderson", "RB", null, "none"), player(null, "limited"), player(null, "full")];
+  expect(sayRival(early)).toBe("For New England, quarterback Drake Maye and running back TreVeyon Henderson missed practice hurt or sick. One was limited.");
+  expect(sayRival([player(null, "limited"), player(null, "limited")])).toBe("For New England, no one missed practice hurt or sick. Two were limited.");
+  expect(sayRival([player(null, "full")])).toBe("For New England, no one missed practice hurt or sick.");
+  expect(sayRival([])).toBe("For New England, no injuries are listed yet.");
+});
+
 test("each row names the status, or the practice while there is none", () => {
   expect([injuryStatus(player("questionable", "limited")), injuryDetail(player("questionable", "limited"))]).toEqual(["Questionable", "LB · Ankle · limited practice"]);
   expect([injuryStatus(player(null, "none")), injuryDetail(player(null, "none"))]).toEqual(["No practice", "LB · Ankle"]);
@@ -59,5 +82,5 @@ test("Home and Game Day carry the same report", async ({ page }) => {
   await expect(moment.getByRole("heading", { level: 2 })).toHaveText(`${lead} ${rest}`);
   await expect(moment.locator("[data-injuries] li")).toHaveCount(report.teams.reduce((total, team) => total + team.players.length, 0));
   await page.goto("/");
-  await expect(page.locator("#next figcaption")).toContainText(`${lead} ${rest}`);
+  await expect(page.locator("#next figcaption")).toContainText(`${lead} ${rest} ${opponentInjuryLine(report, placeName(next!.game.opponent))}`);
 });
