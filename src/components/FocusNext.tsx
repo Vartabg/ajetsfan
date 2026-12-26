@@ -7,7 +7,7 @@ import { etDay, noon, on } from "@/lib/focus-format";
 import { useMinuteClock } from "@/lib/use-minute-clock";
 import styles from "./Focus.module.css";
 
-export type FocusNextGame = { id?: string; week: number; postseason: boolean; place: string; home: boolean; date: string; kickoff: string | null; overdue: boolean; /** The Jets' injury report in a sentence. */ injuries?: string; /** "on CBS in the New York area" */ tv?: string };
+export type FocusNextGame = { id?: string; week: number; postseason: boolean; place: string; home: boolean; date: string; kickoff: string | null; overdue: boolean; /** Both teams' injury reports in a few sentences, the Jets first. */ injuries?: string; /** "on CBS in the New York area" */ tv?: string };
 
 /** The next game as the week it falls in: today is marked once the browser knows the date. */
 export default function FocusNext({ id = "next", first = false, next, initialTime = 0, matchup, go }: {
