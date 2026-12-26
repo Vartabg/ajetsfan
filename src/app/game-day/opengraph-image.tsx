@@ -1,5 +1,7 @@
 import { loadCurrent } from "@/lib/load-games";
-import { currentSeasonSummary, formatDate, nextScheduledGame, recordLabel } from "@/lib/current";
+import { currentSeasonSummary, formatDate, nextScheduledGame, recordLabel, seasonOver } from "@/lib/current";
+import { draftLabel, draftLine, draftView } from "@/lib/draft-picks";
+import { loadHeldFirsts } from "@/lib/load-trades";
 import { teamIdentity } from "@/lib/teams";
 import { ShareImage } from "@/lib/share-image";
 
@@ -12,6 +14,11 @@ export default async function Image() {
   const next = nextScheduledGame(snapshot);
   const summary = currentSeasonSummary(snapshot);
   const opponent = next ? teamIdentity(next.game.opponentDisplay)?.nickname ?? next.game.opponentDisplay : null;
+  const draft = seasonOver(snapshot) && snapshot?.draft ? draftView(snapshot, await loadHeldFirsts(snapshot.draft.season)) : null;
+  if (draft) {
+    const { lead, rest } = draftLine(draft);
+    return ShareImage({ eyebrow: draftLabel(draft), title: `${lead} ${rest}`, detail: "Where each Jets pick falls, the first 18 in order, and the season that set them." });
+  }
   return ShareImage({
     eyebrow: snapshot ? `Game day · ${snapshot.season} season` : "Game day",
     title: next ? `Jets ${next.game.atHome ? "vs" : "at"} ${opponent}.` : "Game day.",

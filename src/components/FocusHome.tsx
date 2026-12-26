@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "./IntentLink";
 import FocusMoment from "./FocusMoment";
 import FocusNext from "./FocusNext";
@@ -10,6 +10,7 @@ import HomeSeason, { type OpenWeek } from "./HomeSeason";
 import WinLine, { WinChanceDetails } from "./WinLine";
 import type { FocusData } from "@/lib/focus";
 import type { HomeField } from "@/lib/home-play";
+import type { HomeMomentId } from "@/lib/home-order";
 import { dayOf, halfGames, on, ORDINAL, record } from "@/lib/focus-format";
 import { formatMediaDate } from "@/lib/media";
 import { playoffLine } from "@/lib/playoff-line";
@@ -157,9 +158,7 @@ type HomeMoment = { content: ReactNode; title: string; answer: string };
 export default function FocusHome({
   data,
   renderedAt,
-  firstId = null,
-  showNext = Boolean(data.next),
-  livePlacement = null,
+  order,
   liveMoment,
   draftMoment,
   leadersMoment,
@@ -169,9 +168,8 @@ export default function FocusHome({
 }: {
   data: FocusData;
   renderedAt: number;
-  firstId?: string | null;
-  showNext?: boolean;
-  livePlacement?: "lead" | "postgame" | null;
+  /** The moments to show, in reading order. The first carries the page heading. */
+  order: HomeMomentId[];
   liveMoment?: HomeMoment;
   draftMoment?: HomeMoment;
   leadersMoment?: HomeMoment;
@@ -181,36 +179,28 @@ export default function FocusHome({
 }) {
   const now = useMinuteClock() || renderedAt;
   const verb = (outcome: "win" | "loss" | "tie") => outcome === "win" ? "Won" : outcome === "loss" ? "Lost" : "Tied";
-  const entries = [
-    livePlacement === "lead" && liveMoment ? { id: "live", title: liveMoment.title, answer: liveMoment.answer } : null,
-    data.last ? { id: "last", title: "Last game", answer: `${verb(data.last.outcome)} ${data.last.us}–${data.last.them}` } : null,
-    livePlacement === "postgame" && liveMoment ? { id: "live", title: liveMoment.title, answer: liveMoment.answer } : null,
-    showNext && data.next ? { id: "next", title: "Next game", answer: `${data.next.home ? "Vs" : "At"} ${data.next.place}, ${on(data.next.kickoff ?? `${data.next.date}T17:00:00Z`, { weekday: "short" })}` } : null,
-    data.season ? { id: "season", title: `${data.season.year} season`, answer: record(data.season.wins, data.season.losses, data.season.ties) } : null,
-    data.division ? { id: "division", title: data.division.name, answer: data.division.place === 1 ? "First" : `${ORDINAL[data.division.place - 1] ?? data.division.place}, ${halfGames(data.division.back)} back` } : null,
-    data.playoffs ? { id: "playoffs", title: "Playoff picture", answer: playoffLine(data.playoffs).answer } : null,
-    draftMoment ? { id: "draft", title: draftMoment.title, answer: draftMoment.answer } : null,
-    leadersMoment ? { id: "leaders", title: leadersMoment.title, answer: leadersMoment.answer } : null,
-    newsMoment ? { id: "headlines", title: newsMoment.title, answer: newsMoment.answer } : null,
-    data.media ? { id: "media", title: "Watch & read", answer: data.media.outlet } : null,
-  ].filter((entry): entry is { id: string; title: string; answer: string } => entry !== null);
-
   const stale = data.checkedAt && now && now - Date.parse(data.checkedAt) > 86_400_000;
   const days = stale ? Math.floor((now - Date.parse(data.checkedAt!)) / 86_400_000) : 0;
   const status = stale ? <p className={shared.stale} role="status" aria-label="Results update status"><strong>Update overdue.</strong> Results were last checked {days} {days === 1 ? "day" : "days"} ago, so newer results may be missing.</p> : null;
 
-  return <FocusShell page="home" entries={entries} checkedAt={data.checkedAt} className={className}>
+  const firstId = order[0];
+  const moments: Record<HomeMomentId, HomeMoment | null | undefined> = {
+    live: liveMoment,
+    last: data.last && { title: "Last game", answer: `${verb(data.last.outcome)} ${data.last.us}–${data.last.them}`, content: <LastGame last={data.last} first={firstId === "last"} /> },
+    next: data.next && { title: "Next game", answer: `${data.next.home ? "Vs" : "At"} ${data.next.place}, ${on(data.next.kickoff ?? `${data.next.date}T17:00:00Z`, { weekday: "short" })}`,
+      content: <FocusNext next={data.next} initialTime={renderedAt} matchup={stale ? null : data.next.matchup} first={firstId === "next"} go={{ href: "/game-day", label: "Game Day" }} /> },
+    season: data.season && { title: `${data.season.year} season`, answer: record(data.season.wins, data.season.losses, data.season.ties), content: <HomeSeason season={data.season} first={firstId === "season"} detail={seasonWeek} /> },
+    division: data.division && { title: data.division.name, answer: data.division.place === 1 ? "First" : `${ORDINAL[data.division.place - 1] ?? data.division.place}, ${halfGames(data.division.back)} back`, content: <Division division={data.division} first={firstId === "division"} /> },
+    playoffs: data.playoffs && { title: "Playoff picture", answer: playoffLine(data.playoffs).answer, content: <Playoffs race={data.playoffs} first={firstId === "playoffs"} /> },
+    draft: draftMoment,
+    leaders: leadersMoment,
+    headlines: newsMoment,
+    media: data.media && { title: "Watch & read", answer: data.media.outlet, content: <Media media={data.media} first={firstId === "media"} /> },
+  };
+  const shown = order.flatMap((id) => { const moment = moments[id]; return moment ? [{ id, ...moment }] : []; });
+
+  return <FocusShell page="home" entries={shown.map(({ id, title, answer }) => ({ id, title, answer }))} checkedAt={data.checkedAt} className={className}>
     {status ? <div className={shared.staleWrap}>{status}</div> : null}
-    {livePlacement === "lead" ? liveMoment?.content : null}
-    {data.last ? <LastGame last={data.last} first={firstId === "last"} /> : null}
-    {livePlacement === "postgame" ? liveMoment?.content : null}
-    {showNext && data.next ? <FocusNext next={data.next} initialTime={renderedAt} matchup={stale ? null : data.next.matchup} first={firstId === "next"} go={{ href: "/game-day", label: "Game Day" }} /> : null}
-    {data.season ? <HomeSeason season={data.season} first={firstId === "season"} detail={seasonWeek} /> : null}
-    {data.division ? <Division division={data.division} first={firstId === "division"} /> : null}
-    {data.playoffs ? <Playoffs race={data.playoffs} first={firstId === "playoffs"} /> : null}
-    {draftMoment?.content}
-    {leadersMoment?.content}
-    {newsMoment?.content}
-    {data.media ? <Media media={data.media} first={firstId === "media"} /> : null}
+    {shown.map(({ id, content }) => <Fragment key={id}>{content}</Fragment>)}
   </FocusShell>;
 }

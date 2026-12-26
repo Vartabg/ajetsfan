@@ -1,6 +1,7 @@
 import { completedGames, recordLabel, type CurrentSnapshot } from "./current";
 import type { TradeLedger } from "./draft-trades";
 import { placeName } from "./focus";
+import { dayOf } from "./focus-format";
 import { teamIdentity } from "./teams";
 
 /**
@@ -12,6 +13,11 @@ export const FIRST_ROUND_TERMS: Record<string, { from: [string] | [string, strin
   "2035": { from: ["IND"], source: "https://www.nfl.com/news/2027-nfl-draft-order-biggest-needs-for-every-team" },
   // Quinnen Williams to Dallas, November 4, 2025. Dallas also owns Green Bay's pick from the Micah Parsons trade.
   "2037": { from: ["DAL", "GB"], source: "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/jets-will-receive-the-higher-of-the-cowboys-first-round-picks-in-2027" },
+};
+
+/** The first day of each announced draft. */
+export const DRAFT_STARTS: Record<number, { date: string; source: string }> = {
+  2027: { date: "2027-04-29", source: "https://www.nfl.com/news/nfl-announces-dates-for-2027-draft-in-washington-d-c" },
 };
 
 /** Clubs whose first-round pick the Jets hold in a draft, or null when a deal has not been checked. */
@@ -37,11 +43,11 @@ const COUNT = ["No", "One", "Two", "Three", "Four", "Five"];
 export type DraftPick = { pick: number | null; through: number | null; team: string; sender: string; other: string | null; record: string | null };
 export type DraftView = { season: number; final: boolean; counted: boolean; picks: DraftPick[] };
 
-/** The Jets' first-round picks in today's order. Null once the draft is near, when the order is old, or when no pick is placed. */
+/** The Jets' first-round picks in today's order. Null once the draft begins (or is near, before its date is announced), when the order is old, or when no pick is placed. */
 export function draftView(snapshot: CurrentSnapshot | null, held: string[][] | null): DraftView | null {
   const order = snapshot?.draft;
   if (!snapshot || !order || !held || Date.parse(snapshot.checkedAt) - Date.parse(order.checkedAt) > 2 * 86_400_000
-    || snapshot.checkedAt >= `${order.season}-04-20`) return null;
+    || snapshot.checkedAt >= (DRAFT_STARTS[order.season]?.date ?? `${order.season}-04-20`)) return null;
   const picks = held.map((clubs): DraftPick => {
     const placed = order.teams.filter((row) => clubs.includes(row.team)).sort((a, b) => a.pick - b.pick || a.through - b.through)[0];
     const team = placed?.team ?? clubs[0];
@@ -61,6 +67,12 @@ export function draftLine({ season, final, picks }: DraftView): { lead: string; 
   const best = pickNumber(picks[0]);
   if (picks.length === 1) return { lead: `The ${best} pick`, rest: final ? `in the ${season} draft.` : "if the season ended today.", answer: best };
   return { lead: `${COUNT[picks.length] ?? picks.length} first-round picks,`, rest: `the best at ${best}.`, answer: `${picks.length} firsts, best ${best}` };
+}
+
+/** The draft by name, with its first day once the order is set and the draft is the next thing on the calendar. */
+export function draftLabel({ season, final }: Pick<DraftView, "season" | "final">): string {
+  const starts = final ? DRAFT_STARTS[season]?.date : undefined;
+  return `${season} NFL draft${starts ? ` · Starts ${dayOf(starts)}` : ""}`;
 }
 
 /** Whose pick it is, in the words a sentence would use. */

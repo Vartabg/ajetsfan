@@ -20,7 +20,9 @@ const compile = (file: string) => ts.transpileModule(read(file), { fileName: fil
 }).outputText;
 const packageSource = (name: string, file: string) => readFileSync(path.join(path.dirname(nodeRequire.resolve(`${name}/package.json`)), file), "utf8");
 const snapshot = JSON.parse(read("public/data/current.json")) as CurrentSnapshot;
-const next = snapshot.schedule.filter((game) => game.status === "scheduled").sort((left, right) => left.date.localeCompare(right.date))[0]!;
+const byDate = [...snapshot.schedule].sort((left, right) => left.date.localeCompare(right.date));
+// The next game becomes final in this fixture; after the season, the last one stands in.
+const next = byDate.find((game) => game.status === "scheduled") ?? byDate.at(-1)!;
 const file = JSON.parse(read(`public/data/drives/${snapshot.season}.json`)) as RuntimeDrives;
 const donor = Object.values(file.games).find((rows) => rows.some((row) => row[0] === 1))!;
 const final: FinalGame = { ...next, status: "final", jetsScore: 20, oppScore: 17, outcome: "win" };
@@ -55,7 +57,8 @@ test("the real loader, game page, metadata and share image publish a new final w
   expect(actual?.kind).toBe("drives");
   expect(actual?.game).toEqual(final);
   expect(await loader("unknown")).toBeNull();
-  expect(await loader(current.schedule.find((game) => game.status === "scheduled")!.id)).toBeNull();
+  const unplayed = current.schedule.find((game) => game.status === "scheduled");
+  if (unplayed) expect(await loader(unplayed.id)).toBeNull();
   const imports = { "@/lib/load-game-page": { loadGamePage: loader }, "@/lib/current": { formatDate }, "@/lib/teams": { teamIdentity, teamShortName },
     "@/lib/site": { pageMetadata }, "./DriveGameReport": { default: "drive-game-report" },
     "@/lib/load-games": { loadCurve: async () => { curvesRead++; throw Error("No published WP analysis"); } } };

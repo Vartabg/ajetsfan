@@ -6,7 +6,7 @@ import { betterOfNote, draftLine, draftView, FIRST_ROUND_TERMS, heldFirsts, pick
 
 const snapshot = JSON.parse(readFileSync("public/data/current.json", "utf8")) as CurrentSnapshot;
 const ledger = JSON.parse(readFileSync("public/data/draft-trades.json", "utf8")) as TradeLedger;
-const finals = snapshot.schedule.filter((game) => game.season === snapshot.season && game.seasonType === "REG" && game.status === "final");
+const finals = snapshot.schedule.filter((game) => game.season === snapshot.season && game.seasonType === "REG" && game.status === "final" && game.date <= "2026-12-22");
 const count = (outcome: string) => finals.filter((game) => game.outcome === outcome).length;
 const jets = { wins: count("win"), losses: count("loss"), ties: count("tie") };
 const CODES = ["MIA", "LAC", "TEN", "IND", "NO", "PHI", "ARI", "ATL", "BAL", "HOU", "DAL", "TB", "LV", "NYJ", "WAS", "CLE", "LA", "GB"];
@@ -63,7 +63,11 @@ test("ties show a range and playoff teams pick later", () => {
 
 test("an old order, the draft itself or unknown holdings hide the section", () => {
   expect(draftView(order(undefined, { checkedAt: "2026-12-19T15:00:00.000Z" }), HELD)).toBeNull();
-  expect(draftView({ ...order(undefined, { checkedAt: "2027-04-21T12:00:00.000Z" }), checkedAt: "2027-04-21T12:00:00.000Z" }, HELD)).toBeNull();
+  const on = (checkedAt: string, season = 2027) => draftView({ ...order(undefined, { season, checkedAt }), checkedAt }, HELD);
+  expect(on("2027-04-28T12:00:00.000Z")).not.toBeNull();
+  expect(on("2027-04-29T12:00:00.000Z")).toBeNull();
+  // Before a draft's dates are announced, the order comes down in late April.
+  expect(on("2040-04-21T12:00:00.000Z", 2040)).toBeNull();
   expect(draftView(order(), null)).toBeNull();
   expect(draftView({ ...snapshot, draft: undefined }, HELD)).toBeNull();
   expect(draftView(order((teams) => { teams[13].losses -= 1; }), HELD)!.counted).toBe(false);

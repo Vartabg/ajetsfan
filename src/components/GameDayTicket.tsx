@@ -36,7 +36,7 @@ function subscribe(listener: () => void, season: number) {
   return () => { listeners.delete(listener); window.removeEventListener("storage", changed); };
 }
 
-type Props = { game: ScheduledGame | null; overdue: boolean; finals: FinalGame[]; season: number };
+type Props = { game: ScheduledGame | null; overdue: boolean; finals: FinalGame[]; season: number; /** The Jets have no game left this season. */ over?: boolean };
 type ShareState = { identity: string; message: string; text: string; failed: boolean };
 
 function TicketForm({ game, saved, save }: { game: ScheduledGame; saved: TicketCall | null; save: (call: TicketCall) => boolean }) {
@@ -103,7 +103,7 @@ function CallScore({ call }: { call: TicketCall }) {
   return <><p className={styles.callScore}><span>NYJ <strong>{call.jetsScore}</strong></span><span aria-hidden="true">—</span><span>{call.fixture.opponentDisplay} <strong>{call.oppScore}</strong></span></p><p className={styles.callDetails}>{CONVICTIONS.find((entry) => entry.value === call.conviction)!.label}{call.ritual ? <> · {RITUALS.find((entry) => entry.value === call.ritual)!.label}</> : null}</p></>;
 }
 
-export default function GameDayTicket({ game, overdue, finals, season }: Props) {
+export default function GameDayTicket({ game, overdue, finals, season, over = false }: Props) {
   const subscription = useCallback((listener: () => void) => subscribe(listener, season), [season]);
   const raw = useSyncExternalStore(subscription, storedSnapshot, serverSnapshot);
   const [visitBook, setVisitBook] = useState<TicketBook | null>(null);
@@ -173,12 +173,12 @@ export default function GameDayTicket({ game, overdue, finals, season }: Props) 
   const closed = window.reason === "unconfirmed"
     ? "Kickoff time is unconfirmed. Ticket writing closes on the listed game date, using Central Time."
     : window.reason === "overdue" ? "Ticket writing has closed for this fixture. Awaiting a confirmed final in the next edition."
-    : "No next fixture is listed in this edition.";
+    : over ? "The season is over. Calls open again when the next schedule is published." : "No next fixture is listed in this edition.";
 
   return <section id="game-day-ticket" className={styles.ticket} aria-labelledby="ticket-heading">
     <p className={shared.label}>Your call{game ? ` · Week ${game.week}` : ` · ${season} season`}</p>
-    <h2 id="ticket-heading" className={shared.say}>Record your prediction.</h2>
-    <p className={shared.caption}>Save a score before kickoff, then compare it with the confirmed final. It stays in this browser.</p>
+    <h2 id="ticket-heading" className={shared.say}>{over ? "Your calls this season." : "Record your prediction."}</h2>
+    {over ? null : <p className={shared.caption}>Save a score before kickoff, then compare it with the confirmed final. It stays in this browser.</p>}
     {game ? <p className={styles.fixture}>Jets {game.atHome ? "vs" : "at"} {game.opponentDisplay} · <time dateTime={game.date}>{formatDate(game.date)}</time></p> : null}
     {saved ? <div className={styles.saved}><p className={styles.sub}>{sameFixture ? "Your saved call" : "Your earlier call · fixture changed"}</p>{!sameFixture ? <p className={styles.callDetails}>Week {saved.fixture.week} · Jets {saved.fixture.atHome ? "vs" : "at"} {saved.fixture.opponentDisplay} · {formatDate(saved.fixture.date)} · {saved.fixture.kickoff ? formatCheckedAt(saved.fixture.kickoff) : "Kickoff TBD"}</p> : null}<CallScore call={saved} /><p className={styles.savedAt}>Saved <time dateTime={saved.savedAt}>{formatCheckedAt(saved.savedAt)}</time>{visitBook ? " · this visit only" : " · in this browser"}</p>{!sameFixture ? <p className={shared.stale}>Fixture details changed. Your earlier call stays here until you write and save a new ticket. It won’t be reused for this fixture.</p> : null}</div> : null}
     {window.open && game ? <TicketForm key={`${fixtureFingerprint(game)}:${draftReset}`} game={game} saved={sameFixture ? saved : null} save={save} /> : <p role="status" aria-label="Ticket window status" className={shared.caption}>{window.reason === "loading" ? "Checking this fixture’s ticket window…" : closed}</p>}

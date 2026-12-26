@@ -46,6 +46,8 @@ What the owner has accepted, rejected and not yet decided about how ajetsfan loo
 
 ## Not decided
 
+- **Offseason lead** (2026-12-25): after the last game, Game Day opens on the Jets' first-round picks and the draft order. Home keeps the finale first for a week, then opens on the picks. Built for the owner to review.
+
 - The wording, linescore and replay controls of a whole-game opening are ready for the owner to try.
 
 - A new name for the page that still carries a newspaper name: "How the paper is made". The other one, "The Morgue", is now part of the finder.
