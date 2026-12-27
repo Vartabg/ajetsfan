@@ -24,6 +24,7 @@ jobs:
     env:
       VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
       PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -78,10 +79,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'data: refresh Jets season snapshot'
-          # Refuse a non-fast-forward push if another change landed during the
-          # checks. The next run starts from the new default branch.
-          git push
+          # If another change landed during the checks, this replays the snapshot on
+          # top of it and repeats every check except the browser suite before pushing.
+          node scripts/publish-snapshot.mjs "$DEFAULT_BRANCH" 'data: refresh Jets season snapshot'
       - name: Request deployment through configured hook
         if: steps.snapshot.outputs.changed == 'true' && env.VERCEL_DEPLOY_HOOK != ''
         run: |
