@@ -127,7 +127,8 @@ export default function SeasonArchive({ season, years, outlets, rankings = null,
     try { sessionStorage.setItem("ajetsfan:season-place", JSON.stringify({ url: returnHref, y: window.scrollY, width: window.innerWidth, at: Date.now(), link: anchor.getAttribute("href") })); } catch { /* Optional place restoration. */ }
   }}>
     <div className={styles.controls}>
-      <label className={styles.year}>Football season<select data-season-year value={season.year} onChange={(event) => {
+      {/* Until hydration settles, a choice would be lost or read the server's empty address and drop the phase. */}
+      <label className={styles.year}>Football season<select data-season-year value={season.year} disabled={!enhanced} onChange={(event) => {
         const year = Number(event.target.value);
         if (years.includes(year)) { const next = new URL(`/seasons/${year}`, window.location.origin); if (phase !== "all") next.searchParams.set("phase", phase); next.hash = url.hash; router.push(`${next.pathname}${next.search}${next.hash}`, { scroll: false }); }
       }}>{years.map((year) => <option key={year} value={year}>{year}</option>)}</select></label>

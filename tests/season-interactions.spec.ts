@@ -63,6 +63,19 @@ test("year selection preserves the requested phase and does not attach today's p
   await expect(page.getByRole("link", { name: "Current-season player statistics", exact: false })).toHaveCount(0);
 });
 
+test("the year picker waits for the page's scripts so an early choice cannot lose the phase", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/_next/static/**/*.js*", async (route) => { await held; await route.continue(); });
+  await page.goto("/seasons/2010?phase=playoffs", { waitUntil: "commit" });
+  const year = page.locator("[data-season-year]");
+  await expect(year).toBeDisabled();
+  release();
+  await year.selectOption("2002");
+  await expect(page).toHaveURL(/\/seasons\/2002\?phase=playoffs$/);
+  await expect(page.locator("[data-season-record]")).toHaveText("1–1");
+});
+
 test("game evidence opens its case and historical reporting stays in its season", async ({ page }) => {
   await page.goto("/seasons/2010?phase=playoffs");
   await page.locator('[data-season-case="2010_19_NYJ_NE"]').click();
